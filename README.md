@@ -23,4 +23,5 @@ node build-gallery.mjs      # regenerate index.html + the table below
 | Date | Build | What it does | Stack |
 |---|---|---|---|
 | 2026-12-04 | [Invoice Generator](projects/2026-12-04-invoice-generator/) | Build a clean invoice, add line items, apply VAT, then print it to PDF. Nothing leaves your browser. | `utility` `generator` `vanilla-js` `localstorage` |
+| 2026-12-04 | [TinyLedger API](https://github.com/Adeyanju-Adeola24/tinyledger-api) | Zero-dependency REST API for tracking freelance income and expenses. Node built-ins only, SQLite storage. | `backend` `api` `node` `sqlite` |
 <!-- BUILD-LOG:END -->

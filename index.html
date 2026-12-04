@@ -34,7 +34,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6.4vw,72px);l
 .card p{color:var(--mut);font-size:14px;margin:0;flex:1}
 .tags{display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:0}
 .tags li{font-family:var(--mono);font-size:9.5px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:3px 8px}
-.open{font-family:var(--mono);font-size:11px;color:var(--acc);text-decoration:none;letter-spacing:.05em}
+.open{font-family:var(--mono);font-size:11px;color:var(--acc);text-decoration:none;letter-spacing:.05em;margin-right:16px}
 .open:hover{color:#ffd166}
 footer{border-top:1px solid var(--line);padding:26px 0 44px;color:var(--mut-2);font-family:var(--mono);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 a{color:inherit}
@@ -48,9 +48,9 @@ a{color:inherit}
     <p class="kicker">Daily builds / by Adeyanju Adeola</p>
     <h1>One useful thing,<br>every single day.</h1>
     <p class="lede">Small tools, toys and utilities shipped straight from the build machine — original code, no templates, live on GitHub Pages.</p>
-    <div class="stats"><span><b>1</b>builds</span><span><b>4</b>categories</span><span><b>100%</b>original code</span></div>
+    <div class="stats"><span><b>2</b>builds</span><span><b>8</b>categories</span><span><b>100%</b>original code</span></div>
   </header>
-  <div class="filters"><button class="tag-filter" data-tag="generator">generator</button><button class="tag-filter" data-tag="localstorage">localstorage</button><button class="tag-filter" data-tag="utility">utility</button><button class="tag-filter" data-tag="vanilla-js">vanilla-js</button></div>
+  <div class="filters"><button class="tag-filter" data-tag="api">api</button><button class="tag-filter" data-tag="backend">backend</button><button class="tag-filter" data-tag="generator">generator</button><button class="tag-filter" data-tag="localstorage">localstorage</button><button class="tag-filter" data-tag="node">node</button><button class="tag-filter" data-tag="sqlite">sqlite</button><button class="tag-filter" data-tag="utility">utility</button><button class="tag-filter" data-tag="vanilla-js">vanilla-js</button></div>
   <main class="grid" id="grid">
       <article class="card" data-tags="utility,generator,vanilla-js,localstorage">
         <div class="card-top">
@@ -61,6 +61,16 @@ a{color:inherit}
         <p>Build a clean invoice, add line items, apply VAT, then print it to PDF. Nothing leaves your browser.</p>
         <ul class="tags"><li>utility</li><li>generator</li><li>vanilla-js</li><li>localstorage</li></ul>
         <a class="open" href="projects/2026-12-04-invoice-generator/index.html">OPEN BUILD ↗</a>
+      </article>
+      <article class="card" data-tags="backend,api,node,sqlite">
+        <div class="card-top">
+          <span class="card-date">2026-12-04</span>
+          <span class="card-status">live</span>
+        </div>
+        <h2>TinyLedger API</h2>
+        <p>Zero-dependency REST API for tracking freelance income and expenses. Node built-ins only, SQLite storage.</p>
+        <ul class="tags"><li>backend</li><li>api</li><li>node</li><li>sqlite</li></ul>
+        <a class="open" href="https://github.com/Adeyanju-Adeola24/tinyledger-api" target="_blank" rel="noopener">SOURCE ↗</a><a class="open" href="https://adeyanju-adeola24.github.io/tinyledger-api/" target="_blank" rel="noopener">DOCS ↗</a>
       </article></main>
   <footer>
     <span>© 2026 Adeyanju Adeola · CYBERX AI LAB</span>

@@ -1,0 +1,12 @@
+[
+  {
+    "slug": "tinyledger-api",
+    "title": "TinyLedger API",
+    "description": "Zero-dependency REST API for tracking freelance income and expenses. Node built-ins only, SQLite storage.",
+    "tags": ["backend", "api", "node", "sqlite"],
+    "date": "2026-12-04",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/tinyledger-api",
+    "liveUrl": "https://adeyanju-adeola24.github.io/tinyledger-api/"
+  }
+]

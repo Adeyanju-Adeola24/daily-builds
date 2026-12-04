@@ -9,7 +9,8 @@ what gets built — no code changes needed.
 ## 0. Mission
 
 Ship **one small, genuinely useful, fully working thing per day** into this
-repository, and push it to GitHub so it goes live on GitHub Pages.
+repository (or into its own repository when the build deserves one), and push
+it to GitHub so it goes live.
 
 Quality over quantity: one polished build that actually works beats five
 half-finished ones. Every build must be usable on a phone and on a laptop,
@@ -21,14 +22,18 @@ load instantly, and never show a console error.
 |---|---|
 | Working repo | `/home/admin/daily-builds` (git, branch `main`) |
 | Remote | `https://github.com/Adeyanju-Adeola24/daily-builds.git` (HTTPS) |
-| Push auth | `gh` CLI credential helper, already authenticated as `Adeyanju-Adeola24` |
+| Push auth | `gh` CLI credential helper, authenticated as `Adeyanju-Adeola24` |
 | Live URL | `https://adeyanju-adeola24.github.io/daily-builds/` |
 | Rebuild Pages | `gh api --method POST repos/Adeyanju-Adeola24/daily-builds/pages/builds` |
 | Screenshot tool | `node /home/admin/tools/pw/shot.mjs <url> <out.png> [width] [height]` |
 | Gallery script | `node /home/admin/daily-builds/build-gallery.mjs` |
+| Node | v24 (has `node:sqlite`, `node:test`, `node --watch`) |
+| Python | 3, `psql` client available; no docker, no vercel/wrangler/railway CLIs |
+| Pages on a new repo | `gh api --method POST repos/<owner>/<repo>/pages -f "source[branch]=main" -f "source[path]=/docs"` |
 
 **Never** print, read or copy `.env` files, tokens, SSH keys or any secret.
-**Never** push to any other repository. Only this one.
+**Never** push to an existing repository that is not yours to extend. New
+repositories under `Adeyanju-Adeola24` are allowed (see §3b).
 
 ## 2. Step 0 — check for today's slot
 
@@ -36,15 +41,18 @@ load instantly, and never show a console error.
 cd /home/admin/daily-builds
 TODAY=$(date +%F)
 ls projects/ | grep "^$TODAY" || true
+grep -c "\"$TODAY\"" external.json 2>/dev/null || true
 ```
 
-If a folder for today already exists, the build for today is done:
-verify it still works, make sure the gallery is current, and send the user a
-short "already shipped today" summary. Do not build a second thing.
+If today already has a build (in `projects/` or listed in `external.json`), the
+build for today is done: verify it still works, make sure the gallery is
+current, and send the user a short "already shipped today" summary. Do not
+build a second thing.
 
 ## 3. Step 1 — pick the idea
 
-Look at what already exists (`ls projects/`) and pick something **new**.
+Look at what already exists (`ls projects/`, `cat external.json`) and pick
+something **new**.
 
 Rotate through categories so the feed stays varied — aim to cover a different
 category than yesterday:
@@ -64,20 +72,54 @@ category than yesterday:
 8. **AI-shaped** — a UI for an AI workflow (prompt playground, token counter,
    RAG note taker, agent-plan simulator)
 
+**Backend, infrastructure and systems work are equally welcome** — the feed is
+not frontend-only:
+
+9. **Backend API** — a real REST/JSON service: Express or `node:http`,
+   SQLite or Postgres, validation, error shapes, pagination, auth stub
+10. **Full-stack** — a backend plus a small UI that consumes it
+11. **CLI / tooling** — a command-line tool with subcommands, flags, `--help`
+12. **Data pipeline** — fetch, clean and transform data into a report or a
+    static JSON artifact that Pages can serve
+13. **Automation** — a shell or Python script that does real work
+    (backups, link checks, build watchers, repo audits)
+14. **Systems / infra** — Dockerfiles, systemd units, CI workflow files,
+    Terraform-ish config, deployment scripts
+
 Tie it to the owner's real interests when it makes sense: commerce for Africa's
 youth economy, AI agents and automation, cybersecurity, exam/study tooling,
 dashboards and small business software.
 
 Rules:
-- Must work **entirely in the browser** with **no backend and no API key**.
+- Must work **entirely in the browser** with **no backend and no API key** —
+  OR, for backend categories, run **entirely locally with no API key** and no
+  paid service.
 - No frameworks and no CDN dependencies unless the build genuinely needs one
   (prefer zero dependencies; everything vanilla HTML/CSS/JS).
 - No placeholder/TODO content — it must be *finished*.
-- Nothing that duplicates an existing build in `projects/`.
+- Nothing that duplicates an existing build.
+
+## 3b. One repo or many?
+
+- **Frontend / browser-only build** → stays inside this repo under
+  `projects/YYYY-MM-DD-slug/` with an `index.html` that runs from `file://`.
+- **Backend, CLI, service or anything with its own run command** → gets its
+  **own repository** so it can be cloned and run on its own:
+  `Adeyanju-Adeola24/<kebab-name>` (public), created with
+  `gh repo create Adeyanju-Adeola24/<name> --public --source=. --remote=origin`.
+  Name it after what it is (`tinyledger-api`, `linkdoctor`, `csv-pivot`),
+  never `daily-build-1`.
+  - Give it a real `README.md` (what it is, why, how to run, how to test) and
+    a `docs/index.html` API/document page so it has a live Pages URL.
+  - Then list it in `/home/admin/daily-builds/external.json` so the gallery
+    shows it with SOURCE and DOCS links.
+- Never push into a pre-existing repo of the owner unless the build is a
+  deliberate extension of it, and never touch `Adeyanju-Adeola24/Adeyanju-Adeola24`
+  (the profile README) as part of a build.
 
 ## 4. Step 2 — build it
 
-Create `projects/$TODAY-<kebab-case-slug>/` containing:
+Browser build — create `projects/$TODAY-<kebab-case-slug>/`:
 
 ```
 index.html      the build (self-contained, works from file:// and from Pages)
@@ -100,8 +142,21 @@ README.md       what it is, how to use, the idea behind it
 
 Tags: 2–4 short lowercase tags. Use the same category word the gallery filter
 expects (`utility`, `data`, `game`, `generator`, `devtool`, `learning`,
-`content`, `ai`) plus one technology tag (`vanilla-js`, `canvas`, `web-audio`,
-`css-only`, `localstorage`).
+`content`, `ai`, `backend`, `fullstack`, `cli`, `pipeline`, `automation`,
+`infra`) plus one technology tag (`vanilla-js`, `node`, `express`, `sqlite`,
+`python`, `canvas`, `web-audio`, `css-only`, `localstorage`).
+
+Backend build — create the repo source at `/home/admin/<kebab-name>/`:
+
+```
+package.json    scripts: start, test (node --test), seed
+src/            the implementation, split into small modules
+test/           a real test suite (node:test or pytest)
+scripts/        seed / helper scripts
+README.md       what it is, why, how to run, how to test, API reference
+docs/index.html a browsable document/API page (becomes the Pages site)
+.env.example    example config with fake values, never real secrets
+```
 
 ### Quality bar (non-negotiable)
 
@@ -117,11 +172,22 @@ expects (`utility`, `data`, `game`, `generator`, `devtool`, `learning`,
 - Inline a tiny comment header in `index.html`:
   `<!-- Daily build: <title> — Adeyanju Adeola — <date> -->`
 
+Backend-specific bar:
+- Runs with one command (`npm start`) and no manual setup
+- A real test suite that passes: `npm test` — at least 8 meaningful tests
+  covering the happy path, validation failures, and error statuses
+- Every input validated; errors return a consistent JSON shape
+- Sensible HTTP status codes (400 / 404 / 405 / 422 / 500)
+- No secrets, no committed database files, `.gitignore` in place
+- A `docs/index.html` that documents every endpoint
+
 ## 5. Step 3 — test it
+
+Browser build:
 
 ```bash
 cd /home/admin/daily-builds
-python3 -m http.server 8123 --bind 127.0.0.1 &   # serve the repo
+python3 -m http.server 8123 --bind 127.0.0.1 &
 node /home/admin/tools/pw/shot.mjs http://127.0.0.1:8123/projects/$SLUG/index.html /tmp/opencode/daily-build.png 1280 860
 ```
 
@@ -130,7 +196,21 @@ right — if the screenshot tool cannot render, fall back to checking the DOM
 with a small Playwright script. Fix anything broken before shipping.
 Also test at 390px wide (mobile) and confirm no horizontal overflow.
 
+Backend build:
+
+```bash
+cd /home/admin/<kebab-name>
+npm test                     # must be all green
+PORT=4123 npm start &        # then hit it for real
+curl -s localhost:4123/api/health
+```
+
+Check the real responses (status codes and JSON body), then stop the server.
+Never leave a dev server running.
+
 ## 6. Step 4 — ship
+
+Browser build:
 
 ```bash
 cd /home/admin/daily-builds
@@ -139,6 +219,32 @@ git add -A
 git -c user.name="Adeyanju Adeola" -c user.email="168910717+Adeyanju-Adeola24@users.noreply.github.com" \
     commit -m "build: <slug> — <short description>"
 git push origin main
+gh api --method POST repos/Adeyanju-Adeola24/daily-builds/pages/builds
+```
+
+Backend build (own repo):
+
+```bash
+cd /home/admin/<kebab-name>
+git init && git checkout -b main
+git add -A
+git -c user.name="Adeyanju Adeola" -c user.email="168910717+Adeyanju-Adeola24@users.noreply.github.com" \
+    commit -m "<name>: <one-line description>"
+gh repo create Adeyanju-Adeola24/<kebab-name> --public --source=. --remote=origin \
+    --description "<one line>" --homepage "https://adeyanju-adeola24.github.io/<kebab-name>/"
+git push -u origin main
+gh api --method POST repos/Adeyanju-Adeola24/<kebab-name>/pages \
+    -f "source[branch]=main" -f "source[path]=/docs"
+```
+
+Then add it to the gallery:
+
+```bash
+cd /home/admin/daily-builds
+# add an entry to external.json: slug, title, description, tags, date, status,
+# repoUrl, liveUrl
+node build-gallery.mjs
+git add -A && git commit -m "build: <name> — <description>" && git push origin main
 gh api --method POST repos/Adeyanju-Adeola24/daily-builds/pages/builds
 ```
 
@@ -151,6 +257,9 @@ for i in $(seq 1 10); do
   [ "$code" = "200" ] && break
 done
 ```
+
+For a backend build, poll its own docs URL instead
+(`https://adeyanju-adeola24.github.io/<kebab-name>/`) and the gallery URL.
 
 If Pages has not rebuilt within ~3 minutes, say so plainly in the summary and
 link the GitHub folder instead — never claim it is live if it is not.
@@ -167,13 +276,18 @@ Send ONE short Telegram message (the session is the Telegram chat):
   (copy the screenshot there first, max 10 MB)
 - keep it under ~8 lines
 
+For a backend build, mention the test count and the command to run it.
+
 Do not ask the user anything. Do not wait for a reply.
 
 ## 8. Never do these
 
 - Never print or copy secrets, tokens, `.env` files or SSH keys
-- Never push to another repository or force-push over history
+- Never commit a database file, a `.env` file or a node_modules folder
+- Never push to a repository that is not yours to extend, and never force-push
 - Never delete earlier builds
 - Never claim something is deployed until you have checked the URL returns 200
 - Never leave the build half-finished — if it cannot be finished properly,
   ship the simpler complete version instead
+- Never create a repo with a name that implies a number or a date
+  (`daily-build-7`) — name it after what it does

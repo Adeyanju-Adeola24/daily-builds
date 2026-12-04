@@ -19,7 +19,7 @@ const esc = s => String(s ?? '')
   .replace(/>/g, '\u003e')
   .replace(/"/g, '\u0022');
 
-const projects = fs.existsSync(PROJECTS)
+const local = fs.existsSync(PROJECTS)
   ? fs.readdirSync(PROJECTS, { withFileTypes: true })
       .filter(d => d.isDirectory())
       .map(d => {
@@ -34,11 +34,34 @@ const projects = fs.existsSync(PROJECTS)
           description: meta.description || '',
           tags: Array.isArray(meta.tags) ? meta.tags : [],
           date: meta.date || d.name.slice(0, 10),
-          status: meta.status || 'live'
+          status: meta.status || 'live',
+          external: false
         };
       })
-      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
   : [];
+
+/* builds that live in their own repository */
+const EXTERNAL_FILE = path.join(ROOT, 'external.json');
+let external = [];
+if (fs.existsSync(EXTERNAL_FILE)) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(EXTERNAL_FILE, 'utf8'));
+    external = (Array.isArray(parsed) ? parsed : []).map(e => ({
+      slug: e.slug || e.title,
+      title: e.title || '',
+      description: e.description || '',
+      tags: Array.isArray(e.tags) ? e.tags : [],
+      date: e.date || '',
+      status: e.status || 'live',
+      repoUrl: e.repoUrl || '',
+      liveUrl: e.liveUrl || '',
+      external: true
+    }));
+  } catch { external = []; }
+}
+
+const projects = [...local, ...external]
+  .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
 /* ---------- index.html ---------- */
 const cards = projects.map(p => `
@@ -50,7 +73,10 @@ const cards = projects.map(p => `
         <h2>${esc(p.title)}</h2>
         <p>${esc(p.description)}</p>
         <ul class="tags">${p.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-        <a class="open" href="projects/${esc(p.slug)}/index.html">OPEN BUILD ↗</a>
+        ${p.external
+          ? `<a class="open" href="${esc(p.repoUrl)}" target="_blank" rel="noopener">SOURCE ↗</a>` +
+            (p.liveUrl ? `<a class="open" href="${esc(p.liveUrl)}" target="_blank" rel="noopener">DOCS ↗</a>` : '')
+          : `<a class="open" href="projects/${esc(p.slug)}/index.html">OPEN BUILD ↗</a>`}
       </article>`).join('');
 
 const allTags = [...new Set(projects.flatMap(p => p.tags))].sort();
@@ -92,7 +118,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6.4vw,72px);l
 .card p{color:var(--mut);font-size:14px;margin:0;flex:1}
 .tags{display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:0}
 .tags li{font-family:var(--mono);font-size:9.5px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:3px 8px}
-.open{font-family:var(--mono);font-size:11px;color:var(--acc);text-decoration:none;letter-spacing:.05em}
+.open{font-family:var(--mono);font-size:11px;color:var(--acc);text-decoration:none;letter-spacing:.05em;margin-right:16px}
 .open:hover{color:#ffd166}
 footer{border-top:1px solid var(--line);padding:26px 0 44px;color:var(--mut-2);font-family:var(--mono);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 a{color:inherit}
@@ -134,9 +160,11 @@ a{color:inherit}
 fs.writeFileSync(path.join(ROOT, 'index.html'), indexHtml);
 
 /* ---------- README table ---------- */
-const rows = projects.map(p =>
-  `| ${p.date} | [${p.title}](projects/${p.slug}/) | ${p.description} | ${p.tags.map(t=>'`'+t+'`').join(' ')} |`
-).join('\n');
+const rows = projects.map(p => {
+  const link = p.external ? p.repoUrl : `projects/${p.slug}/`;
+  const stack = p.tags.map(t => '`' + t + '`').join(' ');
+  return `| ${p.date} | [${p.title}](${link}) | ${p.description} | ${stack} |`;
+}).join('\n');
 
 const readmePath = path.join(ROOT, 'README.md');
 if (fs.existsSync(readmePath)) {
