@@ -14,8 +14,10 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PROJECTS = path.join(ROOT, 'projects');
 
 const esc = s => String(s ?? '')
-  .replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>')
-  .replace(/"/g, '"');
+  .replace(/&/g, '\u0026')
+  .replace(/</g, '\u003c')
+  .replace(/>/g, '\u003e')
+  .replace(/"/g, '\u0022');
 
 const projects = fs.existsSync(PROJECTS)
   ? fs.readdirSync(PROJECTS, { withFileTypes: true })

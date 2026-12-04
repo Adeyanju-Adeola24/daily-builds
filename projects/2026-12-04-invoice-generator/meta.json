@@ -1,0 +1,8 @@
+{
+  "title": "Invoice Generator",
+  "description": "Build a clean invoice, add line items, apply VAT, then print it to PDF. Nothing leaves your browser.",
+  "tags": ["utility", "generator", "vanilla-js", "localstorage"],
+  "date": "2026-12-04",
+  "slug": "2026-12-04-invoice-generator",
+  "status": "live"
+}

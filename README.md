@@ -22,5 +22,5 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
-| — | — | no builds yet | — |
+| 2026-12-04 | [Invoice Generator](projects/2026-12-04-invoice-generator/) | Build a clean invoice, add line items, apply VAT, then print it to PDF. Nothing leaves your browser. | `utility` `generator` `vanilla-js` `localstorage` |
 <!-- BUILD-LOG:END -->

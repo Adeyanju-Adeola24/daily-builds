@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<!-- Daily build: Invoice Generator — Adeyanju Adeola — 2026-12-04 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Generator — Adeyanju Adeola</title>
+<meta name="description" content="Create a clean invoice in 30 seconds, save it, and print it to PDF. No account, no server, nothing sent anywhere.">
+<meta name="theme-color" content="#08090b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090b;--panel:#101319;--panel-2:#141821;--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.18);
+  --txt:#f2f5fa;--mut:#98a2b3;--mut-2:#6d7686;--acc:#ff5c35;--ok:#3ddc97;
+  --display:'Bricolage Grotesque',sans-serif;--body:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 0%,rgba(255,92,53,.09),transparent 42%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.wrap{position:relative;max-width:1080px;margin:0 auto;padding:0 20px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:54px 0 26px;border-bottom:1px solid var(--line)}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--acc);text-transform:uppercase;margin-bottom:14px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,5.6vw,58px);line-height:1;letter-spacing:-.03em;margin:0 0 12px}
+.lede{color:var(--mut);font-size:16px;max-width:56ch;margin:0}
+.hdr-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:11px 16px;border-radius:99px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);transition:.18s}
+.btn:hover{border-color:var(--acc);background:rgba(255,92,53,.1)}
+.btn-primary{background:var(--acc);border-color:var(--acc);color:#0c0d10}
+.btn-primary:hover{background:#ff744f;color:#0c0d10}
+.btn-ghost-danger:hover{border-color:#ff5c7a;color:#ff8298;background:rgba(255,92,122,.1)}
+.layout{display:grid;grid-template-columns:1fr 1.15fr;gap:22px;padding:26px 0 60px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel h2{font-family:var(--display);font-size:17px;margin:0 0 16px;font-weight:700}
+.field{display:grid;gap:6px;margin-bottom:12px}
+.field label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut-2)}
+input,select,textarea{width:100%;background:#0b0d11;border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:14.5px;transition:border-color .18s,background .18s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);background:#0d1015;outline:none}
+textarea{resize:vertical;min-height:74px;font-family:var(--body)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row-head{display:grid;grid-template-columns:1fr 72px 100px 34px;gap:8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut-2);padding:0 2px 6px}
+.item{display:grid;grid-template-columns:1fr 72px 100px 34px;gap:8px;margin-bottom:8px;align-items:center}
+.item input{padding:9px 10px;font-size:14px}
+.item .rate{text-align:right}
+.del{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);color:var(--mut-2);display:grid;place-items:center;font-size:15px;transition:.18s}
+.del:hover{border-color:#ff5c7a;color:#ff8298}
+.add-item{margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--acc);border:1px dashed var(--line-2);border-radius:9px;padding:10px 14px;width:100%;transition:.18s}
+.add-item:hover{border-color:var(--acc);background:rgba(255,92,53,.07)}
+.totals{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px}
+.tline{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.tline.grand{border-top:1px solid var(--line);padding-top:10px;margin-top:4px;color:var(--txt);font-family:var(--display);font-weight:700;font-size:22px}
+.vat-toggle{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--mut);margin:14px 0 4px;cursor:pointer}
+.vat-toggle input{width:16px;height:16px;accent-color:var(--acc)}
+/* paper */
+.paper{background:#fff;color:#12141a;border-radius:14px;padding:30px;min-height:520px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.inv-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:2px solid #12141a;padding-bottom:18px;margin-bottom:20px}
+.inv-brand h3{font-family:var(--display);font-size:22px;margin:0 0 4px;color:#12141a}
+.inv-brand p{margin:0;font-size:13px;color:#5b6270;max-width:38ch}
+.inv-meta{text-align:right;font-family:var(--mono);font-size:11px;color:#5b6270;line-height:1.9}
+.inv-meta b{display:block;font-family:var(--display);font-size:17px;color:#12141a;letter-spacing:.04em}
+.inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.inv-parties h4{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#8b93a2;margin:0 0 6px}
+.inv-parties p{margin:0;font-size:13.5px;color:#12141a;white-space:pre-line}
+table.inv{width:100%;border-collapse:collapse;margin-bottom:16px}
+table.inv th{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#8b93a2;text-align:left;padding:8px 0;border-bottom:1px solid #dfe3ea}
+table.inv td{padding:11px 0;border-bottom:1px solid #eef1f5;font-size:13.5px}
+table.inv td.num,table.inv th.num{text-align:right;font-family:var(--mono);font-size:13px}
+.inv-totals{margin-left:auto;width:min(300px,100%);display:grid;gap:7px}
+.inv-totals div{display:flex;justify-content:space-between;font-size:13.5px;color:#3d4450}
+.inv-totals .grand{border-top:2px solid #12141a;padding-top:9px;margin-top:3px;font-family:var(--display);font-weight:800;font-size:20px;color:#12141a}
+.inv-note{margin-top:22px;padding-top:14px;border-top:1px dashed #d8dde5;font-size:12px;color:#5b6270;white-space:pre-line}
+.inv-foot{margin-top:26px;font-family:var(--mono);font-size:9.5px;color:#98a0ad;text-align:center;letter-spacing:.06em}
+.empty-inv{color:#8b93a2;font-size:14px;text-align:center;padding:70px 20px}
+/* saved list */
+.saved{margin-top:22px}
+.saved h2{font-family:var(--display);font-size:15px;margin:0 0 10px}
+.saved-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin-bottom:7px;background:var(--panel-2)}
+.saved-item .name{font-size:13.5px}
+.saved-item .meta{font-family:var(--mono);font-size:10px;color:var(--mut-2)}
+.saved-item .acts{display:flex;gap:6px}
+.mini{font-family:var(--mono);font-size:10px;border:1px solid var(--line);border-radius:7px;padding:6px 9px;color:var(--mut)}
+.mini:hover{border-color:var(--acc);color:var(--txt)}
+.mini.danger:hover{border-color:#ff5c7a;color:#ff8298}
+footer.bot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut-2);font-family:var(--mono);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer.bot a{color:inherit}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#12151b;border:1px solid var(--line-2);border-radius:99px;padding:11px 20px;font-family:var(--mono);font-size:11px;opacity:0;pointer-events:none;transition:.3s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:880px){.layout{grid-template-columns:1fr}.inv-parties{grid-template-columns:1fr}}
+@media(max-width:560px){
+  .item,.row-head{grid-template-columns:1fr 58px 78px 30px;gap:6px}
+  .paper{padding:20px}.grid-2{grid-template-columns:1fr}
+  header.top{padding:36px 0 20px}
+}
+@media print{
+  body{background:#fff}.no-print,.top,hdr,.layout>aside,footer.bot,.toast{display:none !important}
+  .wrap{max-width:none;padding:0}.layout{display:block;padding:0}.paper{box-shadow:none;border-radius:0;padding:0;min-height:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.05s !important;animation-duration:.001s !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top no-print">
+    <div>
+      <p class="kicker">Daily build / 2026-12-04</p>
+      <h1>Invoice Generator</h1>
+      <p class="lede">Create a clean invoice in 30 seconds, save it, print it to PDF. Nothing is uploaded — your data never leaves this browser.</p>
+    </div>
+    <div class="hdr-actions">
+      <button class="btn" id="printBtn" type="button">Print / PDF</button>
+      <button class="btn btn-primary" id="saveBtn" type="button">Save invoice</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ── editor ── -->
+    <aside class="no-print">
+      <div class="panel">
+        <h2>Your details</h2>
+        <div class="field"><label for="bizName">Business / your name</label><input id="bizName" placeholder="Adeyanju Adeola" autocomplete="organization"></div>
+        <div class="field"><label for="bizDetails">Address & contact</label><textarea id="bizDetails" placeholder="Lagos, Nigeria&#10;hello@example.com&#10;+234 800 000 0000"></textarea></div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h2>Bill to</h2>
+        <div class="field"><label for="clientName">Client name</label><input id="clientName" placeholder="Client Ltd"></div>
+        <div class="field"><label for="clientDetails">Client address</label><textarea id="clientDetails" placeholder="Street, City&#10;client@example.com"></textarea></div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h2>Invoice</h2>
+        <div class="grid-2">
+          <div class="field"><label for="invNo">Invoice no.</label><input id="invNo"></div>
+          <div class="field"><label for="invDate">Date</label><input id="invDate" type="date"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="dueDate">Due date</label><input id="dueDate" type="date"></div>
+          <div class="field"><label for="currency">Currency</label>
+            <select id="currency">
+              <option value="NGN">₦ Naira</option>
+              <option value="USD">$ Dollar</option>
+              <option value="GBP">£ Pound</option>
+              <option value="EUR">€ Euro</option>
+              <option value="CAD">$ CAD</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h2>Line items</h2>
+        <div class="row-head"><span>Description</span><span>Qty</span><span class="rate">Rate</span><span></span></div>
+        <div id="items"></div>
+        <button class="add-item" id="addItem" type="button">+ Add line item</button>
+        <label class="vat-toggle"><input type="checkbox" id="vatOn"> Apply 7.5% VAT</label>
+        <div class="field" style="margin-top:14px"><label for="note">Notes / payment details</label><textarea id="note" placeholder="Pay to ...&#10;Thank you for your business."></textarea></div>
+      </div>
+
+      <div class="saved no-print">
+        <h2>Saved invoices</h2>
+        <div id="savedList"></div>
+      </div>
+    </aside>
+
+    <!-- ── paper ── -->
+    <main class="panel" style="padding:14px">
+      <div class="paper" id="paper">
+        <div class="inv-top">
+          <div class="inv-brand">
+            <h3 id="pBiz">Your name</h3>
+            <p id="pBizDetails">Add your address and contact details</p>
+          </div>
+          <div class="inv-meta">
+            INVOICE
+            <b id="pInvNo">INV-0001</b>
+            <span id="pInvDate"></span><br>
+            <span id="pDueDate"></span>
+          </div>
+        </div>
+        <div class="inv-parties">
+          <div><h4>From</h4><p id="pFrom"></p></div>
+          <div><h4>Bill to</h4><p id="pTo"></p></div>
+        </div>
+        <div id="paperBody"></div>
+        <p class="inv-note" id="pNote"></p>
+        <p class="inv-foot">Generated with the Daily Build Invoice Generator · Adeyanju Adeola</p>
+      </div>
+    </main>
+  </div>
+
+  <footer class="bot">
+    <span>© 2026 Adeyanju Adeola · CYBERX AI LAB</span>
+    <span>No account · no server · <a href="https://github.com/Adeyanju-Adeola24/daily-builds" target="_blank" rel="noopener">source</a></span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const F = {
+  biz: $('#bizName'), bizDetails: $('#bizDetails'),
+  client: $('#clientName'), clientDetails: $('#clientDetails'),
+  invNo: $('#invNo'), invDate: $('#invDate'), dueDate: $('#dueDate'),
+  currency: $('#currency'), vat: $('#vatOn'), note: $('#note')
+};
+const SYMBOL = { NGN:'₦', USD:'$', GBP:'£', EUR:'€', CAD:'CA$' };
+const KEY = 'dailybuild.invoices.v1';
+
+let items = [{ desc:'', qty:1, rate:0 }];
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ saved = []; }
+
+/* ── helpers ── */
+const money = n => {
+  const v = Number(n) || 0;
+  return SYMBOL[F.currency.value] + v.toLocaleString(undefined,{ minimumFractionDigits:2, maximumFractionDigits:2 });
+};
+const today = () => new Date().toISOString().slice(0,10);
+const fmt = d => { if(!d) return ''; const x = new Date(d + 'T00:00:00'); return x.toLocaleDateString(undefined,{ day:'2-digit', month:'short', year:'numeric' }); };
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ── items UI ── */
+function renderItems(){
+  const wrap = $('#items');
+  wrap.innerHTML = '';
+  items.forEach((it, i) => {
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML =
+      `<input class="desc" placeholder="Description of work" aria-label="Description">` +
+      `<input class="qty" type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity">` +
+      `<input class="rate" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Rate">` +
+      `<button class="del" type="button" aria-label="Remove line">×</button>`;
+    const [d,q,r] = [row.querySelector('.desc'), row.querySelector('.qty'), row.querySelector('.rate')];
+    d.value = it.desc; q.value = it.qty; r.value = it.rate || '';
+    d.addEventListener('input', () => { items[i].desc = d.value; render(); });
+    q.addEventListener('input', () => { items[i].qty = Number(q.value) || 0; render(); });
+    r.addEventListener('input', () => { items[i].rate = Number(r.value) || 0; render(); });
+    row.querySelector('.del').addEventListener('click', () => { items.splice(i,1); if(!items.length) items=[{desc:'',qty:1,rate:0}]; renderItems(); render(); });
+    wrap.appendChild(row);
+  });
+}
+$('#addItem').addEventListener('click', () => { items.push({ desc:'', qty:1, rate:0 }); renderItems(); render(); });
+
+/* ── render preview ── */
+function render(){
+  const cur = F.currency.value;
+  const sub = items.reduce((s,i)=> s + (Number(i.qty)||0) * (Number(i.rate)||0), 0);
+  const vat = F.vat.checked ? sub * 0.075 : 0;
+  const total = sub + vat;
+
+  $('#pBiz').textContent = F.biz.value.trim() || 'Your name';
+  $('#pBizDetails').textContent = F.bizDetails.value.trim() || 'Add your address and contact details';
+  $('#pInvNo').textContent = F.invNo.value.trim() || 'INV-0001';
+  $('#pInvDate').textContent = 'Issued ' + fmt(F.invDate.value);
+  $('#pDueDate').textContent = F.dueDate.value ? 'Due ' + fmt(F.dueDate.value) : '';
+  $('#pFrom').textContent = [F.biz.value.trim() || 'Your name', F.bizDetails.value.trim()].filter(Boolean).join('\n');
+  $('#pTo').textContent = [F.client.value.trim() || 'Client', F.clientDetails.value.trim()].filter(Boolean).join('\n');
+  $('#pNote').textContent = F.note.value.trim();
+
+  const body = $('#paperBody');
+  if(!items.some(i => i.desc.trim() || Number(i.rate) > 0)){
+    body.innerHTML = '<div class="empty-inv">Add a line item to see the invoice.</div>';
+    return;
+  }
+  const rows = items.filter(i => i.desc.trim() || Number(i.rate) > 0).map(i =>
+    `<tr><td>${escapeHtml(i.desc || 'Item')}</td><td class="num">${Number(i.qty)||0}</td>` +
+    `<td class="num">${money((Number(i.qty)||0) * (Number(i.rate)||0))}</td></tr>`).join('');
+  body.innerHTML =
+    `<table class="inv"><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead><tbody>${rows}</tbody></table>` +
+    `<div class="inv-totals">` +
+      `<div><span>Subtotal</span><span>${money(sub)}</span></div>` +
+      (F.vat.checked ? `<div><span>VAT (7.5%)</span><span>${money(vat)}</span></div>` : '') +
+      `<div class="grand"><span>Total due</span><span>${money(total)}</span></div>` +
+    `</div>`;
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'\u0026':'\u0026','\u003c':'\u003c','\u003e':'\u003e','\u0022':'\u0022','\u0027':'\u0027'}[c])); }
+
+/* ── saved invoices ── */
+function snapshot(){
+  return {
+    biz:F.biz.value, bizDetails:F.bizDetails.value, client:F.client.value, clientDetails:F.clientDetails.value,
+    invNo:F.invNo.value, invDate:F.invDate.value, dueDate:F.dueDate.value, currency:cur0(), vat:F.vat.checked,
+    note:F.note.value, items:items.map(i=>({...i})), total: total0(), at:new Date().toISOString()
+  };
+}
+function cur0(){ return F.currency.value; }
+function total0(){
+  const sub = items.reduce((s,i)=> s + (Number(i.qty)||0)*(Number(i.rate)||0),0);
+  return sub + (F.vat.checked ? sub*0.075 : 0);
+}
+function renderSaved(){
+  const box = $('#savedList');
+  if(!saved.length){ box.innerHTML = '<p style="font-size:13px;color:var(--mut-2);margin:0">No saved invoices yet.</p>'; return; }
+  box.innerHTML = saved.map((s,i) =>
+    `<div class="saved-item"><div><div class="name">${escapeHtml(s.client || 'Untitled invoice')}</div>` +
+    `<div class="meta">${escapeHtml(s.invNo || 'INV')} · ${new Date(s.at).toLocaleDateString()}</div></div>` +
+    `<div class="acts"><button class="mini" data-load="${i}" type="button">Open</button>` +
+    `<button class="mini danger" data-del="${i}" type="button">Del</button></div></div>`).join('');
+  box.querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => loadInvoice(+b.dataset.load)));
+  box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+    saved.splice(+b.dataset.del, 1);
+    localStorage.setItem(KEY, JSON.stringify(saved));
+    renderSaved(); toast('Invoice deleted');
+  }));
+}
+function loadInvoice(i){
+  const s = saved[i]; if(!s) return;
+  F.biz.value = s.biz || ''; F.bizDetails.value = s.bizDetails || '';
+  F.client.value = s.client || ''; F.clientDetails.value = s.clientDetails || '';
+  F.invNo.value = s.invNo || ''; F.invDate.value = s.invDate || ''; F.dueDate.value = s.dueDate || '';
+  F.currency.value = s.currency || 'NGN'; F.vat.checked = !!s.vat; F.note.value = s.note || '';
+  items = (s.items && s.items.length) ? s.items.map(x=>({...x})) : [{desc:'',qty:1,rate:0}];
+  renderItems(); render(); toast('Invoice loaded');
+}
+$('#saveBtn').addEventListener('click', () => {
+  saved.unshift(snapshot());
+  saved = saved.slice(0, 20);
+  localStorage.setItem(KEY, JSON.stringify(saved));
+  renderSaved(); toast('Invoice saved to this browser');
+});
+$('#printBtn').addEventListener('click', () => window.print());
+
+/* ── wiring ── */
+Object.values(F).forEach(el => {
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+
+/* ── boot ── */
+F.invNo.value = 'INV-' + String(Date.now()).slice(-6);
+F.invDate.value = today();
+const d = new Date(); d.setDate(d.getDate() + 14);
+F.dueDate.value = d.toISOString().slice(0,10);
+renderItems();
+render();
+renderSaved();
+})();
+</script>
+</body>
+</html>
