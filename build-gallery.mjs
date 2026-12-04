@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* =====================================================================
    build-gallery.mjs
-   Scans projects/*/meta.json and regenerates:
+   Scans every folder under projects/ for a meta.json and regenerates:
      - index.html  (the live gallery)
      - README.md   (the build log table between the markers)
    Run: node build-gallery.mjs
