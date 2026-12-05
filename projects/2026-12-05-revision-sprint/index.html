@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<!-- Daily build: Revision Sprint — Adeyanju Adeola — 2026-12-05 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revision Sprint — study timer and spaced-repetition cards</title>
+<meta name="description" content="A study timer and spaced-repetition flashcard deck that works offline. Nothing leaves your browser.">
+<meta name="theme-color" content="#08090b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="top-text">
+      <p class="kicker">Daily build / 2026-12-05</p>
+      <h1>Revision Sprint</h1>
+      <p class="lede">A focus timer and spaced-repetition flashcard deck for exam season. Runs entirely in your browser — no account, no server, nothing sent anywhere.</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="exportBtn" type="button">Export deck</button>
+      <button class="btn" id="importBtn" type="button">Import deck</button>
+      <input type="file" id="importInput" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
+    <button class="tab is-on" type="button" role="tab" aria-selected="true" data-view="timer">Timer</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-view="cards">Cards</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-view="stats">Stats</button>
+    <span class="tab-spacer"></span>
+    <span class="due-pill" id="duePill">0 due</span>
+  </nav>
+
+  <!-- ══════════ TIMER ══════════ -->
+  <section class="view" id="view-timer">
+    <div class="timer-grid">
+      <div class="panel timer-panel">
+        <div class="dial">
+          <svg viewBox="0 0 200 200" class="ring" aria-hidden="true">
+            <circle cx="100" cy="100" r="88" class="ring-track"></circle>
+            <circle cx="100" cy="100" r="88" class="ring-fill" id="ringFill"></circle>
+          </svg>
+          <div class="dial-face">
+            <p class="phase" id="timerPhase">Focus</p>
+            <p class="clock" id="timerTime">25:00</p>
+            <p class="phase-sub" id="timerSub">Stay on target</p>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button class="btn btn-primary" id="timerToggle" type="button">Start</button>
+          <button class="btn" id="timerReset" type="button">Reset</button>
+        </div>
+
+        <div class="seg" role="group" aria-label="Focus length in minutes">
+          <span class="seg-label">Focus</span>
+          <button class="seg-btn is-on" type="button" data-min="25">25</button>
+          <button class="seg-btn" type="button" data-min="50">50</button>
+          <button class="seg-btn" type="button" data-min="15">15</button>
+        </div>
+
+        <label class="subject-pick">
+          <span>Studying</span>
+          <select id="timerSubject"></select>
+        </label>
+      </div>
+
+      <div class="panel side-panel">
+        <h2 class="panel-title">Today</h2>
+        <div class="mini-stats">
+          <div><b id="todayMinutes">0</b><span>minutes</span></div>
+          <div><b id="todayReviews">0</b><span>reviews</span></div>
+          <div><b id="streakDays">0</b><span>day streak</span></div>
+        </div>
+        <h2 class="panel-title">Shortcuts</h2>
+        <ul class="keys">
+          <li><kbd>Space</kbd><span>start, pause, or flip the card</span></li>
+          <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><span>rate a card: again, hard, good, easy</span></li>
+          <li><kbd>T</kbd><span>jump to the timer</span></li>
+          <li><kbd>C</kbd><span>jump to the cards</span></li>
+        </ul>
+        <h2 class="panel-title">Recent sessions</h2>
+        <ul class="session-list" id="sessionList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ CARDS ══════════ -->
+  <section class="view is-hidden" id="view-cards">
+    <div class="cards-grid">
+      <div class="panel review-panel">
+        <div class="review-head">
+          <h2 class="panel-title" id="reviewTitle">Your queue</h2>
+          <span class="chip" id="reviewCount">0 cards</span>
+        </div>
+
+        <div class="review-stage" id="reviewStage">
+          <div class="empty-state" id="reviewEmpty">
+            <p class="empty-title">Nothing due right now</p>
+            <p class="empty-copy">Add cards on the right, or review ahead of schedule from the deck list below.</p>
+            <button class="btn btn-primary" id="reviewAllBtn" type="button">Review ahead</button>
+          </div>
+
+          <article class="flashcard" id="flashcard" hidden>
+            <p class="card-subject" id="cardSubject"></p>
+            <p class="card-front" id="cardFront"></p>
+            <div class="card-back" id="cardBack" hidden>
+              <span class="back-label">Answer</span>
+              <p id="cardBackText"></p>
+            </div>
+            <button class="flip-hint" id="flipBtn" type="button">Click or press Space to reveal</button>
+          </article>
+        </div>
+
+        <div class="rate-row" id="rateRow" hidden>
+          <button class="rate rate-again" type="button" data-rate="0"><b>Again</b><small>10 min</small></button>
+          <button class="rate rate-hard" type="button" data-rate="1"><b>Hard</b><small>short</small></button>
+          <button class="rate rate-good" type="button" data-rate="2"><b>Good</b><small>normal</small></button>
+          <button class="rate rate-easy" type="button" data-rate="3"><b>Easy</b><small>long</small></button>
+        </div>
+      </div>
+
+      <div class="panel deck-panel">
+        <h2 class="panel-title">Add a card</h2>
+        <form class="add-form" id="addForm">
+          <div class="field">
+            <label for="newFront">Question</label>
+            <textarea id="newFront" rows="2" placeholder="What does idempotency mean in an API?" required></textarea>
+          </div>
+          <div class="field">
+            <label for="newBack">Answer</label>
+            <textarea id="newBack" rows="2" placeholder="Repeating the same request has the same effect as doing it once." required></textarea>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="newSubject">Subject</label>
+              <input id="newSubject" list="subjectList" placeholder="Networking" maxlength="40">
+              <datalist id="subjectList"></datalist>
+            </div>
+            <button class="btn btn-primary add-btn" type="submit">Add card</button>
+          </div>
+        </form>
+
+        <h2 class="panel-title deck-title">Deck <span id="deckCount"></span></h2>
+        <div class="deck-tools">
+          <input type="search" id="deckSearch" placeholder="Search cards" aria-label="Search cards">
+          <select id="deckFilter" aria-label="Filter by subject"></select>
+        </div>
+        <ul class="deck-list" id="deckList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ STATS ══════════ -->
+  <section class="view is-hidden" id="view-stats">
+    <div class="stats-grid">
+      <div class="panel">
+        <h2 class="panel-title">Totals</h2>
+        <div class="mini-stats big">
+          <div><b id="statCards">0</b><span>cards</span></div>
+          <div><b id="statMastered">0</b><span>mastered</span></div>
+          <div><b id="statReviews">0</b><span>reviews</span></div>
+          <div><b id="statAccuracy">0%</b><span>accuracy</span></div>
+          <div><b id="statMinutes">0</b><span>minutes</span></div>
+          <div><b id="statStreak">0</b><span>day streak</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Last 7 days</h2>
+        <div class="bars" id="weekBars"></div>
+        <p class="muted-note">Bars show reviews per day.</p>
+      </div>
+
+      <div class="panel wide">
+        <h2 class="panel-title">By subject</h2>
+        <ul class="subject-list" id="subjectList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>© 2026 Adeyanju Adeola · CYBERX AI LAB</span>
+    <span>Offline-first · localStorage · no trackers</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
