@@ -49,6 +49,11 @@ build for today is done: verify it still works, make sure the gallery is
 current, and send the user a short "already shipped today" summary. Do not
 build a second thing.
 
+**Slot rule:** only a folder in `projects/<today>-*` consumes the daily slot
+for that date. An `external.json` entry with today's date is a bigger project
+shipped outside the daily feed — it does **not** consume the slot. When §9
+names today's build, build exactly that.
+
 ## 3. Step 1 — pick the idea
 
 Look at what already exists (`ls projects/`, `cat external.json`) and pick
@@ -291,3 +296,63 @@ Do not ask the user anything. Do not wait for a reply.
   ship the simpler complete version instead
 - Never create a repo with a name that implies a number or a date
   (`daily-build-7`) — name it after what it does
+
+---
+
+## 9. Today's build (2026-12-06) — build exactly this
+
+**Name:** `salespulse` — a zero-dependency Node CLI that turns a sales CSV into
+a clear, printable report.
+
+**Why this one:** the feed so far runs utility → backend → learning → full-stack.
+Today is a **CLI + data pipeline** build: local, testable, no API key, and
+genuinely useful to a small shop. Drop in a sales export (Shopify, WooCommerce
+or EkitiMarket's own orders) and get revenue, best sellers, weekday patterns and
+a restock list. It also gives the feed a CLI category to rotate from.
+
+**Own repo:** `Adeyanju-Adeola24/salespulse` (public), source at
+`/home/admin/salespulse/`. Then add it to `external.json` with `repoUrl` and
+`liveUrl` (the docs page).
+
+**Layout**
+
+```
+package.json     scripts: start (prints help), test (node --test), demo
+src/cli.js       argument parsing, --help, exit codes
+src/csv.js       CSV parser (quotes, commas, CRLF, BOM) and row mapping
+src/report.js    the report maths and the three output formats
+src/format.js    money and date formatting
+test/            node:test suite, 12+ tests
+sample-data/     sales-sample.csv and stock-sample.csv
+docs/index.html  usage plus a real generated sample report
+README.md
+```
+
+**Behaviour**
+
+- `node src/cli.js --input <file.csv>` prints the report to the terminal.
+- Flags: `--format text|md|json` (default `text`), `--out <file>` (write the
+  output to a file), `--since YYYY-MM-DD`, `--top N` (default 5),
+  `--stock <file.csv>` (enables the restock list), `--help`.
+- Column mapping is forgiving: `date` `day` `product` `item` `sku`
+  `quantity` `qty` `unit_price` `price` `revenue` `amount` `total`
+  `category`. Missing `revenue` is computed as `unit_price × quantity`. A row
+  without a product name or a usable amount is skipped and counted as a
+  warning — never a crash.
+- Dates: accept `YYYY-MM-DD` and `DD/MM/YYYY`.
+- Money: parse to integer kobo, never floats; format as `₦12,500.00`.
+- Report sections: headline (revenue, orders, units, average order value, date
+  range), top products by revenue, revenue by weekday, best and worst day,
+  revenue by category, restock list (from `--stock`: items with no sales), and a
+  warnings line with the number of skipped rows.
+- `--format json` emits `{ generatedAt, range, totals, topProducts, byWeekday,
+  byCategory, restock, warnings }`.
+- Exit codes: `0` ok, `1` bad input or missing file, `2` no usable rows.
+
+**Quality bar:** 12+ real tests (quoted fields containing commas, CRLF, BOM,
+missing columns, skipped rows, date filtering, both date formats, kobo
+arithmetic, md and json output shape). README with real sample output.
+`docs/index.html` shows the actual generated report and the usage.
+
+**Ship:** own repo → push → Pages from `/docs` → add to `external.json` →
+rebuild the gallery → poll until the docs URL returns 200.
