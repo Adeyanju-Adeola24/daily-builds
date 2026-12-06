@@ -55,6 +55,7 @@ if (fs.existsSync(EXTERNAL_FILE)) {
       status: e.status || 'live',
       repoUrl: e.repoUrl || '',
       liveUrl: e.liveUrl || '',
+      demoUrl: e.demoUrl || '',
       external: true
     }));
   } catch { external = []; }
@@ -75,6 +76,7 @@ const cards = projects.map(p => `
         <ul class="tags">${p.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
         ${p.external
           ? `<a class="open" href="${esc(p.repoUrl)}" target="_blank" rel="noopener">SOURCE ↗</a>` +
+            (p.demoUrl ? `<a class="open" href="${esc(p.demoUrl)}" target="_blank" rel="noopener">DEMO ↗</a>` : '') +
             (p.liveUrl ? `<a class="open" href="${esc(p.liveUrl)}" target="_blank" rel="noopener">DOCS ↗</a>` : '')
           : `<a class="open" href="projects/${esc(p.slug)}/index.html">OPEN BUILD ↗</a>`}
       </article>`).join('');

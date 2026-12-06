@@ -8,5 +8,16 @@
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/tinyledger-api",
     "liveUrl": "https://adeyanju-adeola24.github.io/tinyledger-api/"
+  },
+  {
+    "slug": "ekitimarket",
+    "title": "EkitiMarket",
+    "description": "Full-stack marketplace for local businesses: Express API, SQLite database, storefront and admin dashboard.",
+    "tags": ["fullstack", "backend", "api", "express", "sqlite"],
+    "date": "2026-12-06",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/ekitimarket",
+    "demoUrl": "https://adeyanju-adeola24.github.io/ekitimarket/demo/",
+    "liveUrl": "https://adeyanju-adeola24.github.io/ekitimarket/"
   }
 ]
