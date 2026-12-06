@@ -19,5 +19,15 @@
     "repoUrl": "https://github.com/Adeyanju-Adeola24/ekitimarket",
     "demoUrl": "https://adeyanju-adeola24.github.io/ekitimarket/demo/",
     "liveUrl": "https://adeyanju-adeola24.github.io/ekitimarket/"
+  },
+  {
+    "slug": "salespulse",
+    "title": "SalesPulse",
+    "description": "Command-line tool that turns a sales CSV into revenue, best sellers, weekday patterns and a restock list.",
+    "tags": ["cli", "data-pipeline", "node", "csv", "reporting"],
+    "date": "2026-12-06",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/salespulse",
+    "liveUrl": "https://adeyanju-adeola24.github.io/salespulse/"
   }
 ]
