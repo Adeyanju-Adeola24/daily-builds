@@ -22,6 +22,7 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-07 | [Prompt Lab](projects/2026-12-07-prompt-lab/) | Write, measure and improve AI prompts offline: token and cost estimates, a structure checklist, versions and a diff. | `ai` `utility` `vanilla-js` `localstorage` |
 | 2026-12-06 | [EkitiMarket](https://github.com/Adeyanju-Adeola24/ekitimarket) | Full-stack marketplace for local businesses: Express API, SQLite database, storefront and admin dashboard. | `fullstack` `backend` `api` `express` `sqlite` |
 | 2026-12-06 | [SalesPulse](https://github.com/Adeyanju-Adeola24/salespulse) | Command-line tool that turns a sales CSV into revenue, best sellers, weekday patterns and a restock list. | `cli` `data-pipeline` `node` `csv` `reporting` |
 | 2026-12-05 | [Revision Sprint](projects/2026-12-05-revision-sprint/) | Study timer plus spaced-repetition flashcards that work offline. Everything stays in your browser. | `learning` `utility` `vanilla-js` `localstorage` |

@@ -1,0 +1,8 @@
+{
+  "title": "Prompt Lab",
+  "description": "Write, measure and improve AI prompts offline: token and cost estimates, a structure checklist, versions and a diff.",
+  "tags": ["ai", "utility", "vanilla-js", "localstorage"],
+  "date": "2026-12-07",
+  "slug": "2026-12-07-prompt-lab",
+  "status": "live"
+}

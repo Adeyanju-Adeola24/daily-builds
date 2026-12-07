@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Lab — offline prompt workbench</title>
+<meta name="description" content="Write, measure and improve AI prompts offline: token and cost estimates, a structure checklist, version history and a word-level diff.">
+<meta name="theme-color" content="#08090b">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Daily build: Prompt Lab — Adeyanju Adeola — 2026-12-07 -->
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Daily build · AI prompt workbench</p>
+    <h1>Prompt Lab</h1>
+    <p class="lede">Write a prompt, see what it will cost, find what is missing from it, and keep every version you improve on. Everything runs in your browser — no key, no server, no network.</p>
+    <div class="hero-stats" id="heroStats" aria-live="polite">
+      <span><b id="hsTokens">0</b> est. tokens</span>
+      <span><b id="hsWords">0</b> words</span>
+      <span><b id="hsChars">0</b> characters</span>
+      <span><b id="hsCost">$0.00</b> est. cost</span>
+      <span><b id="hsScore">0</b> structure score</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ─────────── COMPOSE ─────────── -->
+  <section class="panel" id="compose">
+    <div class="panel-head">
+      <h2>Compose</h2>
+      <p class="sub">Your prompt is saved to this browser as you type.</p>
+    </div>
+
+    <div class="split">
+      <div class="col">
+        <label class="lbl" for="prompt">Your prompt</label>
+        <textarea id="prompt" class="editor" rows="14" spellcheck="false"
+          placeholder="You are a marketplace copywriter for Nigerian small businesses. Write three product titles for a 20000mAh power bank. Return them as a numbered list."></textarea>
+        <div class="row">
+          <button type="button" class="btn primary" id="copyBtn">Copy prompt</button>
+          <button type="button" class="btn" id="downloadBtn">Download .md</button>
+          <button type="button" class="btn" id="sampleBtn">Load example</button>
+          <button type="button" class="btn ghost" id="clearBtn">Clear</button>
+        </div>
+        <p class="hint" id="draftHint">Draft autosaved.</p>
+      </div>
+
+      <div class="col">
+        <div class="sub-card">
+          <h3>Live measurement</h3>
+          <dl class="metrics">
+            <div><dt>Characters</dt><dd id="mChars">0</dd></div>
+            <div><dt>Words</dt><dd id="mWords">0</dd></div>
+            <div><dt>Lines</dt><dd id="mLines">0</dd></div>
+            <div><dt>Est. tokens</dt><dd id="mTokens">0</dd></div>
+            <div><dt>Read time</dt><dd id="mRead">0 sec</dd></div>
+          </dl>
+          <p class="hint">Token count is an estimate from character and word length — close enough to plan with, never a billing figure.</p>
+        </div>
+
+        <div class="sub-card">
+          <h3>Cost model</h3>
+          <div class="field">
+            <label class="lbl" for="model">Model</label>
+            <select id="model" class="input"></select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="lbl" for="inPrice">Input $ / 1M</label>
+              <input id="inPrice" class="input" type="number" min="0" step="0.01" inputmode="decimal">
+            </div>
+            <div class="field">
+              <label class="lbl" for="outPrice">Output $ / 1M</label>
+              <input id="outPrice" class="input" type="number" min="0" step="0.01" inputmode="decimal">
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="outLen">Expected answer length</label>
+            <select id="outLen" class="input">
+              <option value="150">Short — a line or two</option>
+              <option value="500" selected>Medium — a paragraph or list</option>
+              <option value="1500">Long — a full page</option>
+            </select>
+          </div>
+          <p class="cost-line" id="costLine">Estimated request cost: $0.00</p>
+          <p class="hint">Prices are examples you can edit to match your provider. Saved with this browser.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────── ANALYSE ─────────── -->
+  <section class="panel" id="analyse">
+    <div class="panel-head">
+      <h2>Analyse</h2>
+      <p class="sub">Eight things a strong prompt usually has. Missing ones come with a fix.</p>
+    </div>
+
+    <div class="split">
+      <div class="col">
+        <div class="score-box">
+          <div class="ring" id="ring" style="--pct:0"><span id="scoreNum">0</span><small>/100</small></div>
+          <div class="score-copy">
+            <strong id="scoreLabel">Start writing</strong>
+            <p id="scoreHint">The checklist fills in as you type.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <ul class="checks" id="checks"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────── VERSIONS ─────────── -->
+  <section class="panel" id="versions">
+    <div class="panel-head">
+      <h2>Versions</h2>
+      <p class="sub">Keep the drafts that worked. Stored in this browser only.</p>
+    </div>
+
+    <div class="row save-row">
+      <label class="sr-only" for="versionName">Version name</label>
+      <input id="versionName" class="input grow" type="text" maxlength="60" placeholder="Name this version, e.g. first attempt">
+      <button type="button" class="btn primary" id="saveVersionBtn">Save version</button>
+    </div>
+    <ul class="versions" id="versionList"></ul>
+  </section>
+
+  <!-- ─────────── TEMPLATES ─────────── -->
+  <section class="panel" id="templates">
+    <div class="panel-head">
+      <h2>Templates</h2>
+      <p class="sub">Starting points that already satisfy most of the checklist.</p>
+    </div>
+
+    <div class="row save-row">
+      <label class="sr-only" for="templateName">Template name</label>
+      <input id="templateName" class="input grow" type="text" maxlength="60" placeholder="Save the current prompt as your own template">
+      <button type="button" class="btn" id="saveTemplateBtn">Save as template</button>
+    </div>
+    <div class="templates" id="templateList"></div>
+  </section>
+
+  <!-- ─────────── DIFF ─────────── -->
+  <section class="panel" id="diff">
+    <div class="panel-head">
+      <h2>Diff</h2>
+      <p class="sub">See exactly what you changed between two versions, word by word.</p>
+    </div>
+
+    <div class="split">
+      <div class="col">
+        <label class="lbl" for="before">Before</label>
+        <textarea id="before" class="editor small" rows="9" spellcheck="false" placeholder="Paste the earlier prompt here"></textarea>
+      </div>
+      <div class="col">
+        <label class="lbl" for="after">After</label>
+        <textarea id="after" class="editor small" rows="9" spellcheck="false" placeholder="Paste the newer prompt here"></textarea>
+      </div>
+    </div>
+
+    <div class="row diff-actions">
+      <button type="button" class="btn primary" id="diffBtn">Compare</button>
+      <button type="button" class="btn" id="swapBtn">Swap sides</button>
+      <button type="button" class="btn ghost" id="diffFromVersionBtn">Before = first saved version</button>
+    </div>
+
+    <div class="diff-summary" id="diffSummary" aria-live="polite">Nothing compared yet.</div>
+    <div class="diff-out" id="diffOut"></div>
+  </section>
+
+  <section class="panel danger-zone">
+    <div class="panel-head">
+      <h2>Your data</h2>
+      <p class="sub">Everything lives in this browser's local storage. Nothing is sent anywhere.</p>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="exportBtn">Export everything as JSON</button>
+      <button type="button" class="btn ghost danger" id="wipeBtn">Erase all local data</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap foot">
+  <p>Prompt Lab · daily build by <a href="https://github.com/Adeyanju-Adeola24">Adeyanju-Adeola24</a> · works offline</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
