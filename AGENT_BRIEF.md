@@ -44,10 +44,9 @@ ls projects/ | grep "^$TODAY" || true
 grep -c "\"$TODAY\"" external.json 2>/dev/null || true
 ```
 
-If today already has a build (in `projects/` or listed in `external.json`), the
-build for today is done: verify it still works, make sure the gallery is
-current, and send the user a short "already shipped today" summary. Do not
-build a second thing.
+If today already has a build in `projects/<today>-*`, the build for today is
+done: verify it still works, make sure the gallery is current, and send the user
+a short "already shipped today" summary. Do not build a second thing.
 
 **Slot rule:** only a folder in `projects/<today>-*` consumes the daily slot
 for that date. An `external.json` entry with today's date is a bigger project
@@ -299,7 +298,62 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's build (2026-12-06) — build exactly this
+## 9. Today's build (2026-12-08) — build exactly this
+
+**Name:** `market-rush` — a small arcade game about running a busy market stall,
+played in the browser.
+
+**Why this one:** the feed so far runs utility → backend → learning → full-stack
+→ CLI → AI workbench. Nothing has been a **game**, and the gallery needs one
+that is genuinely fun on a phone, not a demo of a game. Market Rush is that:
+one canvas, one minute per round, immediate restart, and a high score saved in
+the browser.
+
+**Browser build:** `projects/2026-12-08-market-rush/` inside this repo
+(`index.html`, `style.css`, `script.js`, `meta.json`, `README.md`).
+
+**The game**
+
+- You run a stall in a busy market. Customers arrive one at a time and ask for
+  one item (charger, shirt, cooking oil, phone case, sneakers, cocoa beans,
+  bicycle, blender).
+- Your stall shows the six items on shelves. Click or tap the item the
+  customer asked for **before their patience bar empties**.
+- Correct tap: cash earned, combo grows, next customer faster.
+- Wrong tap: a strike. Three strikes end the round.
+- Let the patience bar empty: a strike, no money, combo resets.
+- Round lasts 60 seconds. Score = cash earned; combos multiply it.
+- Speed, patience and the number of distractors rise in three waves
+  (open → busy → rush hour), announced on screen.
+- High score saved in `localStorage` and shown on the start screen.
+- Pause on `P` or when the tab loses focus. Restart with `R`. Enter starts.
+
+**Feel and polish**
+
+- Canvas rendering, device pixel ratio aware, crisp on a phone and a laptop.
+- Pointer events so mouse and touch both work; big tap targets.
+- Keyboard: `1`–`6` also select items, `Space` starts and restarts.
+- Simple Web Audio bleeps generated in code — no audio files, no network.
+- Screen shake on a wrong answer, a floating `+₦` on a correct one, a wave
+  banner between waves, and a results screen with cash, best combo and the
+  high score.
+- `prefers-reduced-motion` respected: no shake, no particles.
+
+**Quality bar:** works from `file://` and from Pages, no network calls at
+runtime, no console errors, no horizontal scroll from 320px up, real
+`localStorage` high score, a start screen, a pause state and a results state —
+no placeholder text anywhere.
+
+**Ship:** browser build → `node build-gallery.mjs` → commit → push → Pages
+rebuild → poll until
+`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-08-market-rush/index.html`
+returns 200 → screenshot to `preview/market-rush.png` → report.
+
+---
+
+## 10. Earlier build notes (history — do not rebuild these)
+
+### 2026-12-06 — `salespulse` (CLI + data pipeline, own repo)
 
 **Name:** `salespulse` — a zero-dependency Node CLI that turns a sales CSV into
 a clear, printable report.
@@ -356,3 +410,11 @@ arithmetic, md and json output shape). README with real sample output.
 
 **Ship:** own repo → push → Pages from `/docs` → add to `external.json` →
 rebuild the gallery → poll until the docs URL returns 200.
+
+### 2026-12-07 — `prompt-lab` (AI-shaped browser build, in this repo)
+
+**Name:** `prompt-lab` — an offline workbench for AI prompts: live token and
+cost estimates, an eight-point structure checklist with fixes, named versions,
+six starting templates, and a word-level diff between two drafts. Browser
+build in `projects/2026-12-07-prompt-lab/`. Vanilla HTML/CSS/JS, `localStorage`
+only, no network calls at runtime.
