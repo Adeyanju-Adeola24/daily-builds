@@ -298,61 +298,110 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's build (2026-12-08) — build exactly this
+## 9. Today's build (2026-12-09) — build exactly this
 
-**Name:** `market-rush` — a small arcade game about running a busy market stall,
-played in the browser.
+**Name:** `spendscope` — paste a CSV of transactions and see exactly where the
+money went, rendered as charts in the browser.
 
 **Why this one:** the feed so far runs utility → backend → learning → full-stack
-→ CLI → AI workbench. Nothing has been a **game**, and the gallery needs one
-that is genuinely fun on a phone, not a demo of a game. Market Rush is that:
-one canvas, one minute per round, immediate restart, and a high score saved in
-the browser.
+→ CLI → AI workbench → game. Nothing has been a **data visualiser**, and the
+owner builds commerce software for small businesses, so a "where did the money
+go" board is the most useful next board. It is browser-only, needs no backend
+and no API key, and it turns the CSV format the SalesPulse CLI already reads
+into something a shop owner can just look at.
 
-**Browser build:** `projects/2026-12-08-market-rush/` inside this repo
+**Browser build:** `projects/2026-12-09-spendscope/` inside this repo
 (`index.html`, `style.css`, `script.js`, `meta.json`, `README.md`).
 
-**The game**
+**The tool**
 
-- You run a stall in a busy market. Customers arrive one at a time and ask for
-  one item (charger, shirt, cooking oil, phone case, sneakers, cocoa beans,
-  bicycle, blender).
-- Your stall shows the six items on shelves. Click or tap the item the
-  customer asked for **before their patience bar empties**.
-- Correct tap: cash earned, combo grows, next customer faster.
-- Wrong tap: a strike. Three strikes end the round.
-- Let the patience bar empty: a strike, no money, combo resets.
-- Round lasts 60 seconds. Score = cash earned; combos multiply it.
-- Speed, patience and the number of distractors rise in three waves
-  (open → busy → rush hour), announced on screen.
-- High score saved in `localStorage` and shown on the start screen.
-- Pause on `P` or when the tab loses focus. Restart with `R`. Enter starts.
+- Paste CSV into a textarea, drop a `.csv` file on the page, or press
+  **Load sample data** to see it work immediately.
+- Parser must be real: auto-detect the delimiter (comma, semicolon, tab),
+  strip a UTF-8 BOM, skip blank lines, honour quoted fields containing the
+  delimiter or a newline, and never throw on a bad row — bad rows are
+  counted and reported.
+- Column mapping: detect `date`, `description` / `merchant` / `note`,
+  `amount` / `total` / `price`, `category` / `type` from the header row
+  (case-insensitive). If a needed column cannot be found, show **dropdowns**
+  so the user maps the columns — never guess silently. Amounts may be
+  positive-only (expenses) or signed (income negative, expenses positive).
+- Money is integer kobo internally and formatted as `₦12,500.00`.
+- Summary tiles: total spend, number of transactions, average transaction,
+  largest single expense, and the date range covered.
+- Three canvas charts:
+  1. **Spend by category** — horizontal bars with share percentages.
+  2. **Spend by day** — columns across the covered dates.
+  3. **Weekday strip** — totals for Mon–Sun.
+- **Top 5 biggest expenses** list; hovering a row highlights the matching bar.
+- **Category filter chips** (plus *All*) filter every chart and the list.
+- **Transaction table** with a sort control: date, amount, description.
+- Nothing leaves the browser: no `fetch`, no CDN, no API key, no analytics.
+  Say that on screen. `localStorage` keeps the column mapping and the last
+  selected filter — never the money itself.
+- The sample dataset ships inside the page, clearly labelled as sample data.
 
 **Feel and polish**
 
-- Canvas rendering, device pixel ratio aware, crisp on a phone and a laptop.
-- Pointer events so mouse and touch both work; big tap targets.
-- Keyboard: `1`–`6` also select items, `Space` starts and restarts.
-- Simple Web Audio bleeps generated in code — no audio files, no network.
-- Screen shake on a wrong answer, a floating `+₦` on a correct one, a wave
-  banner between waves, and a results screen with cash, best combo and the
-  high score.
-- `prefers-reduced-motion` respected: no shake, no particles.
+- Dark gallery palette (`--bg:#08090b --panel:#101319 --acc:#ff5c35`).
+- Drop zone highlights on dragover; paste area and sample button always
+  reachable on a phone.
+- Canvas charts are device-pixel-ratio aware, redraw on resize, and show a
+  tooltip on hover/tap for the value under the pointer.
+- Empty state before any data, a warning count when rows are skipped, and a
+  success state once the board is live.
+- `prefers-reduced-motion` respected; transitions are short.
+- Responsive from 320px up with no horizontal scroll; charts stack on mobile.
 
 **Quality bar:** works from `file://` and from Pages, no network calls at
-runtime, no console errors, no horizontal scroll from 320px up, real
-`localStorage` high score, a start screen, a pause state and a results state —
-no placeholder text anywhere.
+runtime, no console errors, no horizontal scroll from 320px up, no placeholder
+text anywhere, real CSV parsing (quoted delimiters, CRLF, BOM, mixed-case
+headers, bad rows skipped and counted), and all three charts render correctly
+for a 400-row sample.
 
 **Ship:** browser build → `node build-gallery.mjs` → commit → push → Pages
 rebuild → poll until
-`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-08-market-rush/index.html`
-returns 200 → screenshot to `preview/market-rush.png` → report.
+`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-09-spendscope/index.html`
+returns 200 → screenshot to `preview/spendscope.png` → report.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
 
+### 2026-12-08 — `market-rush` (game, browser build)
+
+**Name:** `market-rush` — a 60-second canvas arcade game about running one
+market stall.
+
+**Why this one:** the feed had no game yet, and the gallery needed something
+genuinely playable on a phone, not a demo of a game.
+
+**Shipped:** browser build at
+`/home/admin/daily-builds/projects/2026-12-08-market-rush/` (index.html,
+style.css, script.js, meta.json, README.md). Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-08-market-rush/
+
+**Behaviour:** customers ask for one of eight items (charger, shirt, cooking
+oil, phone case, sneakers, cocoa beans, bicycle, blender); tap the right one
+of six shelf slots before the patience bar empties. Correct tap = cash +
+combo, wrong tap or lost customer = a strike, three strikes end the round.
+60-second round, score = cash, combos multiply (x2 at 3, x3 at 6, x4 at 9).
+Three waves — Open, Busy, Rush hour — shorten patience, speed up arrivals
+and add distractors. High score in `localStorage` (`marketrush.best.v1`),
+shown on the start screen and on the results card.
+
+**Polish:** hand-drawn canvas customer, item icons, patience bar, wave
+banner, floating `+₦`, screen shake and spark particles, Web Audio bleeps
+generated in code, `prefers-reduced-motion` respected, pointer + keyboard
+(`1`–`6`, `Space`, `P`, `R`), auto-pause on blur.
+
+**Verified:** 51 Playwright checks green (gameplay logic, pause freezes the
+clock, restart, keys, results + new-record badge, wave change, zero console
+errors, no horizontal overflow at 320/390/768/1024/1280px, boots clean from
+`file://`) plus a fake-clock check that the round ends on "Time up" at 60 s.
+Screenshot at `preview/market-rush.png`.
+
+---
 ### 2026-12-06 — `salespulse` (CLI + data pipeline, own repo)
 
 **Name:** `salespulse` — a zero-dependency Node CLI that turns a sales CSV into
