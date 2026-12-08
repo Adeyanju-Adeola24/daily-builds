@@ -1,0 +1,8 @@
+{
+  "title": "Market Rush",
+  "description": "60-second arcade game: serve each market customer the right item before their patience runs out.",
+  "tags": ["game", "canvas", "vanilla-js", "localstorage"],
+  "date": "2026-12-08",
+  "slug": "2026-12-08-market-rush",
+  "status": "live"
+}

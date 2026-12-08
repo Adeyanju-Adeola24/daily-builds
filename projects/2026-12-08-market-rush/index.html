@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Market Rush — keep the stall busy</title>
+<meta name="description" content="Market Rush is a 60-second arcade game: serve each customer the right item before their patience runs out." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker">Daily build &middot; 2026-12-08</p>
+    <h1>Market Rush</h1>
+    <p class="lede">You run one stall in a busy market. A customer walks up, asks for one item, and runs out of patience fast. Tap the right thing on your shelf before their bar empties. Sixty seconds, three strikes, one high score.</p>
+    <div class="hero-stats">
+      <span><b>60s</b> a round</span>
+      <span><b>3</b> waves</span>
+      <span><b>3</b> strikes allowed</span>
+      <span><b>8</b> items to know</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage panel" aria-labelledby="stage-title">
+      <h2 class="sr-only" id="stage-title">Market Rush game board</h2>
+
+      <div class="hud">
+        <div class="stat">
+          <span class="stat-k">Cash</span>
+          <span class="stat-v" id="hud-cash">&#8358;0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-k">Combo</span>
+          <span class="stat-v" id="hud-combo">x1</span>
+        </div>
+        <div class="stat">
+          <span class="stat-k">Strikes</span>
+          <span class="stat-v strikes" id="hud-strikes">
+            <i class="dot"></i><i class="dot"></i><i class="dot"></i>
+          </span>
+        </div>
+        <div class="stat">
+          <span class="stat-k">Wave</span>
+          <span class="stat-v" id="hud-wave">Open</span>
+        </div>
+        <div class="stat stat-time">
+          <span class="stat-k">Left</span>
+          <span class="stat-v" id="hud-time">60s</span>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="game" role="img" aria-label="Market stall: a customer waits at the counter while your shelves hold the items on sale"></canvas>
+        <div class="banner" id="banner" hidden></div>
+
+        <div class="overlay" id="overlay">
+
+          <div class="card" id="card-menu">
+            <p class="card-kicker">How to play</p>
+            <h3 class="card-title">Market Rush</h3>
+            <p class="card-text">Each customer asks for one item. Tap that item on your shelf before the patience bar runs out. A wrong tap or a lost customer costs a strike &mdash; three strikes end the round.</p>
+            <p class="card-hi">Best haul: <b id="menu-high">&#8358;0</b></p>
+            <button class="btn btn-primary btn-lg" id="btn-begin" type="button">Start round</button>
+            <p class="card-keys">Space start &middot; 1&ndash;6 pick &middot; P pause &middot; R restart</p>
+          </div>
+
+          <div class="card" id="card-pause" hidden>
+            <p class="card-kicker">Paused</p>
+            <h3 class="card-title">The market waits</h3>
+            <p class="card-text">Nothing moves until you come back.</p>
+            <button class="btn btn-primary" id="btn-resume" type="button">Resume</button>
+            <button class="btn" id="btn-quit" type="button">End round</button>
+          </div>
+
+          <div class="card" id="card-results" hidden>
+            <p class="card-kicker" id="res-kicker">Round over</p>
+            <h3 class="card-title" id="res-title">&#8358;0 earned</h3>
+            <p class="record" id="res-record" hidden>New record</p>
+            <div class="res-grid">
+              <div><span>Served</span><b id="res-served">0</b></div>
+              <div><span>Best combo</span><b id="res-combo">x1</b></div>
+              <div><span>Best haul</span><b id="res-best">&#8358;0</b></div>
+            </div>
+            <button class="btn btn-primary btn-lg" id="btn-again" type="button">Play again</button>
+            <button class="btn" id="btn-home" type="button">Home</button>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="timebar" aria-hidden="true"><span id="time-fill"></span></div>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="btn-start" type="button">Start round</button>
+        <button class="btn" id="btn-pause" type="button" disabled>Pause</button>
+        <button class="btn" id="btn-restart" type="button" disabled>Restart</button>
+        <span class="tip">Tap a shelf item, or press its number key.</span>
+      </div>
+
+      <p class="live" id="live" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel how" aria-labelledby="how-title">
+      <h2 id="how-title">The rules, the short version</h2>
+      <div class="how-grid">
+        <div class="how-item">
+          <h3>Serve the ask</h3>
+          <p>The customer names one item. It is always on your shelf &mdash; but five other things are sitting next to it.</p>
+        </div>
+        <div class="how-item">
+          <h3>Watch the bar</h3>
+          <p>Patience drains while they wait. When it empties you lose a strike, the combo, and the sale.</p>
+        </div>
+        <div class="how-item">
+          <h3>Chain the combo</h3>
+          <p>Every clean serve grows the combo. Three in a row pays double, six pays triple, nine pays quadruple.</p>
+        </div>
+        <div class="how-item">
+          <h3>Three waves</h3>
+          <p>Open, then Busy, then Rush hour. Each wave shrinks the patience bar and adds another tempting item to the shelf.</p>
+        </div>
+      </div>
+      <p class="how-foot">Everything runs in your browser &mdash; no account, no server, no network calls. Your best haul is saved on this device.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Market Rush &mdash; daily build for 8 December 2026, by Adeyanju Adeola.</p>
+  </footer>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>
