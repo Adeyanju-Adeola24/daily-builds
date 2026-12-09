@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SpendScope — see where the money went</title>
+<meta name="description" content="Paste a CSV of transactions and get a clear spending dashboard: totals, category charts, weekday patterns and your biggest expenses." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker">Daily build &middot; 2026-12-09</p>
+    <h1>SpendScope</h1>
+    <p class="lede">Drop in a CSV of transactions and get the answer to "where did the money go?": totals, spend by category, a daily trend, weekday patterns and your five biggest expenses. Everything is drawn in your browser &mdash; your data never leaves this device.</p>
+    <div class="hero-stats">
+      <span><b>0</b> uploads</span>
+      <span><b>0</b> network calls</span>
+      <span><b>CSV</b> in, charts out</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel input" aria-labelledby="input-title">
+      <div class="panel-head">
+        <h2 id="input-title">1 &middot; Your data</h2>
+        <span class="badge" id="privacy">stays on this device</span>
+      </div>
+
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop a CSV file here or press Enter to browse">
+        <p class="drop-title">Drop a .csv file here</p>
+        <p class="drop-sub">or paste below, or use the sample data</p>
+        <input type="file" id="file" accept=".csv,text/csv,text/plain" hidden />
+      </div>
+
+      <label class="lbl" for="paste">Paste CSV</label>
+      <textarea id="paste" spellcheck="false" rows="6" placeholder="date,description,amount,category&#10;2026-11-02,Shoprite groceries,4250.50,Food"></textarea>
+
+      <div class="row">
+        <button class="btn btn-primary" id="btn-parse" type="button">Build the board</button>
+        <button class="btn" id="btn-sample" type="button">Load sample data</button>
+        <button class="btn" id="btn-clear" type="button">Clear</button>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite">Nothing loaded yet &mdash; press <b>Load sample data</b> to see the board, or paste your own CSV.</p>
+
+      <div class="mapping" id="mapping" hidden>
+        <h3>Column mapping</h3>
+        <p class="mapping-note">Checked automatically &mdash; change anything that looks wrong.</p>
+        <div class="map-grid">
+          <label>Date<select id="map-date"></select></label>
+          <label>Description<select id="map-desc"></select></label>
+          <label>Amount<select id="map-amount"></select></label>
+          <label>Category<select id="map-category"></select></label>
+        </div>
+        <button class="btn btn-sm" id="btn-remap" type="button">Rebuild with this mapping</button>
+      </div>
+    </section>
+
+    <section class="board" id="board" hidden aria-labelledby="board-title">
+      <div class="panel-head">
+        <h2 id="board-title">2 &middot; Your board</h2>
+        <span class="badge ok" id="file-name"></span>
+      </div>
+
+      <div class="tiles" id="tiles">
+        <div class="tile"><span class="tile-k">Total spend</span><b class="tile-v" id="t-total">&#8358;0</b></div>
+        <div class="tile"><span class="tile-k">Transactions</span><b class="tile-v" id="t-count">0</b></div>
+        <div class="tile"><span class="tile-k">Average</span><b class="tile-v" id="t-avg">&#8358;0</b></div>
+        <div class="tile"><span class="tile-k">Biggest expense</span><b class="tile-v" id="t-max">&#8358;0</b></div>
+        <div class="tile"><span class="tile-k">Date range</span><b class="tile-v small" id="t-range">&mdash;</b></div>
+      </div>
+
+      <div class="chips" id="chips" aria-label="Filter by category"></div>
+
+      <div class="charts">
+        <figure class="chart-card">
+          <figcaption>
+            <h3>Spend by category</h3>
+            <span class="mut" id="cat-note"></span>
+          </figcaption>
+          <div class="canvas-wrap">
+            <canvas id="chart-cat" role="img" aria-label="Horizontal bar chart of spend by category"></canvas>
+            <div class="tip-box" id="tip-cat" hidden></div>
+          </div>
+        </figure>
+
+        <figure class="chart-card">
+          <figcaption>
+            <h3 id="day-title">Spend by day</h3>
+            <span class="mut" id="day-note"></span>
+          </figcaption>
+          <div class="canvas-wrap">
+            <canvas id="chart-day" role="img" aria-label="Column chart of spend by day"></canvas>
+            <div class="tip-box" id="tip-day" hidden></div>
+          </div>
+        </figure>
+
+        <figure class="chart-card">
+          <figcaption>
+            <h3>Weekday pattern</h3>
+            <span class="mut">Monday to Sunday</span>
+          </figcaption>
+          <div class="canvas-wrap">
+            <canvas id="chart-week" role="img" aria-label="Column chart of spend by weekday"></canvas>
+            <div class="tip-box" id="tip-week" hidden></div>
+          </div>
+        </figure>
+      </div>
+
+      <div class="two">
+        <section class="mini" aria-labelledby="top-title">
+          <h3 id="top-title">Five biggest expenses</h3>
+          <ol class="top-list" id="top-list"></ol>
+          <p class="mut small-note" id="top-note"></p>
+        </section>
+
+        <section class="mini" aria-labelledby="table-title">
+          <div class="mini-head">
+            <h3 id="table-title">Transactions</h3>
+            <label class="sortlabel" for="sort">Sort
+              <select id="sort">
+                <option value="date-asc">Date, oldest first</option>
+                <option value="date-desc">Date, newest first</option>
+                <option value="amount-desc">Amount, biggest first</option>
+                <option value="amount-asc">Amount, smallest first</option>
+                <option value="desc-asc">Description, A to Z</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table id="table">
+              <thead>
+                <tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col" class="num">Amount</th></tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <p class="mut small-note" id="table-note"></p>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel how" aria-labelledby="how-title">
+      <h2 id="how-title">What it expects</h2>
+      <div class="how-grid">
+        <div class="how-item">
+          <h3>Any sensible CSV</h3>
+          <p>Comma, semicolon or tab separated. Quoted fields with commas, CRLF line endings and a byte-order mark are all handled. Blank lines are skipped.</p>
+        </div>
+        <div class="how-item">
+          <h3>Columns it recognises</h3>
+          <p>Date, description (or merchant, note, memo), amount (or total, price, value) and category (or type). If a column is missing you pick it from a dropdown.</p>
+        </div>
+        <div class="how-item">
+          <h3>Signed files welcome</h3>
+          <p>If your file has negative amounts they are treated as income and left out of the spend totals &mdash; the count is shown under the table.</p>
+        </div>
+        <div class="how-item">
+          <h3>Nothing is uploaded</h3>
+          <p>No fetch, no CDN, no analytics, no API key. Only your column mapping and the last category filter are remembered in this browser.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>SpendScope &mdash; daily build for 9 December 2026, by Adeyanju Adeola.</p>
+  </footer>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>

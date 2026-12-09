@@ -1,0 +1,8 @@
+{
+  "title": "SpendScope",
+  "description": "Paste a CSV of transactions and get a clear spending board: totals, category charts, weekday patterns, biggest expenses.",
+  "tags": ["data", "canvas", "vanilla-js", "csv"],
+  "date": "2026-12-09",
+  "slug": "2026-12-09-spendscope",
+  "status": "live"
+}
