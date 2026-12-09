@@ -298,76 +298,118 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's build (2026-12-09) — build exactly this
+## 9. Today's build (2026-12-10) — build exactly this
 
-**Name:** `spendscope` — paste a CSV of transactions and see exactly where the
-money went, rendered as charts in the browser.
+**Name:** `changelog-forge` — paste a git log, get a clean Keep-a-Changelog file.
 
 **Why this one:** the feed so far runs utility → backend → learning → full-stack
-→ CLI → AI workbench → game. Nothing has been a **data visualiser**, and the
-owner builds commerce software for small businesses, so a "where did the money
-go" board is the most useful next board. It is browser-only, needs no backend
-and no API key, and it turns the CSV format the SalesPulse CLI already reads
-into something a shop owner can just look at.
+→ CLI → AI workbench → game → data visualiser. Nothing has been a
+**generator**, and this owner ships something to GitHub every single day —
+which means the changelog is the one piece of release hygiene that always gets
+skipped. Changelog Forge turns the raw `git log` output into a proper,
+versioned Markdown changelog in seconds, with no terminal, no script and no
+network.
 
-**Browser build:** `projects/2026-12-09-spendscope/` inside this repo
+**Browser build:** `projects/2026-12-10-changelog-forge/` inside this repo
 (`index.html`, `style.css`, `script.js`, `meta.json`, `README.md`).
 
 **The tool**
 
-- Paste CSV into a textarea, drop a `.csv` file on the page, or press
-  **Load sample data** to see it work immediately.
-- Parser must be real: auto-detect the delimiter (comma, semicolon, tab),
-  strip a UTF-8 BOM, skip blank lines, honour quoted fields containing the
-  delimiter or a newline, and never throw on a bad row — bad rows are
-  counted and reported.
-- Column mapping: detect `date`, `description` / `merchant` / `note`,
-  `amount` / `total` / `price`, `category` / `type` from the header row
-  (case-insensitive). If a needed column cannot be found, show **dropdowns**
-  so the user maps the columns — never guess silently. Amounts may be
-  positive-only (expenses) or signed (income negative, expenses positive).
-- Money is integer kobo internally and formatted as `₦12,500.00`.
-- Summary tiles: total spend, number of transactions, average transaction,
-  largest single expense, and the date range covered.
-- Three canvas charts:
-  1. **Spend by category** — horizontal bars with share percentages.
-  2. **Spend by day** — columns across the covered dates.
-  3. **Weekday strip** — totals for Mon–Sun.
-- **Top 5 biggest expenses** list; hovering a row highlights the matching bar.
-- **Category filter chips** (plus *All*) filter every chart and the list.
-- **Transaction table** with a sort control: date, amount, description.
-- Nothing leaves the browser: no `fetch`, no CDN, no API key, no analytics.
-  Say that on screen. `localStorage` keeps the column mapping and the last
-  selected filter — never the money itself.
-- The sample dataset ships inside the page, clearly labelled as sample data.
+- Paste git log output into the box, or load a **sample log** to see it work.
+  Accepts:
+  - `git log --oneline` — `a1b2c3d feat(api): add pagination`
+  - `git log --pretty=format:"%h %ad %s" --date=short` — hash, date, subject
+  - plain one-line-per-commit lists
+  - full `git log` output (commit hashes, Author, Date, indented subject
+    lines) — the parser must pull the subject and date out of it
+- Parse each line into: short hash, date, subject, type, scope, breaking
+  flag.
+- Classify by conventional-commit prefix: `feat`, `fix`, `docs`, `style`,
+  `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Anything
+  unknown falls back to keyword heuristics (`added`, `fixed`, `removed`,
+  `updated`, `security`, `performance`) and lands under **Changed**.
+- A `!` before the colon or the word `BREAKING CHANGE` in the body marks a
+  breaking change — breaking entries are collected into their own section at
+  the top.
+- Output a **Keep a Changelog** document:
+  - version heading (`## [1.4.0] - 2026-12-10`), editable by the user
+  - an `### Added` / `Changed` / `Fixed` / `Removed` / `Security` section per
+    non-empty type, newest first
+  - scope kept in the entry text, e.g. `add pagination **(api)**`
+  - a **Breaking changes** section when present
+  - the raw hash kept in a trailing comment or as a small monospace suffix
+- Controls: version string, release date, project name, a toggle for
+  "include hashes", a toggle for "include empty sections" (off by default).
+- Two outputs: **Markdown** (the changelog) and **HTML preview** (rendered
+  as it will look on GitHub, in a light GitHub-ish panel).
+- Copy to clipboard button and a **Download .md** button (Blob URL, no
+  server).
+- Keep the last version/date/name in `localStorage`; never store the pasted
+  log itself.
 
 **Feel and polish**
 
 - Dark gallery palette (`--bg:#08090b --panel:#101319 --acc:#ff5c35`).
-- Drop zone highlights on dragover; paste area and sample button always
-  reachable on a phone.
-- Canvas charts are device-pixel-ratio aware, redraw on resize, and show a
-  tooltip on hover/tap for the value under the pointer.
-- Empty state before any data, a warning count when rows are skipped, and a
-  success state once the board is live.
-- `prefers-reduced-motion` respected; transitions are short.
-- Responsive from 320px up with no horizontal scroll; charts stack on mobile.
+- Live parse feedback: how many commits were read, how many were ignored and
+  why, as soon as you paste.
+- Type filters (toggle each section on or off) reflected in both outputs.
+- Empty state before any log, a success state once a changelog is built, and
+  a warning state when a log has no recognisable commits.
+- `prefers-reduced-motion` respected.
+- Responsive from 320px with no horizontal scroll; side-by-side inputs and
+  outputs on a laptop, stacked on a phone.
 
 **Quality bar:** works from `file://` and from Pages, no network calls at
 runtime, no console errors, no horizontal scroll from 320px up, no placeholder
-text anywhere, real CSV parsing (quoted delimiters, CRLF, BOM, mixed-case
-headers, bad rows skipped and counted), and all three charts render correctly
-for a 400-row sample.
+text anywhere, parses all five log formats above, keeps commit order newest
+first, and produces a changelog that is valid Keep a Changelog Markdown.
 
 **Ship:** browser build → `node build-gallery.mjs` → commit → push → Pages
 rebuild → poll until
-`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-09-spendscope/index.html`
-returns 200 → screenshot to `preview/spendscope.png` → report.
+`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-10-changelog-forge/index.html`
+returns 200 → screenshot to `preview/changelog-forge.png` → report.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
 
+### 2026-12-09 — `spendscope` (data visualiser, browser build)
+
+**Name:** `spendscope` — paste a CSV of transactions, see where the money went.
+
+**Why this one:** the feed had no data visualiser yet, and a "where did the
+money go" board is the most useful next board for someone building commerce
+software for small businesses.
+
+**Shipped:** browser build at
+`/home/admin/daily-builds/projects/2026-12-09-spendscope/` (index.html,
+style.css, script.js, meta.json, README.md). Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-09-spendscope/
+
+**Behaviour:** real CSV parser (delimiter auto-detection for comma, semicolon,
+tab and pipe; UTF-8 BOM; CRLF; quoted fields with delimiters or newlines;
+blank lines; headerless files). Column mapping detected by name (date,
+description/merchant/note, amount/total/price, category/type) with dropdowns
+for anything ambiguous and for headerless files. Money held as integer kobo,
+dates as YYYY-MM-DD / DD/MM/YYYY / `9 Nov 2026`. Negative amounts treated as
+income and excluded from spend totals. Unusable rows are counted, never a
+crash.
+
+**The board:** five tiles (total spend, transactions, average, biggest
+expense, date range), three hand-drawn canvas charts (spend by category with
+share percentages, spend by day or week, weekday pattern), five biggest
+expenses linked to the category bars on hover, category filter chips, and a
+sortable transaction table (first 100 rows rendered). No network calls at
+runtime; only the column mapping and the last filter are remembered.
+
+**Verified:** 69 Playwright checks green — parsing edge cases (semicolon +
+quoted comma + BOM + CRLF, tab separated, bad rows, DD/MM/YYYY with quoted
+naira amounts, no header row, signed files), totals, filters, sorting, chart
+pixels actually painted, tooltips, zero console errors, no horizontal
+overflow at 320/390/768/1024/1280px, boots clean from `file://`. Screenshot at
+`preview/spendscope.png`.
+
+---
 ### 2026-12-08 — `market-rush` (game, browser build)
 
 **Name:** `market-rush` — a 60-second canvas arcade game about running one
