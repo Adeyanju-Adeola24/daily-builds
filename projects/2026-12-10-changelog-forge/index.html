@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog Forge — git log to a clean Keep a Changelog</title>
+<meta name="description" content="Paste a git log and get a versioned Keep a Changelog Markdown file plus a GitHub-style preview. Everything runs in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker">Daily build · 10 December 2026</p>
+    <h1>Changelog Forge</h1>
+    <p class="lede">Paste the output of <code>git log</code> and get a proper Keep a Changelog file — versioned, sectioned and ready to commit.</p>
+    <div class="hero-stats">
+      <span><b id="s-commits">0</b>commits</span>
+      <span><b id="s-entries">0</b>entries</span>
+      <span><b id="s-sections">0</b>sections</span>
+      <span><b id="s-breaking">0</b>breaking</span>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>1 · Paste your git log</h2>
+        <span class="badge" id="file-name">no file</span>
+      </div>
+
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop a git log file here, or press Enter to browse for one">
+        <p class="drop-title">Drop a .txt or .log file here</p>
+        <p class="drop-sub">or click to browse — the file is read in your browser, nothing is uploaded</p>
+      </div>
+      <input type="file" id="file" accept=".txt,.log,text/plain" hidden>
+
+      <label class="lbl" for="log">Git log output</label>
+      <textarea id="log" spellcheck="false" rows="8"></textarea>
+
+      <div class="formats">
+        <span class="fmt"><code>git log --oneline</code></span>
+        <span class="fmt"><code>git log --pretty=format:"%h %ad %s" --date=short</code></span>
+        <span class="fmt"><code>git log</code> — full output with authors, dates and bodies</span>
+        <span class="fmt">plain one-line-per-commit lists</span>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-primary" id="btn-sample" type="button">Load sample log</button>
+        <button class="btn" id="btn-build" type="button">Build changelog</button>
+        <button class="btn" id="btn-clear" type="button">Clear</button>
+      </div>
+
+      <p class="status" id="status">Paste a log or load the sample to begin — nothing is built yet.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>2 · Release details</h2>
+        <span class="badge" id="save-badge">kept on this device</span>
+      </div>
+
+      <div class="ctrl-grid">
+        <label class="ctrl">
+          <span class="lbl">Version</span>
+          <input id="in-version" type="text" value="1.0.0" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="ctrl">
+          <span class="lbl">Release date</span>
+          <input id="in-date" type="date">
+        </label>
+        <label class="ctrl">
+          <span class="lbl">Project name</span>
+          <input id="in-name" type="text" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="in-hashes" checked><span>Include commit hashes</span></label>
+        <label class="toggle"><input type="checkbox" id="in-empty"><span>Include empty sections</span></label>
+      </div>
+
+      <p class="hint">The project name is optional — leave it empty and the document is titled Changelog. Only the version, date, name and these toggles are remembered on this device. The pasted log never is.</p>
+    </section>
+
+    <section class="panel" id="filter-panel" hidden>
+      <div class="panel-head">
+        <h2>3 · Sections</h2>
+        <span class="badge" id="filter-note">all on</span>
+      </div>
+      <div class="chips" id="chips"></div>
+      <p class="hint">Switch a section off to leave it out of both the Markdown and the preview.</p>
+    </section>
+
+    <section class="outputs" id="outputs" hidden>
+      <div class="out-card">
+        <div class="out-head">
+          <h2>Markdown</h2>
+          <div class="row tight">
+            <button class="btn btn-sm" id="btn-copy" type="button">Copy</button>
+            <button class="btn btn-sm" id="btn-download" type="button">Download .md</button>
+          </div>
+        </div>
+        <pre class="md-out" id="md-out"></pre>
+      </div>
+      <div class="out-card">
+        <div class="out-head">
+          <h2>Preview</h2>
+          <span class="badge">GitHub style</span>
+        </div>
+        <div class="gh" id="html-out"></div>
+      </div>
+    </section>
+
+    <section class="panel how">
+      <h2>How it works</h2>
+      <div class="how-grid">
+        <div class="how-item">
+          <h3>Reads the format you have</h3>
+          <p>Short hashes, dated hashes, plain subject lists and full <code>git log</code> blocks with bodies are all recognised. The subject and the date are pulled out of each one.</p>
+        </div>
+        <div class="how-item">
+          <h3>Sorts commits into sections</h3>
+          <p>Conventional-commit prefixes map to Added, Changed, Fixed, Removed and Security. Anything unrecognised falls back to keywords such as added, fixed, removed, security and performance.</p>
+        </div>
+        <div class="how-item">
+          <h3>Catches breaking changes</h3>
+          <p>A <code>!</code> before the colon, or a <code>BREAKING CHANGE</code> note in the commit body, pulls that entry into its own Breaking changes section at the top.</p>
+        </div>
+        <div class="how-item">
+          <h3>Stays on your machine</h3>
+          <p>No network calls, no upload, no server. The only thing saved is your release details, and the file can be copied or downloaded straight to your repo.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <p>Changelog Forge — daily build for 10 December 2026. Built with no dependencies, no CDN and no network calls at runtime.</p>
+  </footer>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>

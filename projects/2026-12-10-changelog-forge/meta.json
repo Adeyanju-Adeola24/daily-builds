@@ -1,0 +1,8 @@
+{
+  "title": "Changelog Forge",
+  "description": "Paste a git log and get a versioned Keep a Changelog Markdown file plus a GitHub-style preview.",
+  "tags": ["generator", "developer-tools", "markdown", "vanilla-js"],
+  "date": "2026-12-10",
+  "slug": "2026-12-10-changelog-forge",
+  "status": "live"
+}
