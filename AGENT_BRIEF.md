@@ -298,81 +298,98 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's build (2026-12-10) — build exactly this
+## 9. Today's build (2026-12-11) — build exactly this
 
-**Name:** `changelog-forge` — paste a git log, get a clean Keep-a-Changelog file.
+**Name:** `regexlab` — test a regular expression and see exactly what it matches.
 
-**Why this one:** the feed so far runs utility → backend → learning → full-stack
-→ CLI → AI workbench → game → data visualiser. Nothing has been a
-**generator**, and this owner ships something to GitHub every single day —
-which means the changelog is the one piece of release hygiene that always gets
-skipped. Changelog Forge turns the raw `git log` output into a proper,
-versioned Markdown changelog in seconds, with no terminal, no script and no
-network.
+**Why this one:** the feed has had no **developer tool** yet, and a regex tester
+is the page every developer opens when a pattern misbehaves. The free ones are
+stuffed with ads and tracking scripts; this one runs entirely offline,
+explains the pattern in plain English and never phones home.
 
-**Browser build:** `projects/2026-12-10-changelog-forge/` inside this repo
+**Browser build:** `projects/2026-12-11-regexlab/` inside this repo
 (`index.html`, `style.css`, `script.js`, `meta.json`, `README.md`).
 
 **The tool**
 
-- Paste git log output into the box, or load a **sample log** to see it work.
-  Accepts:
-  - `git log --oneline` — `a1b2c3d feat(api): add pagination`
-  - `git log --pretty=format:"%h %ad %s" --date=short` — hash, date, subject
-  - plain one-line-per-commit lists
-  - full `git log` output (commit hashes, Author, Date, indented subject
-    lines) — the parser must pull the subject and date out of it
-- Parse each line into: short hash, date, subject, type, scope, breaking
-  flag.
-- Classify by conventional-commit prefix: `feat`, `fix`, `docs`, `style`,
-  `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Anything
-  unknown falls back to keyword heuristics (`added`, `fixed`, `removed`,
-  `updated`, `security`, `performance`) and lands under **Changed**.
-- A `!` before the colon or the word `BREAKING CHANGE` in the body marks a
-  breaking change — breaking entries are collected into their own section at
-  the top.
-- Output a **Keep a Changelog** document:
-  - version heading (`## [1.4.0] - 2026-12-10`), editable by the user
-  - an `### Added` / `Changed` / `Fixed` / `Removed` / `Security` section per
-    non-empty type, newest first
-  - scope kept in the entry text, e.g. `add pagination **(api)**`
-  - a **Breaking changes** section when present
-  - the raw hash kept in a trailing comment or as a small monospace suffix
-- Controls: version string, release date, project name, a toggle for
-  "include hashes", a toggle for "include empty sections" (off by default).
-- Two outputs: **Markdown** (the changelog) and **HTML preview** (rendered
-  as it will look on GitHub, in a light GitHub-ish panel).
-- Copy to clipboard button and a **Download .md** button (Blob URL, no
-  server).
-- Keep the last version/date/name in `localStorage`; never store the pasted
-  log itself.
+- Pattern box with a flags row — `g`, `i`, `m`, `s`, `u`, `y` — as toggles,
+  each with a one-line explanation.
+- Test-text box; every match highlighted inline in a preview pane, each
+  highlight carrying a numbered badge so the match order is obvious.
+- Match table: index, matched text, capture groups and named groups.
+- **Explain panel** — the pattern tokenised and described in plain English:
+  literals, character classes, shorthand classes, quantifiers (greedy and
+  lazy), groups and named groups, alternation, anchors, escapes, shorthand
+  escapes, backreferences, lookarounds and the `^`/`$` behaviour.
+- Clickable **recipe presets**: email, URL, ISO date, IPv4, hex colour,
+  Nigerian phone number, slug and strong password — each fills the pattern,
+  the flags and a sample test text.
+- Copy pattern, copy test text, reset and "load sample" buttons.
+- Match count and match time in milliseconds, so a catastrophic pattern is
+  visibly slow.
+- Invalid pattern → a readable inline error naming the problem, never a crash
+  and never a blank page.
+- Zero matches → an explicit "no matches" state.
+- `localStorage` keeps the pattern, the flags and the last preset — **never
+  the test text**.
 
 **Feel and polish**
 
 - Dark gallery palette (`--bg:#08090b --panel:#101319 --acc:#ff5c35`).
-- Live parse feedback: how many commits were read, how many were ignored and
-  why, as soon as you paste.
-- Type filters (toggle each section on or off) reflected in both outputs.
-- Empty state before any log, a success state once a changelog is built, and
-  a warning state when a log has no recognisable commits.
+- Monospace for the pattern and the test text; proportional for the prose.
+- Highlights use the accent colour with a numbered badge per match.
+- The explain panel reads as a list of chips, one per pattern part.
+- Responsive from 320px with no horizontal scroll; stacked on a phone.
 - `prefers-reduced-motion` respected.
-- Responsive from 320px with no horizontal scroll; side-by-side inputs and
-  outputs on a laptop, stacked on a phone.
 
 **Quality bar:** works from `file://` and from Pages, no network calls at
-runtime, no console errors, no horizontal scroll from 320px up, no placeholder
-text anywhere, parses all five log formats above, keeps commit order newest
-first, and produces a changelog that is valid Keep a Changelog Markdown.
+runtime, no console errors, no horizontal overflow from 320px up, no
+placeholder text anywhere, all eight presets load and match their sample
+text, the explain panel covers at least the twelve constructs listed above,
+invalid patterns show a readable error, and the highlight pane shows exactly
+as many badges as the match table reports.
 
 **Ship:** browser build → `node build-gallery.mjs` → commit → push → Pages
 rebuild → poll until
-`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-10-changelog-forge/index.html`
-returns 200 → screenshot to `preview/changelog-forge.png` → report.
+`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-11-regexlab/index.html`
+returns 200 → screenshot to `preview/regexlab.png` → report.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
 
+### 2026-12-10 — `changelog-forge` (generator, browser build)
+
+**Name:** `changelog-forge` — paste a git log, get a clean Keep a Changelog file.
+
+**Why this one:** the feed had no generator yet, and a changelog is the one
+piece of release hygiene that always gets skipped when you ship every day.
+
+**Shipped:** browser build at
+`/home/admin/daily-builds/projects/2026-12-10-changelog-forge/` (index.html,
+style.css, script.js, meta.json, README.md). Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-10-changelog-forge/
+
+**Behaviour:** parses `git log --oneline`, `--pretty=format` with short dates,
+full `git log` blocks (commit, Author, Date, indented multi-paragraph bodies)
+and plain subject lists. Conventional-commit prefixes map to Added, Changed,
+Fixed, Removed and Security; unknown prefixes fall back to keyword heuristics
+(added, fixed, removed, security, performance). A `!` before the colon or a
+`BREAKING CHANGE` body note marks a breaking entry, which moves into its own
+section at the top. Output is a versioned Keep a Changelog Markdown document
+with the scope kept in the entry text and the hash as a trailing HTML comment,
+plus a GitHub-style HTML preview. Version, release date, project name, hash
+toggle, empty-section toggle and per-section chips are editable; copy to
+clipboard and download `.md` included. Only the release details are stored in
+`localStorage` — never the pasted log.
+
+**Verified:** 123 Playwright checks green — all five log formats, keyword
+fallback, both breaking-change styles, section filters, toggles, clipboard,
+download, localStorage hygiene, warning and empty states, zero console
+errors, no horizontal overflow at 320/390/768/1024/1280px, boots clean from
+`file://`. Screenshot at `preview/changelog-forge.png`.
+
+---
 ### 2026-12-09 — `spendscope` (data visualiser, browser build)
 
 **Name:** `spendscope` — paste a CSV of transactions, see where the money went.
