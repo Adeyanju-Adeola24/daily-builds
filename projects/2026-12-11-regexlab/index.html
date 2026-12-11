@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regex Lab — test a regular expression and see what it matches</title>
+<meta name="description" content="Test a regular expression, see every match highlighted, and read the pattern back in plain English. Runs entirely in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker">Daily build · 11 December 2026</p>
+    <h1>Regex Lab</h1>
+    <p class="lede">Test a regular expression, watch every match light up, and read the pattern back in plain English. No ads, no tracking, no upload.</p>
+    <div class="hero-stats">
+      <span><b id="s-matches">0</b>matches</span>
+      <span><b id="s-time">0</b>ms</span>
+      <span><b id="s-groups">0</b>groups</span>
+      <span><b id="s-flags">—</b>flags</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="workspace">
+
+      <div class="col">
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>1 · Pattern</h2>
+            <span class="badge" id="pattern-len">0 chars</span>
+          </div>
+
+          <label class="lbl" for="pattern">Regular expression</label>
+          <textarea id="pattern" rows="2" spellcheck="false"></textarea>
+
+          <div class="flags" id="flags" role="group" aria-label="Regex flags"></div>
+          <ul class="flag-notes" id="flag-notes"></ul>
+
+          <p class="err" id="error" hidden></p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>2 · Recipes</h2>
+            <span class="badge">8 presets</span>
+          </div>
+          <div class="presets" id="presets"></div>
+          <p class="hint">Each recipe fills the pattern, the flags and a sample text so you can see it working immediately.</p>
+        </section>
+
+      </div>
+
+      <div class="col">
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>3 · Test text</h2>
+            <span class="badge" id="preset-name">no preset</span>
+          </div>
+
+          <label class="lbl" for="text">Text to match against</label>
+          <textarea id="text" rows="7" spellcheck="false"></textarea>
+
+          <div class="row">
+            <button class="btn btn-primary" id="btn-sample" type="button">Load sample</button>
+            <button class="btn" id="btn-copy-pattern" type="button">Copy pattern</button>
+            <button class="btn" id="btn-copy-text" type="button">Copy test text</button>
+            <button class="btn" id="btn-reset" type="button">Reset</button>
+          </div>
+          <p class="status" id="status">Paste a pattern to begin.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Matches</h2>
+            <span class="badge" id="match-count">0 matches</span>
+          </div>
+
+          <div class="preview" id="preview"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th>Match</th>
+                  <th>Groups</th>
+                  <th>Named</th>
+                </tr>
+              </thead>
+              <tbody id="match-rows"></tbody>
+            </table>
+          </div>
+          <p class="small-note" id="match-note"></p>
+        </section>
+
+      </div>
+    </div>
+
+    <section class="panel wide">
+      <div class="panel-head">
+        <h2>4 · What the pattern says</h2>
+        <span class="badge" id="token-count">0 parts</span>
+      </div>
+      <div class="explain" id="explain"></div>
+      <p class="hint">Each chip is one piece of the pattern, described in plain English. Hover a chip to see the exact characters it came from.</p>
+    </section>
+
+    <section class="panel how">
+      <h2>How it works</h2>
+      <div class="how-grid">
+        <div class="how-item">
+          <h3>Real JavaScript regex</h3>
+          <p>The pattern is compiled with the browser's own engine, so what you see here is exactly what the same pattern will do in your code.</p>
+        </div>
+        <div class="how-item">
+          <h3>Honest flags</h3>
+          <p>Turn off the global flag and only the first match is found, just like in a script. Turn on the multiline flag and the anchors work per line.</p>
+        </div>
+        <div class="how-item">
+          <h3>Every group shown</h3>
+          <p>Capture groups and named groups are listed for every match, so you can see which part of the pattern captured what.</p>
+        </div>
+        <div class="how-item">
+          <h3>Stays on your machine</h3>
+          <p>No network calls and no upload. Only the pattern, the flags and the last recipe are remembered on this device — never your test text.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Regex Lab — daily build for 11 December 2026. Built with no dependencies, no CDN and no network calls at runtime.</p>
+  </footer>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>

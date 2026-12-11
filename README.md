@@ -22,6 +22,7 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-11 | [Regex Lab](projects/2026-12-11-regexlab/) | Test a regular expression, see every match highlighted, and read the pattern back in plain English — entirely in your browser. | `developer-tools` `regex` `vanilla-js` `learning` |
 | 2026-12-10 | [Changelog Forge](projects/2026-12-10-changelog-forge/) | Paste a git log and get a versioned Keep a Changelog Markdown file plus a GitHub-style preview. | `generator` `developer-tools` `markdown` `vanilla-js` |
 | 2026-12-09 | [SpendScope](projects/2026-12-09-spendscope/) | Paste a CSV of transactions and get a clear spending board: totals, category charts, weekday patterns, biggest expenses. | `data` `canvas` `vanilla-js` `csv` |
 | 2026-12-08 | [Market Rush](projects/2026-12-08-market-rush/) | 60-second arcade game: serve each market customer the right item before their patience runs out. | `game` `canvas` `vanilla-js` `localstorage` |

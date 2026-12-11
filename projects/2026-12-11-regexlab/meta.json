@@ -1,0 +1,8 @@
+{
+  "title": "Regex Lab",
+  "description": "Test a regular expression, see every match highlighted, and read the pattern back in plain English — entirely in your browser.",
+  "tags": ["developer-tools", "regex", "vanilla-js", "learning"],
+  "date": "2026-12-11",
+  "slug": "2026-12-11-regexlab",
+  "status": "live"
+}
