@@ -298,66 +298,106 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's build (2026-12-11) — build exactly this
+## 9. Today's build (2026-12-12) — build exactly this
 
-**Name:** `regexlab` — test a regular expression and see exactly what it matches.
+**Name:** `envdiff` — compare two environment files and see exactly what changed.
 
-**Why this one:** the feed has had no **developer tool** yet, and a regex tester
-is the page every developer opens when a pattern misbehaves. The free ones are
-stuffed with ads and tracking scripts; this one runs entirely offline,
-explains the pattern in plain English and never phones home.
+**Why this one:** the feed has run six browser builds in a row and the daily
+feed is not frontend-only. Every daily deploy means environment files drift,
+and a missing key in production is discovered the ugly way. `envdiff` catches
+the drift before the deploy does — and it never prints a secret while doing
+it.
 
-**Browser build:** `projects/2026-12-11-regexlab/` inside this repo
-(`index.html`, `style.css`, `script.js`, `meta.json`, `README.md`).
+**Own repo:** `Adeyanju-Adeola24/envdiff` (public, named after what it does).
+Zero dependencies, Node built-ins only (`node:fs`, `node:path`,
+`node:process`, `node:test`). README, a real passing test suite, and
+`docs/index.html` published through GitHub Pages. Then add it to
+`external.json` so the gallery links to SOURCE and DOCS.
 
-**The tool**
+**The CLI**
 
-- Pattern box with a flags row — `g`, `i`, `m`, `s`, `u`, `y` — as toggles,
-  each with a one-line explanation.
-- Test-text box; every match highlighted inline in a preview pane, each
-  highlight carrying a numbered badge so the match order is obvious.
-- Match table: index, matched text, capture groups and named groups.
-- **Explain panel** — the pattern tokenised and described in plain English:
-  literals, character classes, shorthand classes, quantifiers (greedy and
-  lazy), groups and named groups, alternation, anchors, escapes, shorthand
-  escapes, backreferences, lookarounds and the `^`/`$` behaviour.
-- Clickable **recipe presets**: email, URL, ISO date, IPv4, hex colour,
-  Nigerian phone number, slug and strong password — each fills the pattern,
-  the flags and a sample test text.
-- Copy pattern, copy test text, reset and "load sample" buttons.
-- Match count and match time in milliseconds, so a catastrophic pattern is
-  visibly slow.
-- Invalid pattern → a readable inline error naming the problem, never a crash
-  and never a blank page.
-- Zero matches → an explicit "no matches" state.
-- `localStorage` keeps the pattern, the flags and the last preset — **never
-  the test text**.
+- `envdiff <before> <after>` — compares two `.env` files. Either side may be
+  `-` to read standard input.
+- Output: a table of **added**, **removed**, **changed** and **unchanged**
+  keys, sorted by key, with a summary line (`3 added, 1 removed, 2 changed,
+  18 unchanged`).
+- **Secrets are never printed by default.** A key that looks sensitive —
+  `KEY`, `SECRET`, `TOKEN`, `PASSWORD`, `PASSWD`, `PWD`, `CREDENTIAL`,
+  `PRIVATE`, `AUTH`, `SALT`, `CERT`, `SIGNATURE`, `APIKEY`, `ACCESS`, `DSN` —
+  shows its status but never its value. `--show-secrets` reveals the values
+  and prints a warning line first.
+- `--format table|json|dotenv` — `table` for humans, `json` for a CI job,
+  `dotenv` to emit the merged file.
+- `--merged` writes the merged result to stdout: the *after* file wins, every
+  changed key is marked with a `# changed` comment and every removed key is
+  kept as a commented-out line.
+- **Exit codes:** `0` no differences, `1` differences found (so CI can fail
+  on drift), `2` usage or file error. `--strict` also exits `1` when a key
+  was removed, even if nothing else changed.
+- `--help` and `--version` work and print the real usage.
 
-**Feel and polish**
+**Parsing rules**
 
-- Dark gallery palette (`--bg:#08090b --panel:#101319 --acc:#ff5c35`).
-- Monospace for the pattern and the test text; proportional for the prose.
-- Highlights use the accent colour with a numbered badge per match.
-- The explain panel reads as a list of chips, one per pattern part.
-- Responsive from 320px with no horizontal scroll; stacked on a phone.
-- `prefers-reduced-motion` respected.
+- `KEY=value` and `export KEY=value` are both accepted.
+- Single-quoted, double-quoted and bare values; quotes are stripped before
+  comparing, and `\n`, `\t` and `\\` are decoded inside double quotes.
+- Blank lines and `#` comments are ignored; an inline `# comment` after a
+  bare value is stripped.
+- Whitespace around the key, the `=` and the value is trimmed.
+- A line with no `=` is reported as a parse warning, not a crash.
 
-**Quality bar:** works from `file://` and from Pages, no network calls at
-runtime, no console errors, no horizontal overflow from 320px up, no
-placeholder text anywhere, all eight presets load and match their sample
-text, the explain panel covers at least the twelve constructs listed above,
-invalid patterns show a readable error, and the highlight pane shows exactly
-as many badges as the match table reports.
+**Quality bar:** `npm test` fully green with real tests for parsing,
+comparison, masking, every output format and the exit codes; the CLI is then
+run for real against fixture files and the actual output is checked; the
+`docs/index.html` page is generated from a real run so the example output on
+the page is real; the repo has no secrets, no `.env` files and no lockfile
+noise; the CLI starts instantly (no dependencies to install).
 
-**Ship:** browser build → `node build-gallery.mjs` → commit → push → Pages
-rebuild → poll until
-`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-11-regexlab/index.html`
-returns 200 → screenshot to `preview/regexlab.png` → report.
+**Ship:** create the repo, push, run `npm test`, run the CLI for real,
+generate `docs/index.html`, create Pages for the `/docs` folder and poll
+until it returns 200, then add the entry to `external.json`, rebuild the
+gallery with `node build-gallery.mjs`, commit and push this repo, and save a
+screenshot of the real terminal output to `preview/envdiff.png` → report.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
 
+### 2026-12-11 — `regexlab` (developer tool, browser build)
+
+**Name:** `regexlab` — test a regular expression and see exactly what it matches.
+
+**Why this one:** the feed had no developer tool yet, and a regex tester is the
+page every developer opens when a pattern misbehaves.
+
+**Shipped:** browser build at
+`/home/admin/daily-builds/projects/2026-12-11-regexlab/` (index.html,
+style.css, script.js, meta.json, README.md). Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-11-regexlab/
+
+**Behaviour:** the pattern is compiled with the browser's own `RegExp`, so the
+tool shows exactly what the pattern does in real code. Six real flag toggles
+(`g`, `i`, `m`, `s`, `u`, `y`), each with a one-line explanation. Every match
+is highlighted with a numbered badge in the preview, and listed in a match
+table with its numbered and named capture groups. Match count and match time
+in milliseconds. Eight clickable recipes — email, URL, ISO date, IPv4, hex
+colour, Nigerian phone, slug, strong password — each with a pattern, the
+right flags and a sample text. Copy pattern, copy test text, reset.
+
+The **explain panel** tokenises the pattern and describes every piece in plain
+English: literals, character classes, shorthand classes, quantifiers (greedy
+and lazy), groups, named groups, alternation, anchors, escapes, shorthand
+escapes, backreferences, lookaheads and lookbehinds. An invalid pattern shows
+a readable error naming the problem instead of a blank page.
+
+**Verified:** 122 Playwright checks green — all eight recipes, flag behaviour,
+groups and named groups, every explained construct, invalid-pattern and
+no-match states, clipboard, reset, `localStorage` hygiene (the test text is
+never stored), zero console errors, no horizontal overflow at
+320/390/768/1024/1280px, side-by-side layout confirmed at 1280px, boots
+clean from `file://`. Screenshot at `preview/regexlab.png`.
+
+---
 ### 2026-12-10 — `changelog-forge` (generator, browser build)
 
 **Name:** `changelog-forge` — paste a git log, get a clean Keep a Changelog file.
