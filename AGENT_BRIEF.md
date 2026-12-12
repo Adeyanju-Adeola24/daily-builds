@@ -298,71 +298,121 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's build (2026-12-12) — build exactly this
+## 9. Today's build (2026-12-13) — build exactly this
 
-**Name:** `envdiff` — compare two environment files and see exactly what changed.
+**Name:** `apidocs` — turn an OpenAPI file into a readable API reference.
 
-**Why this one:** the feed has run six browser builds in a row and the daily
-feed is not frontend-only. Every daily deploy means environment files drift,
-and a missing key in production is discovered the ugly way. `envdiff` catches
-the drift before the deploy does — and it never prints a secret while doing
-it.
+**Why this one:** the feed has had no **learning tool** since Revision Sprint
+and no documentation tool at all. Every backend project in this repo has an
+API, and every one of them has the same problem: the endpoint list lives in
+somebody's head. `apidocs` reads an OpenAPI 3 or Swagger 2 file and turns it
+into a reference page you can actually read — with examples, the required
+fields marked, and the auth scheme spelled out.
 
-**Own repo:** `Adeyanju-Adeola24/envdiff` (public, named after what it does).
-Zero dependencies, Node built-ins only (`node:fs`, `node:path`,
-`node:process`, `node:test`). README, a real passing test suite, and
-`docs/index.html` published through GitHub Pages. Then add it to
-`external.json` so the gallery links to SOURCE and DOCS.
+**Browser build:** `projects/2026-12-13-apidocs/` inside this repo
+(`index.html`, `style.css`, `script.js`, `meta.json`, `README.md`).
 
-**The CLI**
+**The tool**
 
-- `envdiff <before> <after>` — compares two `.env` files. Either side may be
-  `-` to read standard input.
-- Output: a table of **added**, **removed**, **changed** and **unchanged**
-  keys, sorted by key, with a summary line (`3 added, 1 removed, 2 changed,
-  18 unchanged`).
-- **Secrets are never printed by default.** A key that looks sensitive —
-  `KEY`, `SECRET`, `TOKEN`, `PASSWORD`, `PASSWD`, `PWD`, `CREDENTIAL`,
-  `PRIVATE`, `AUTH`, `SALT`, `CERT`, `SIGNATURE`, `APIKEY`, `ACCESS`, `DSN` —
-  shows its status but never its value. `--show-secrets` reveals the values
-  and prints a warning line first.
-- `--format table|json|dotenv` — `table` for humans, `json` for a CI job,
-  `dotenv` to emit the merged file.
-- `--merged` writes the merged result to stdout: the *after* file wins, every
-  changed key is marked with a `# changed` comment and every removed key is
-  kept as a commented-out line.
-- **Exit codes:** `0` no differences, `1` differences found (so CI can fail
-  on drift), `2` usage or file error. `--strict` also exits `1` when a key
-  was removed, even if nothing else changed.
-- `--help` and `--version` work and print the real usage.
+- Drop or paste an OpenAPI 3.x / Swagger 2.0 JSON (or YAML — a small YAML
+  subset parser is fine) file.
+- A **sidebar of every endpoint**, grouped by tag, showing the method, the
+  path and a one-line summary; click to jump.
+- An **endpoint panel** with the method and path, the summary and the full
+  description, the auth scheme, the request parameters (path, query, header
+  and cookie) in a table with required fields marked, the request body schema
+  rendered as a field table (name, type, required, description, default),
+  every response code with its schema, and a copyable `curl` example built
+  from the real path, the first example value of every required parameter and
+  the declared security.
+- **Example values** — the spec's own `example` / `examples` are used when
+  present, otherwise a sane placeholder is generated from the type and the
+  schema name.
+- **Schema rendering** handles `type`, `format`, `enum`, `default`, `items`,
+  `properties`, `required`, `$ref` (local `#/components/...` only), nested
+  objects and arrays of objects, and `oneOf`/`anyOf`/`allOf` as a readable
+  "one of" list rather than a crash.
+- **Search box** that filters the endpoint list as you type, matching the
+  method, the path, the tag and the summary.
+- **Filter chips** for the method — `GET`, `POST`, `PUT`, `PATCH`, `DELETE`.
+- **A built-in sample spec** so the page is useful the second it loads, plus
+  a "load sample" button.
+- An invalid or unreadable file → a readable inline error naming the problem,
+  never a blank page and never a crash.
+- `localStorage` keeps the last spec and the last filter — **never** anything
+  else.
 
-**Parsing rules**
+**Feel and polish**
 
-- `KEY=value` and `export KEY=value` are both accepted.
-- Single-quoted, double-quoted and bare values; quotes are stripped before
-  comparing, and `\n`, `\t` and `\\` are decoded inside double quotes.
-- Blank lines and `#` comments are ignored; an inline `# comment` after a
-  bare value is stripped.
-- Whitespace around the key, the `=` and the value is trimmed.
-- A line with no `=` is reported as a parse warning, not a crash.
+- Dark gallery palette (`--bg:#08090b --panel:#101319 --acc:#ff5c35`).
+- Method badges colour-coded per method; monospace for paths and code,
+  proportional for the prose.
+- Responsive from 320px with no horizontal scroll; the sidebar becomes a
+  stacked list on a phone.
+- `prefers-reduced-motion` respected.
+- No network calls at runtime, no CDN, works from `file://`.
 
-**Quality bar:** `npm test` fully green with real tests for parsing,
-comparison, masking, every output format and the exit codes; the CLI is then
-run for real against fixture files and the actual output is checked; the
-`docs/index.html` page is generated from a real run so the example output on
-the page is real; the repo has no secrets, no `.env` files and no lockfile
-noise; the CLI starts instantly (no dependencies to install).
+**Quality bar:** works from `file://` and from Pages, no console errors, no
+horizontal overflow from 320px up, no placeholder text anywhere, the sample
+spec renders every endpoint with a curl example, an OpenAPI 3 file and a
+Swagger 2 file both load, a `$ref` resolves, a broken JSON file shows a
+readable error, and the endpoint count in the sidebar matches the number of
+endpoint panels rendered.
 
-**Ship:** create the repo, push, run `npm test`, run the CLI for real,
-generate `docs/index.html`, create Pages for the `/docs` folder and poll
-until it returns 200, then add the entry to `external.json`, rebuild the
-gallery with `node build-gallery.mjs`, commit and push this repo, and save a
-screenshot of the real terminal output to `preview/envdiff.png` → report.
+**Ship:** browser build → `node build-gallery.mjs` → commit → push → Pages
+rebuild → poll until
+`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-13-apidocs/index.html`
+returns 200 → screenshot to `preview/apidocs.png` → report.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
 
+### 2026-12-12 — `envdiff` (CLI, own repo)
+
+**Name:** `envdiff` — compare two environment files and see exactly what
+changed, without printing a secret.
+
+**Why this one:** the feed had run six browser builds in a row and the daily
+feed is not frontend-only. Every deploy means environment files drift, and a
+missing key in production is discovered the ugly way.
+
+**Shipped:** own repo `Adeyanju-Adeola24/envdiff` (source
+`/home/admin/envdiff`: `src/cli.js`, `src/parse.js`, `src/diff.js`,
+`src/format.js`, `src/secrets.js`, `src/version.js`, `test/`, `scripts/`,
+`docs/`, `examples/`). Zero dependencies, Node built-ins only. Live docs:
+https://adeyanju-adeola24.github.io/envdiff/ — added to
+`daily-builds/external.json` with SOURCE + DOCS links.
+
+**Behaviour:** `envdiff <before> <after>` compares two `.env` files; either
+side may be `-` to read stdin. Every key is listed alphabetically with a
+status of added, removed, changed or unchanged, followed by a summary line
+(`2 added, 0 removed, 5 changed, 6 unchanged`).
+
+**Secrets are never printed by default.** A key whose name contains KEY,
+SECRET, TOKEN, PASSWORD, PASSWD, PWD, CREDENTIAL, PRIVATE, AUTH, SALT,
+CERT, SIGNATURE, APIKEY, ACCESS or DSN shows its status but never its value
+— in the table, in the JSON and in the merged file (a masked secret stays
+commented out so a merged file can never be mistaken for a deployable one).
+`--show-secrets` reveals the values and prints a warning to stderr first.
+
+**Options:** `--format table|json|dotenv`, `--merged` (after file wins, every
+changed key gets a `# changed` comment, every removed key is kept as a
+commented-out line), `--strict` (a removed key also fails), `--help`,
+`--version`. Exit codes: `0` no drift, `1` drift found, `2` usage or file
+error. Parsing: `KEY=value` and `export KEY=value`, single/double/bare
+values, `\n` `\t` `\\` decoded inside double quotes, blank lines and `#`
+comments ignored, inline `# comment` after a bare value stripped, whitespace
+trimmed, a line with no `=` is a parse warning on stderr (never a crash),
+CRLF and BOM handled, last value wins for a duplicate key.
+
+**Verified:** 77 `node:test` tests green — parser, comparator, secret
+masking, all three output formats and the real command line (exit codes,
+stdin handling, error messages). Run for real against the example files and
+the output checked; the docs page is generated from a real run. Screenshot at
+`preview/envdiff.png`.
+
+---
 ### 2026-12-11 — `regexlab` (developer tool, browser build)
 
 **Name:** `regexlab` — test a regular expression and see exactly what it matches.
