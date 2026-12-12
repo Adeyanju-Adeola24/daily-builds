@@ -29,5 +29,15 @@
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/salespulse",
     "liveUrl": "https://adeyanju-adeola24.github.io/salespulse/"
+  },
+  {
+    "slug": "envdiff",
+    "title": "envdiff",
+    "description": "Command-line tool that compares two environment files and shows every key as added, removed, changed or unchanged — without ever printing a secret.",
+    "tags": ["cli", "devtools", "node", "security", "ci"],
+    "date": "2026-12-12",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/envdiff",
+    "liveUrl": "https://adeyanju-adeola24.github.io/envdiff/"
   }
 ]
