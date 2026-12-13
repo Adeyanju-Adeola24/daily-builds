@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Docs — turn an OpenAPI file into a readable reference</title>
+<meta name="description" content="Paste or drop an OpenAPI 3 or Swagger 2 file and read it as a real API reference: parameters, request bodies, responses, auth and copyable curl examples.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">{}</span>
+      <div>
+        <h1>API Docs</h1>
+        <p class="sub" id="subtitle">Reading the built-in sample…</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="btn-sample-v3" class="ghost">OpenAPI 3 sample</button>
+      <button type="button" id="btn-sample-v2" class="ghost">Swagger 2 sample</button>
+      <button type="button" id="btn-open">Open file…</button>
+      <button type="button" id="btn-paste" aria-expanded="false">Paste spec</button>
+      <input type="file" id="file-input" accept=".json,.yaml,.yml,application/json,text/yaml" hidden>
+    </div>
+  </div>
+</header>
+
+<section class="source" id="source" hidden>
+  <div class="wrap">
+    <label class="src-label" for="spec-text">Paste an OpenAPI 3 or Swagger 2 document — JSON or YAML</label>
+    <textarea id="spec-text" spellcheck="false" placeholder='{"openapi": "3.0.3", "info": { "title": "My API", "version": "1.0.0" }, "paths": {}}'></textarea>
+    <div class="src-actions">
+      <button type="button" id="btn-render">Render spec</button>
+      <button type="button" id="btn-clear" class="ghost">Clear</button>
+      <span class="hint">Or drop a file anywhere on this page.</span>
+    </div>
+    <div class="error" id="error" hidden></div>
+  </div>
+</section>
+
+<main class="wrap layout">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      <input type="search" id="search" placeholder="Search endpoints…" autocomplete="off" aria-label="Search endpoints">
+      <div class="chips" id="chips" role="group" aria-label="Filter by method">
+        <button type="button" class="chip" data-method="GET">GET</button>
+        <button type="button" class="chip" data-method="POST">POST</button>
+        <button type="button" class="chip" data-method="PUT">PUT</button>
+        <button type="button" class="chip" data-method="PATCH">PATCH</button>
+        <button type="button" class="chip" data-method="DELETE">DELETE</button>
+        <button type="button" class="chip" data-method="ALL">ALL</button>
+      </div>
+      <p class="count" id="count">—</p>
+    </div>
+    <nav id="endpoint-list" aria-label="Endpoints"></nav>
+  </aside>
+
+  <section class="content" id="content">
+    <div class="intro" id="intro">
+      <h2 id="api-title">—</h2>
+      <p id="api-desc" class="mut"></p>
+      <div class="facts" id="facts"></div>
+    </div>
+    <div id="panels"></div>
+  </section>
+
+</main>
+
+<div class="drop" id="drop" hidden><div class="drop-inner">Drop the OpenAPI / Swagger file to read it</div></div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>API Docs — vanilla HTML, CSS and JavaScript. Nothing leaves your browser.</p>
+  </div>
+</footer>
+
+<script src="samples.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

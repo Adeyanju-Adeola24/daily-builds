@@ -22,6 +22,7 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-13 | [API Docs](projects/2026-12-13-apidocs/) | Drop an OpenAPI or Swagger file and read it as a real reference — parameters, request bodies, responses, auth and copyable curl examples. | `developer-tools` `openapi` `swagger` `documentation` `vanilla-js` |
 | 2026-12-12 | [envdiff](https://github.com/Adeyanju-Adeola24/envdiff) | Command-line tool that compares two environment files and shows every key as added, removed, changed or unchanged — without ever printing a secret. | `cli` `devtools` `node` `security` `ci` |
 | 2026-12-11 | [Regex Lab](projects/2026-12-11-regexlab/) | Test a regular expression, see every match highlighted, and read the pattern back in plain English — entirely in your browser. | `developer-tools` `regex` `vanilla-js` `learning` |
 | 2026-12-10 | [Changelog Forge](projects/2026-12-10-changelog-forge/) | Paste a git log and get a versioned Keep a Changelog Markdown file plus a GitHub-style preview. | `generator` `developer-tools` `markdown` `vanilla-js` |

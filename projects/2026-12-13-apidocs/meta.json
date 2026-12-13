@@ -1,0 +1,8 @@
+{
+  "title": "API Docs",
+  "description": "Drop an OpenAPI or Swagger file and read it as a real reference — parameters, request bodies, responses, auth and copyable curl examples.",
+  "tags": ["developer-tools", "openapi", "swagger", "documentation", "vanilla-js"],
+  "date": "2026-12-13",
+  "slug": "2026-12-13-apidocs",
+  "status": "live"
+}
