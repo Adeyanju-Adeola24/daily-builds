@@ -298,76 +298,138 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's build (2026-12-13) — build exactly this
+## 9. Today's build (2026-12-14) — build exactly this
 
-**Name:** `apidocs` — turn an OpenAPI file into a readable API reference.
+**Name:** `joinlab` — learn SQL JOINs by watching them happen.
 
-**Why this one:** the feed has had no **learning tool** since Revision Sprint
-and no documentation tool at all. Every backend project in this repo has an
-API, and every one of them has the same problem: the endpoint list lives in
-somebody's head. `apidocs` reads an OpenAPI 3 or Swagger 2 file and turns it
-into a reference page you can actually read — with examples, the required
-fields marked, and the auth scheme spelled out.
+**Why this one:** the feed has had no **learning tool** since Revision Sprint,
+and apidocs was a documentation tool, not a teaching one. Every backend
+project in this repo talks about relations, but nobody has ever *shown* what
+an INNER JOIN does to two tables row by row. `joinlab` makes the join
+visible: pick two tables, pick the join type, then step through the match
+one row at a time and watch the result table fill in.
 
-**Browser build:** `projects/2026-12-13-apidocs/` inside this repo
+**Browser build:** `projects/2026-12-14-joinlab/` inside this repo
 (`index.html`, `style.css`, `script.js`, `meta.json`, `README.md`).
 
 **The tool**
 
-- Drop or paste an OpenAPI 3.x / Swagger 2.0 JSON (or YAML — a small YAML
-  subset parser is fine) file.
-- A **sidebar of every endpoint**, grouped by tag, showing the method, the
-  path and a one-line summary; click to jump.
-- An **endpoint panel** with the method and path, the summary and the full
-  description, the auth scheme, the request parameters (path, query, header
-  and cookie) in a table with required fields marked, the request body schema
-  rendered as a field table (name, type, required, description, default),
-  every response code with its schema, and a copyable `curl` example built
-  from the real path, the first example value of every required parameter and
-  the declared security.
-- **Example values** — the spec's own `example` / `examples` are used when
-  present, otherwise a sane placeholder is generated from the type and the
-  schema name.
-- **Schema rendering** handles `type`, `format`, `enum`, `default`, `items`,
-  `properties`, `required`, `$ref` (local `#/components/...` only), nested
-  objects and arrays of objects, and `oneOf`/`anyOf`/`allOf` as a readable
-  "one of" list rather than a crash.
-- **Search box** that filters the endpoint list as you type, matching the
-  method, the path, the tag and the summary.
-- **Filter chips** for the method — `GET`, `POST`, `PUT`, `PATCH`, `DELETE`.
-- **A built-in sample spec** so the page is useful the second it loads, plus
-  a "load sample" button.
-- An invalid or unreadable file → a readable inline error naming the problem,
+- **Two tables, side by side**, with their rows already on screen: the left
+  table and the right table, each with its columns and values.
+- **Join type picker** — `INNER`, `LEFT`, `RIGHT`, `FULL OUTER`, `CROSS` —
+  each with a one-line plain-English explanation next to it.
+- **Join key picker** — choose which column on the left and which column on
+  the right are compared (the options come from the actual data).
+- **Step through the join** — a `Next match` control and a `Play` control
+  (auto-advance every ~900ms) walk through the left table row by row. For
+  each step the page shows:
+  - the left row being tested, with the key value highlighted;
+  - every right row compared against it, and whether it matched;
+  - the rows that step adds to the result (and, for an outer join, the row
+    it adds with the null-padded columns).
+- **The result table** fills in as you step, with matched rows in green and
+  null-padded rows in amber. A `Reset` control clears it.
+- **Counts** — left rows, right rows, matched pairs, result rows, and the
+  number of right rows that matched nothing (the "orphans" that an INNER
+  JOIN silently drops).
+- **The SQL**, updated live with the chosen join type and key columns:
+  ```sql
+  SELECT c.name, o.total
+  FROM customers AS c
+  LEFT JOIN orders AS o ON c.id = o.customer_id
+  ```
+  with a copy button.
+- **A "what to watch for" panel** — plain-English warnings that change with
+  the join type: that an INNER JOIN drops unmatched rows, that a LEFT JOIN
+  turns a missing match into `NULL`, that one right row matching many left
+  rows multiplies the result, and that `CROSS JOIN` is a cartesian product.
+- **Three datasets** — `customers × orders`, `students × courses`,
+  `products × order_items` — so the behaviour is visible on data where
+  nothing matches, everything matches, and one row matches many.
+- **A table editor** — edit any cell of either table inline, and the join
+  re-runs on the new data (this is how you see an INNER JOIN drop a row the
+  moment you break the key).
+- An impossible state (no data, a bad key) → a readable inline message,
   never a blank page and never a crash.
-- `localStorage` keeps the last spec and the last filter — **never** anything
-  else.
+- `localStorage` keeps the last dataset and the last join type — **never**
+  anything else.
 
 **Feel and polish**
 
 - Dark gallery palette (`--bg:#08090b --panel:#101319 --acc:#ff5c35`).
-- Method badges colour-coded per method; monospace for paths and code,
-  proportional for the prose.
-- Responsive from 320px with no horizontal scroll; the sidebar becomes a
-  stacked list on a phone.
+- Monospace for keys, values and SQL; proportional for the prose.
+- Responsive from 320px with no horizontal scroll; the two tables stack on a
+  phone, and every table gets its own scroll region.
 - `prefers-reduced-motion` respected.
 - No network calls at runtime, no CDN, works from `file://`.
 
 **Quality bar:** works from `file://` and from Pages, no console errors, no
-horizontal overflow from 320px up, no placeholder text anywhere, the sample
-spec renders every endpoint with a curl example, an OpenAPI 3 file and a
-Swagger 2 file both load, a `$ref` resolves, a broken JSON file shows a
-readable error, and the endpoint count in the sidebar matches the number of
-endpoint panels rendered.
+horizontal overflow from 320px up, no placeholder text anywhere, all five
+join types render, `Next match` and `Play` advance the result correctly, the
+counts match the rows actually produced (an INNER JOIN on the customers ×
+orders dataset produces exactly the number of matched rows the walkthrough
+shows), the SQL updates with the join type and key columns, editing a cell
+re-runs the join, and the "what to watch for" text changes with the join
+type.
 
 **Ship:** browser build → `node build-gallery.mjs` → commit → push → Pages
 rebuild → poll until
-`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-13-apidocs/index.html`
-returns 200 → screenshot to `preview/apidocs.png` → report.
+`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-14-joinlab/index.html`
+returns 200 → screenshot to `preview/joinlab.png` → report.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
 
+### 2026-12-13 — `apidocs` (documentation tool, browser build)
+
+**Name:** `apidocs` — turn an OpenAPI file into a readable API reference.
+
+**Why this one:** the feed had no documentation tool at all, and every
+backend project in this repo has an API whose endpoint list lives in
+somebody's head.
+
+**Shipped:** browser build in `projects/2026-12-13-apidocs/` (`index.html`,
+`style.css`, `script.js`, `samples.js`, `samples/openapi3.json`,
+`samples/swagger2.json`, `meta.json`, `README.md`).
+
+**Behaviour:** drop, pick or paste an OpenAPI 3.x or Swagger 2.0 document
+(JSON or YAML) and read it as a reference. A sidebar lists every endpoint
+grouped by tag (method badge, path, one-line summary) and clicking one jumps
+to its panel. Each panel shows the summary and description, the auth scheme
+(bearer, basic, API key in header/query/cookie, OAuth 2.0, with scopes), the
+parameters (path, query, header, cookie) in a table with required marked,
+the request body schema as a field table (name, type, required, example,
+default, enum, description), every response code with its schema, and a
+copyable `curl` command built from the real server URL and path, with the
+example value of every required path and query parameter, the auth header and
+a JSON body generated from the request schema.
+
+**Schemas:** `type`, `format`, `enum`, `default`, `items`, `properties`,
+`required`, local `$ref` (`#/components/schemas/...` and
+`#/definitions/...`), nested objects, arrays of objects (shown as
+`lines[].description`), and `oneOf`/`anyOf`/`allOf` as a readable "one of"
+list. A self-referencing schema stops at three levels. Example values come
+from the spec's `example`/`examples`/`enum` when they exist, otherwise they
+are generated from the type, the format and the field name.
+
+**Also:** a search box that filters on method, path, tag and summary;
+GET/POST/PUT/PATCH/DELETE filter chips; two built-in samples (an OpenAPI 3
+ledger API with 10 endpoints and a Swagger 2 task queue with 4); a small YAML
+subset parser (nested maps, lists, quoted and unquoted scalars, flow
+collections, comments, block scalars); a readable inline error for invalid
+JSON, invalid YAML or a document with no `openapi`/`swagger` key;
+`localStorage` keeps only the last spec and the last method filter.
+
+**Verified:** 25 Playwright checks green — the sample renders with the
+sidebar count matching the panel count and a curl on every panel, `$ref`
+expansion, nested and array schemas, search and chip filters, both sample
+formats, a YAML spec, broken JSON and a non-spec document, the file picker,
+no console errors, and no horizontal overflow at 320/390/1280px. The live
+page was re-checked after deploy (10 panels, 10 curls, no console errors).
+Screenshot at `preview/apidocs.png`.
+
+---
 ### 2026-12-12 — `envdiff` (CLI, own repo)
 
 **Name:** `envdiff` — compare two environment files and see exactly what
