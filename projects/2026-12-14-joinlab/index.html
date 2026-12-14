@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join Lab — learn SQL JOINs by watching them happen</title>
+<meta name="description" content="Step through an INNER, LEFT, RIGHT, FULL OUTER or CROSS JOIN one row at a time and watch the result table fill in, with the SQL written for you.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">⋈</span>
+      <div>
+        <h1>Join Lab</h1>
+        <p class="sub" id="subtitle">—</p>
+      </div>
+    </div>
+    <div class="datasets" id="datasets" role="group" aria-label="Choose a dataset"></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="panel controls">
+    <div class="ctl-row">
+      <div class="ctl-block">
+        <span class="ctl-label">Join type</span>
+        <div class="chips" id="types" role="group" aria-label="Join type"></div>
+      </div>
+      <div class="ctl-block keys">
+        <div class="key-pick">
+          <label for="key-left">Left key</label>
+          <select id="key-left"></select>
+        </div>
+        <div class="key-op" aria-hidden="true">=</div>
+        <div class="key-pick">
+          <label for="key-right">Right key</label>
+          <select id="key-right"></select>
+        </div>
+      </div>
+    </div>
+
+    <p class="explain" id="explain">—</p>
+
+    <div class="ctl-row actions">
+      <div class="buttons">
+        <button type="button" id="btn-next">Next match</button>
+        <button type="button" id="btn-play">Play</button>
+        <button type="button" id="btn-reset" class="ghost">Reset</button>
+        <button type="button" id="btn-restep" class="ghost">Step back</button>
+      </div>
+      <span class="stepper" id="stepper">—</span>
+    </div>
+
+    <div class="counts" id="counts"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Watch for</h2>
+      <span class="mut" id="watch-note">—</span>
+    </div>
+    <p class="watch" id="watch">—</p>
+  </section>
+
+  <section class="grid2">
+    <article class="panel">
+      <div class="panel-head">
+        <h2 id="left-name">Left table</h2>
+        <span class="mut" id="left-meta">—</span>
+      </div>
+      <div class="table-wrap"><table id="left-table"></table></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <h2 id="right-name">Right table</h2>
+        <span class="mut" id="right-meta">—</span>
+      </div>
+      <div class="table-wrap"><table id="right-table"></table></div>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>This step</h2>
+      <span class="mut">Click any cell in either table to edit it — the join re-runs on your new data.</span>
+    </div>
+    <div id="step-detail"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Result</h2>
+      <span class="mut" id="result-meta">—</span>
+    </div>
+    <div class="table-wrap"><table id="result-table"></table></div>
+    <p class="note-empty" id="result-note"></p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>The SQL</h2>
+      <button type="button" id="btn-copy" class="ghost">Copy SQL</button>
+    </div>
+    <pre class="sql"><code id="sql">—</code></pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Join Lab — vanilla HTML, CSS and JavaScript. Nothing leaves your browser.</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
