@@ -22,6 +22,7 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-15 | [tapeline](https://github.com/Adeyanju-Adeola24/tapeline) | Webhook receiver that verifies HMAC signatures, rejects duplicate deliveries with an idempotency key and lets you replay what arrived. | `backend` `api` `webhooks` `security` `node` `sqlite` |
 | 2026-12-14 | [Join Lab](projects/2026-12-14-joinlab/) | Step through an SQL join one row at a time and watch the result table fill in — with the SQL written for you. | `learning` `sql` `databases` `developer-tools` `vanilla-js` |
 | 2026-12-13 | [API Docs](projects/2026-12-13-apidocs/) | Drop an OpenAPI or Swagger file and read it as a real reference — parameters, request bodies, responses, auth and copyable curl examples. | `developer-tools` `openapi` `swagger` `documentation` `vanilla-js` |
 | 2026-12-12 | [envdiff](https://github.com/Adeyanju-Adeola24/envdiff) | Command-line tool that compares two environment files and shows every key as added, removed, changed or unchanged — without ever printing a secret. | `cli` `devtools` `node` `security` `ci` |

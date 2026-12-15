@@ -298,89 +298,201 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's build (2026-12-14) — build exactly this
+## 9. Today's build (2026-12-16) — build exactly this
 
-**Name:** `joinlab` — learn SQL JOINs by watching them happen.
+**Name:** `cropwatch` — a browser tool that shows you exactly what a crop
+will cut out of a photo, before you save it.
 
-**Why this one:** the feed has had no **learning tool** since Revision Sprint,
-and apidocs was a documentation tool, not a teaching one. Every backend
-project in this repo talks about relations, but nobody has ever *shown* what
-an INNER JOIN does to two tables row by row. `joinlab` makes the join
-visible: pick two tables, pick the join type, then step through the match
-one row at a time and watch the result table fill in.
+**Why this one:** the feed has had no **image utility** at all, and the last
+two builds were a learning tool and a backend service. A crop tool is the
+kind of thing a photographer, a designer and a seller all need on their
+phone, every single week — and every phone photo editor hides the part that
+matters: what actually survives the crop.
 
-**Browser build:** `projects/2026-12-14-joinlab/` inside this repo
+**Browser build:** `projects/2026-12-16-cropwatch/` inside this repo
 (`index.html`, `style.css`, `script.js`, `meta.json`, `README.md`).
 
 **The tool**
 
-- **Two tables, side by side**, with their rows already on screen: the left
-  table and the right table, each with its columns and values.
-- **Join type picker** — `INNER`, `LEFT`, `RIGHT`, `FULL OUTER`, `CROSS` —
-  each with a one-line plain-English explanation next to it.
-- **Join key picker** — choose which column on the left and which column on
-  the right are compared (the options come from the actual data).
-- **Step through the join** — a `Next match` control and a `Play` control
-  (auto-advance every ~900ms) walk through the left table row by row. For
-  each step the page shows:
-  - the left row being tested, with the key value highlighted;
-  - every right row compared against it, and whether it matched;
-  - the rows that step adds to the result (and, for an outer join, the row
-    it adds with the null-padded columns).
-- **The result table** fills in as you step, with matched rows in green and
-  null-padded rows in amber. A `Reset` control clears it.
-- **Counts** — left rows, right rows, matched pairs, result rows, and the
-  number of right rows that matched nothing (the "orphans" that an INNER
-  JOIN silently drops).
-- **The SQL**, updated live with the chosen join type and key columns:
-  ```sql
-  SELECT c.name, o.total
-  FROM customers AS c
-  LEFT JOIN orders AS o ON c.id = o.customer_id
-  ```
-  with a copy button.
-- **A "what to watch for" panel** — plain-English warnings that change with
-  the join type: that an INNER JOIN drops unmatched rows, that a LEFT JOIN
-  turns a missing match into `NULL`, that one right row matching many left
-  rows multiplies the result, and that `CROSS JOIN` is a cartesian product.
-- **Three datasets** — `customers × orders`, `students × courses`,
-  `products × order_items` — so the behaviour is visible on data where
-  nothing matches, everything matches, and one row matches many.
-- **A table editor** — edit any cell of either table inline, and the join
-  re-runs on the new data (this is how you see an INNER JOIN drop a row the
-  moment you break the key).
-- An impossible state (no data, a bad key) → a readable inline message,
-  never a blank page and never a crash.
-- `localStorage` keeps the last dataset and the last join type — **never**
-  anything else.
+- **Drop an image** (or pick one, or paste one from the clipboard). JPEG,
+  PNG, WebP, GIF and AVIF all work because the browser decodes them — no
+  upload, no network, the image never leaves the device.
+- **A live crop rectangle** you drag, with the image behind it dimmed
+  outside the selection. Handles on all four corners plus all four edges.
+- **Aspect ratio presets** — `free`, `1:1`, `4:5`, `3:2`, `16:9`, `9:16`,
+  `3:4`, `5:7` and `4:3` — plus a `custom` slot you type into (e.g. `2.35:1`).
+  Choosing a preset locks the rectangle's shape; `free` lets you drag it
+  any shape.
+- **Live numbers, always visible** — the crop's pixel size, the output
+  size at a chosen DPI, the megapixels, the percentage of the original
+  area, the aspect ratio in its simplest form, and the file size estimate
+  if you export.
+- **A resolution warning** that tells you the truth: the crop is smaller
+  than the original in pixels (say so), or it is below 300 px on the short
+  edge (say "too small to print at 4×6" and by how much), or it is bigger
+  than the source (say "this will be upscaled, not sharper").
+- **Zoom and pan** — scroll or pinch to zoom (1× to 8×), drag to pan, and
+  the crop rectangle stays pinned to the same part of the image while you
+  move. A **reset view** button puts it back.
+- **Safe-area guides** — rule-of-thirds lines and a centred circle toggle
+  on and off.
+- **Guides on the output** — the crop preview on the right shows the
+  thirds and centre-circle guides drawn over what will actually be saved.
+- **Export settings** — format (`jpeg`, `png`, `webp`), quality (10–100,
+  shown as a percentage), and a background colour for JPEG/WebP (since they
+  have no alpha) with a checkerboard behind it so you can see what is
+  transparent.
+- **A real export** — a **Download crop** button that actually produces
+  the cropped file at the requested format and quality, using a canvas, and
+  a **Copy to clipboard** button that puts the PNG on your clipboard (when
+  the browser allows it; say so plainly when it does not).
+- **The output preview** is the cropped image at the requested aspect ratio,
+  so what you see is what you get.
+- **A keyboard-accessible alternative** — arrow keys move the crop by one
+  pixel, shift+arrow by ten, and the crop can be resized from the handles
+  with the keyboard too.
+- An impossible state (no image, a crop with zero width or height, an
+  unreadable file) → a readable inline message, never a blank page and
+  never a crash.
+- `localStorage` keeps only the last aspect-ratio preset, the last export
+  format, the last quality and the guides toggles — **never** the image.
 
 **Feel and polish**
 
 - Dark gallery palette (`--bg:#08090b --panel:#101319 --acc:#ff5c35`).
-- Monospace for keys, values and SQL; proportional for the prose.
-- Responsive from 320px with no horizontal scroll; the two tables stack on a
-  phone, and every table gets its own scroll region.
+- Monospace for every number (sizes, ratios, percentages); proportional for
+  the prose.
+- Responsive from 320px with no horizontal scroll; on a phone the crop
+  canvas sits on top and the settings stack below it.
 - `prefers-reduced-motion` respected.
 - No network calls at runtime, no CDN, works from `file://`.
 
 **Quality bar:** works from `file://` and from Pages, no console errors, no
-horizontal overflow from 320px up, no placeholder text anywhere, all five
-join types render, `Next match` and `Play` advance the result correctly, the
-counts match the rows actually produced (an INNER JOIN on the customers ×
-orders dataset produces exactly the number of matched rows the walkthrough
-shows), the SQL updates with the join type and key columns, editing a cell
-re-runs the join, and the "what to watch for" text changes with the join
-type.
+horizontal overflow from 320px up, no placeholder text anywhere, an image
+loads and the crop rectangle can be dragged, every aspect preset produces a
+rectangle with that exact ratio, the pixel and megapixel numbers match the
+crop rectangle, the resolution warning appears when the crop is small
+enough to need one and changes its wording with the case, the export
+produces a real file of the requested format and size, the clipboard copy
+works or says clearly that it cannot, the keyboard nudges move the crop by
+exactly one and ten pixels, and `localStorage` holds only the settings.
 
 **Ship:** browser build → `node build-gallery.mjs` → commit → push → Pages
 rebuild → poll until
-`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-14-joinlab/index.html`
-returns 200 → screenshot to `preview/joinlab.png` → report.
+`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-16-cropwatch/index.html`
+returns 200 → screenshot to `preview/cropwatch.png` → report.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
 
+### 2026-12-15 — `tapeline` (backend service, own repo)
+
+**Name:** `tapeline` — a webhook receiver that verifies signatures, rejects
+duplicates and lets you replay what arrived.
+
+**Why this one:** the feed had no backend service since `envdiff` (a CLI),
+and `apidocs`/`joinlab` were both browser builds. A webhook inbox is the
+one backend every product needs and almost everybody gets wrong: no
+signature check, no idempotency, no replay, no audit trail.
+
+**Shipped:** own repo `Adeyanju-Adeola24/tapeline` (source
+`/home/admin/tapeline`), public, Pages docs at
+https://adeyanju-adeola24.github.io/tapeline/ . Zero dependencies — Node
+built-ins only (`node:http`, `node:sqlite`, `node:crypto`, `node:test`).
+
+**Behaviour:** `POST /hooks/:channel` receives a signed event. The signature
+is HMAC-SHA256 over the exact bytes received, compared in constant time,
+in two forms: `sha256=<hex>` for the raw body and `t=<unix>,v1=<hex>` for a
+timestamped signature with a tolerance window (default 300s) so a captured
+signature cannot be replayed later. A bad or missing signature gets 401 and
+the body is **never stored**. Idempotency works through an `Idempotency-Key`
+header or a `tapeline_idempotency_key` payload field: the first delivery is
+stored and answered 202, every repeat comes back 200 with the same event id
+and an `x-tapeline-duplicate: true` header, and nothing new is written.
+`GET /events` lists events filtered by `channel`, `since`, `limit` (capped
+at 500) and `cursor`, with `nextCursor` for paging. `POST /events/:id/replay`
+re-signs a stored event and posts it to the channel subscriber, recording
+the status code, the error and the replay count — 409 when there is no
+subscriber, 403 for an arbitrary URL unless the channel allows it, 502 when
+the subscriber is unreachable. `GET /channels` never returns a secret;
+`POST /channels` returns the secret exactly once.
+
+**Security:** channel secrets are encrypted at rest with AES-256-GCM using a
+scrypt-derived key, so the plaintext is shown once at creation or rotation
+and never written to disk; the master key lives outside the database
+(`TAPELINE_MASTER_KEY` or a 0600 file next to the database). Bodies over
+1 MiB get 413 before parsing. Every response carries an
+`x-tapeline-request-id`. The server binds to 127.0.0.1 by default.
+
+**CLI:** `serve`, `channels`, `events`, `inspect <id>`, `key <channelId>`
+(rotates the secret and prints the new one — how you recover from a leaked
+secret), `send --channel <id> --url <url>` (signs and posts an event), and
+`--help`.
+
+**Verified:** 69 `node:test` tests green across 9 files — signature
+verification (valid, wrong, missing, tampered body, unrecognised format,
+timestamped in and out of window, stale timestamp, cross-channel secret),
+idempotency (header and payload key, duplicates, per-channel isolation),
+storage (byte-for-byte payload, headers kept, delete), listing (channel,
+since, limit, cursor, cap at 500), channels (secret shown once, never
+listed, rotation stops the old secret working, secret stored encrypted),
+replay (status recorded, count bumped, 409/403/502 cases), limits (1 MiB
+ceiling), health, the crypto primitives, and the CLI run as a real child
+process. The service was then run for real: health answered, a channel was
+created, a signed event was accepted (202), the same idempotency key
+returned 200 with the duplicate header, a bad signature returned 401, a
+replay delivered a re-signed payload to a live subscriber (200, count 2),
+and the CLI printed the channels, the events and a full event. The server
+was then stopped. The docs page carries the real TAP output injected by
+`npm run docs`, and the live page was re-checked after deploy (no console
+errors, no horizontal overflow at 320/390/1280px).
+
+---
+
+### 2026-12-14 — `joinlab` (learning tool, browser build)
+
+**Name:** `joinlab` — learn SQL JOINs by watching them happen.
+
+**Why this one:** the feed had no learning tool since Revision Sprint, and
+apidocs was a documentation tool, not a teaching one. Every backend project
+in the repo talks about relations; nobody had shown what an INNER JOIN does
+to two tables row by row.
+
+**Shipped:** browser build in `projects/2026-12-14-joinlab/` (`index.html`,
+`style.css`, `script.js`, `meta.json`, `README.md`).
+
+**Behaviour:** two tables side by side with their rows already on screen.
+Pick the join type (`INNER`, `LEFT`, `RIGHT`, `FULL OUTER`, `CROSS`), pick
+the two key columns, then step through the left table with **Next match** or
+**Play**. Each step shows the left row being tested with its key value
+highlighted, every right row marked **✓ matches** or **✗ no match**, and the
+rows that step adds to the result (including the NULL-padded rows an outer
+join adds). The result table fills in as you step — matched rows green,
+NULL-padded rows amber — and the counts show left rows, right rows, matched
+pairs, result rows so far and the right rows that matched nothing (the
+records an INNER JOIN silently drops). The SQL is written for you from the
+chosen type and key columns, with a copy button, and a "watch for" panel
+changes with the join type to explain what that type quietly does.
+
+**Also:** three datasets (`customers × orders`, `students × courses`,
+`products × order items`), each containing a row that matches many, a row
+that matches nothing and a row pointing at a record that does not exist;
+every cell in either table is editable and the join re-runs on the new data
+(break a key and watch an INNER JOIN drop a row the moment you do it); a key
+that never matches gives a readable inline message; `localStorage` keeps
+only the last dataset and the last join type.
+
+**Verified:** 28 Playwright checks green — the default counts, all five join
+types and their exact row counts (INNER 5, LEFT 7 with 2 NULL-padded,
+RIGHT 6, FULL OUTER 8, CROSS 30), the stepper, Play, the cell editor, the
+SQL output for every type, the empty-result message, the other two
+datasets, `Step back`, the copy button, localStorage restore, no console
+errors and no horizontal overflow at 320/390/1280px. The live page was
+re-checked after deploy (all five SQL variants, no console errors, no
+overflow). Screenshot at `preview/joinlab.png`.
+
+---
 ### 2026-12-13 — `apidocs` (documentation tool, browser build)
 
 **Name:** `apidocs` — turn an OpenAPI file into a readable API reference.

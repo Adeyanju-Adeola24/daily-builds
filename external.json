@@ -39,5 +39,15 @@
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/envdiff",
     "liveUrl": "https://adeyanju-adeola24.github.io/envdiff/"
+  },
+  {
+    "slug": "tapeline",
+    "title": "tapeline",
+    "description": "Webhook receiver that verifies HMAC signatures, rejects duplicate deliveries with an idempotency key and lets you replay what arrived.",
+    "tags": ["backend", "api", "webhooks", "security", "node", "sqlite"],
+    "date": "2026-12-15",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/tapeline",
+    "liveUrl": "https://adeyanju-adeola24.github.io/tapeline/"
   }
 ]
