@@ -1,0 +1,8 @@
+{
+  "title": "CropWatch",
+  "description": "Drop a photo, drag the crop, and see the pixel size, print size and real file size before you save.",
+  "tags": ["utility", "vanilla-js", "canvas"],
+  "date": "2026-12-16",
+  "slug": "2026-12-16-cropwatch",
+  "status": "live"
+}

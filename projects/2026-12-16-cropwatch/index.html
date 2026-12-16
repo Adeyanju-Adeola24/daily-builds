@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CropWatch — see exactly what a crop keeps</title>
+<meta name="description" content="Drop a photo, drag the crop, and know the pixel size, print size and real file size before you save. Everything happens in your browser.">
+<meta name="theme-color" content="#08090b">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Daily build: CropWatch — Adeyanju Adeola — 2026-12-16 -->
+
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">cropwatch / image utility</p>
+    <h1>See exactly what<br>the crop keeps.</h1>
+    <p class="lede">Drop a photo, drag the crop, and know the pixel size, the print size and the real file size before you save anything. The image never leaves your device — no upload, no server, no network.</p>
+    <div class="facts">
+      <span><b>0</b>network calls</span>
+      <span><b>8</b>drag handles</span>
+      <span><b>300</b>DPI print maths</span>
+      <span><b>JPEG</b>PNG WebP</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+
+    <section class="stage panel">
+      <div class="stage-bar">
+        <button type="button" class="btn" id="openBtn">Open image</button>
+        <input type="file" id="fileInput" accept="image/*" class="sr-only">
+        <button type="button" class="btn ghost" id="pasteBtn">Paste</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" id="panBtn" aria-pressed="false">Pan</button>
+        <button type="button" class="btn ghost" id="zoomOut" aria-label="Zoom out">&minus;</button>
+        <span class="mono zoom" id="zoomLabel">100%</span>
+        <button type="button" class="btn ghost" id="zoomIn" aria-label="Zoom in">+</button>
+        <button type="button" class="btn ghost" id="resetBtn">Reset view</button>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="editor" tabindex="0" role="application"
+          aria-label="Crop editor. Arrow keys move the crop by one pixel, Shift plus arrow moves it by ten, keys 1 to 8 pick a resize handle."></canvas>
+
+        <div class="empty" id="empty">
+          <p class="empty-title">Drop an image here</p>
+          <p>or <button type="button" class="linkbtn" id="chooseBtn">choose a file</button> — or press Ctrl+V to paste one from the clipboard.</p>
+          <p class="hint">JPEG, PNG, WebP, GIF and AVIF. Everything runs locally in this tab.</p>
+        </div>
+
+        <p class="canvas-hint" id="canvasHint" hidden>Drag a handle to resize · keys 1–8 pick a handle · arrows nudge 1 px</p>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <aside class="side">
+
+      <section class="panel">
+        <h2>The crop</h2>
+
+        <label for="aspect">Aspect ratio</label>
+        <select id="aspect">
+          <option value="free">Free — any shape</option>
+          <option value="1:1">1:1 — square</option>
+          <option value="4:5">4:5 — portrait</option>
+          <option value="3:2">3:2 — classic landscape</option>
+          <option value="16:9">16:9 — widescreen</option>
+          <option value="9:16">9:16 — vertical video</option>
+          <option value="3:4">3:4 — portrait</option>
+          <option value="5:7">5:7 — print portrait</option>
+          <option value="4:3">4:3 — classic</option>
+          <option value="custom">Custom…</option>
+        </select>
+
+        <div id="customWrap" hidden>
+          <label for="customRatio">Custom ratio (width : height)</label>
+          <input type="text" id="customRatio" inputmode="decimal" placeholder="2.35:1" autocomplete="off" spellcheck="false">
+          <p class="fieldnote" id="customNote">Type two numbers separated by a colon.</p>
+        </div>
+
+        <label for="dpi">Print resolution</label>
+        <select id="dpi">
+          <option value="72">72 DPI — screen</option>
+          <option value="96">96 DPI — web</option>
+          <option value="150">150 DPI — draft print</option>
+          <option value="300" selected>300 DPI — sharp print</option>
+          <option value="600">600 DPI — fine print</option>
+        </select>
+
+        <dl class="nums">
+          <div><dt>Crop size</dt><dd id="nCrop" class="mono">—</dd></div>
+          <div><dt>At print size</dt><dd id="nPrint" class="mono">—</dd></div>
+          <div><dt>Resolution</dt><dd id="nMp" class="mono">—</dd></div>
+          <div><dt>Of the original</dt><dd id="nPercent" class="mono">—</dd></div>
+          <div><dt>Ratio</dt><dd id="nRatio" class="mono">—</dd></div>
+          <div><dt>File size</dt><dd id="nSize" class="mono">—</dd></div>
+        </dl>
+
+        <p class="warn" id="warning">Load an image to see the numbers.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Export</h2>
+
+        <label for="format">Format</label>
+        <select id="format">
+          <option value="jpeg">JPEG — smallest for photos</option>
+          <option value="png">PNG — lossless, keeps transparency</option>
+          <option value="webp">WebP — small and modern</option>
+        </select>
+
+        <label for="quality">Quality <b class="mono" id="qualityValue">85%</b></label>
+        <input type="range" id="quality" min="10" max="100" step="1" value="85">
+
+        <div id="bgRow">
+          <label for="bg">Background <span class="muted">(JPEG and WebP have no transparency)</span></label>
+          <div class="bgrow">
+            <input type="color" id="bg" value="#ffffff">
+            <span class="checker" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="btnrow">
+          <button type="button" class="btn" id="downloadBtn">Download crop</button>
+          <button type="button" class="btn ghost" id="copyBtn">Copy PNG</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Guides</h2>
+        <label class="check"><input type="checkbox" id="thirds" checked> Rule of thirds</label>
+        <label class="check"><input type="checkbox" id="circle" checked> Centre circle</label>
+
+        <h3>Output preview</h3>
+        <div class="preview" id="previewBox">
+          <canvas id="preview"></canvas>
+        </div>
+        <p class="fieldnote" id="previewNote">The preview is the crop at the exact size it will be saved.</p>
+      </section>
+
+    </aside>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>cropwatch — a daily build by Adeyanju Adeola</span>
+    <span class="mono">no upload · no account · no network</span>
+  </div>
+</footer>
+
+<script src="script.js" defer></script>
+</body>
+</html>
