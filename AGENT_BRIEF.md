@@ -298,93 +298,167 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's build (2026-12-16) — build exactly this
+## 9. Today's build (2026-12-17) — build exactly this
 
-**Name:** `cropwatch` — a browser tool that shows you exactly what a crop
-will cut out of a photo, before you save it.
+**Name:** `schemascope` — paste your `CREATE TABLE` statements and see the
+shape of your database, plus what is wrong with it.
 
-**Why this one:** the feed has had no **image utility** at all, and the last
-two builds were a learning tool and a backend service. A crop tool is the
-kind of thing a photographer, a designer and a seller all need on their
-phone, every single week — and every phone photo editor hides the part that
-matters: what actually survives the crop.
+**Why this one:** the feed has had no **database / schema tool** at all, and
+the last build was a browser image utility. Every backend project in this
+repo starts with a schema, and every schema starts with mistakes nobody
+notices until production: a table with no primary key, a foreign key with no
+index, a `UNIQUE` column that still accepts two NULLs, money stored in a
+`FLOAT`. The tool has to be offline and instant, so the answer is a browser
+build that parses the DDL itself.
 
-**Browser build:** `projects/2026-12-16-cropwatch/` inside this repo
-(`index.html`, `style.css`, `script.js`, `meta.json`, `README.md`).
+**Browser build:** `projects/2026-12-17-schemascope/` inside this repo
+(`index.html`, `style.css`, `script.js`, `samples.js`, `meta.json`,
+`README.md`).
 
 **The tool**
 
-- **Drop an image** (or pick one, or paste one from the clipboard). JPEG,
-  PNG, WebP, GIF and AVIF all work because the browser decodes them — no
-  upload, no network, the image never leaves the device.
-- **A live crop rectangle** you drag, with the image behind it dimmed
-  outside the selection. Handles on all four corners plus all four edges.
-- **Aspect ratio presets** — `free`, `1:1`, `4:5`, `3:2`, `16:9`, `9:16`,
-  `3:4`, `5:7` and `4:3` — plus a `custom` slot you type into (e.g. `2.35:1`).
-  Choosing a preset locks the rectangle's shape; `free` lets you drag it
-  any shape.
-- **Live numbers, always visible** — the crop's pixel size, the output
-  size at a chosen DPI, the megapixels, the percentage of the original
-  area, the aspect ratio in its simplest form, and the file size estimate
-  if you export.
-- **A resolution warning** that tells you the truth: the crop is smaller
-  than the original in pixels (say so), or it is below 300 px on the short
-  edge (say "too small to print at 4×6" and by how much), or it is bigger
-  than the source (say "this will be upscaled, not sharper").
-- **Zoom and pan** — scroll or pinch to zoom (1× to 8×), drag to pan, and
-  the crop rectangle stays pinned to the same part of the image while you
-  move. A **reset view** button puts it back.
-- **Safe-area guides** — rule-of-thirds lines and a centred circle toggle
-  on and off.
-- **Guides on the output** — the crop preview on the right shows the
-  thirds and centre-circle guides drawn over what will actually be saved.
-- **Export settings** — format (`jpeg`, `png`, `webp`), quality (10–100,
-  shown as a percentage), and a background colour for JPEG/WebP (since they
-  have no alpha) with a checkerboard behind it so you can see what is
-  transparent.
-- **A real export** — a **Download crop** button that actually produces
-  the cropped file at the requested format and quality, using a canvas, and
-  a **Copy to clipboard** button that puts the PNG on your clipboard (when
-  the browser allows it; say so plainly when it does not).
-- **The output preview** is the cropped image at the requested aspect ratio,
-  so what you see is what you get.
-- **A keyboard-accessible alternative** — arrow keys move the crop by one
-  pixel, shift+arrow by ten, and the crop can be resized from the handles
-  with the keyboard too.
-- An impossible state (no image, a crop with zero width or height, an
-  unreadable file) → a readable inline message, never a blank page and
-  never a crash.
-- `localStorage` keeps only the last aspect-ratio preset, the last export
-  format, the last quality and the guides toggles — **never** the image.
+- **Paste the DDL, drop a `.sql` file, or load a sample.** Three built-in
+  samples: a clean e-commerce schema (scores well), a POS/orders schema
+  (mixed), and a deliberately messy legacy schema (trips many checks).
+- **A real DDL parser**, not a regex over the whole file. It must handle:
+  - `CREATE TABLE [IF NOT EXISTS] name ( ... )` with columns and table
+    constraints, and `CREATE TABLE ... AS SELECT` (listed as a view-like
+    table with no columns).
+  - Column constraints: `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `DEFAULT`,
+    `REFERENCES other (col)`, `CHECK (...)`, `AUTO_INCREMENT` / `SERIAL` /
+    `GENERATED ALWAYS AS IDENTITY`, `GENERATED ... AS ... STORED`.
+  - Table constraints: `PRIMARY KEY (cols)`, `UNIQUE (cols)`,
+    `FOREIGN KEY (cols) REFERENCES other (cols)`, `CHECK (...)`.
+  - `ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY / PRIMARY KEY / UNIQUE`.
+  - `CREATE [UNIQUE] INDEX ... ON table (cols)` — so an index can cover a
+    foreign key. `DROP TABLE`/`DROP INDEX` are ignored, not errors.
+  - `CREATE VIEW` is listed separately as a view (no checks).
+  - Schema-qualified names (`public.users` → `users`), quoted identifiers
+    (`"order"`), backticks and square brackets, trailing commas, comments
+    (`--` and `/* */`), and a missing closing paren → a readable inline
+    error naming the line, never a crash.
+- **An ER-style diagram on a canvas.** One box per table: the table name,
+  then its columns with the type, `PK` marked, `FK` marked and the target
+  table shown. Relationship lines between the tables, labelled `1:N` or
+  `1:1` (unique FK = 1:1, otherwise 1:N), crossing tables drawn so they do
+  not overlap. Click a table to select it — the box highlights, its
+  relationships highlight, everything else dims, and the detail panel shows
+  the table's columns, indexes and references. Pan by dragging, zoom with
+  the buttons and the mouse wheel, a **fit** button puts the whole diagram
+  on screen, and a **reset layout** button re-runs the layout.
+- **A layout that needs no physics engine.** A deterministic layered
+  layout (tables without references on the left, referenced tables to the
+  right of them, grouped by connected component), so the same DDL always
+  draws the same picture. The diagram must be readable at 320px too — the
+  canvas scales, it does not overflow.
+- **A review panel with real checks**, each with a severity (error /
+  warning / info), the table and column it belongs to, and a one-line
+  explanation of the fix:
+  - a table with **no primary key** (error);
+  - a **foreign key pointing at a table that does not exist** (error);
+  - a **foreign key column with no index** on it (warning — the parent
+    delete or join will scan the table);
+  - a `UNIQUE` column or `UNIQUE (cols)` that **can still be NULL** (warning
+    — two NULLs will both be accepted);
+  - **money in `FLOAT`/`DOUBLE`/`REAL`** (warning — use integer minor units
+    or `DECIMAL`);
+  - **inconsistent column naming** across tables — `camelCase` in one table
+    and `snake_case` in another (info, naming the two styles);
+  - a table with **no `created_at`/`updated_at` timestamp** (info);
+  - **engine-specific types** — `JSONB`, `SERIAL`, `ENUM`, `DATETIME2`,
+    `TINYINT(1)`, `LONGTEXT` (info — says which engine it assumes);
+  - a **duplicate column name** inside one table (error);
+  - a **table wider than 30 columns** (info);
+  - an **unbounded `TEXT`/`VARCHAR` column used as a foreign key** (error);
+  - a table with **no index other than its primary key** (info).
+- **A score out of 100** with a letter grade, the number of errors,
+  warnings and infos, and the **top three things to fix first** ordered by
+  severity. The score must be computed from the checks, not hard-coded.
+- **Exports that work:** **Download diagram** writes a PNG of the diagram
+  (canvas `toBlob`), **Copy report** puts a Markdown review report on the
+  clipboard, and **Download report** writes the same report as `.md`.
+  The Markdown report contains the score, every check with its severity,
+  and the table/column it belongs to.
+- **A table list** on the side: every table and view, its column count and
+  its check count; clicking one selects it in the diagram and scrolls the
+  detail panel to it.
+- An impossible state (no DDL, a parse error, a schema with no tables) → a
+  readable inline message, never a blank page and never a crash.
+- `localStorage` keeps only the last sample id and the last panel toggles —
+  **never the pasted DDL** (a schema is not a toy to store on someone's
+  disk).
 
 **Feel and polish**
 
 - Dark gallery palette (`--bg:#08090b --panel:#101319 --acc:#ff5c35`).
-- Monospace for every number (sizes, ratios, percentages); proportional for
-  the prose.
-- Responsive from 320px with no horizontal scroll; on a phone the crop
-  canvas sits on top and the settings stack below it.
+- Monospace for every name, type, number and score; proportional for the
+  prose.
+- Responsive from 320px with no horizontal scroll; on a phone the diagram
+  sits on top and the review panel stacks below it.
 - `prefers-reduced-motion` respected.
 - No network calls at runtime, no CDN, works from `file://`.
 
 **Quality bar:** works from `file://` and from Pages, no console errors, no
-horizontal overflow from 320px up, no placeholder text anywhere, an image
-loads and the crop rectangle can be dragged, every aspect preset produces a
-rectangle with that exact ratio, the pixel and megapixel numbers match the
-crop rectangle, the resolution warning appears when the crop is small
-enough to need one and changes its wording with the case, the export
-produces a real file of the requested format and size, the clipboard copy
-works or says clearly that it cannot, the keyboard nudges move the crop by
-exactly one and ten pixels, and `localStorage` holds only the settings.
+horizontal overflow from 320px up, no placeholder text anywhere, the parser
+reads all three samples and every construct listed above, the diagram draws
+one box per table with PK/FK marks and the relationship lines between them,
+clicking a table highlights it, every listed check fires on the messy
+sample and stays silent on the clean one, the score is derived from the
+checks, the PNG and Markdown exports produce real files, the clipboard copy
+works or says clearly that it cannot, and `localStorage` holds only the
+sample id and the toggles.
 
 **Ship:** browser build → `node build-gallery.mjs` → commit → push → Pages
 rebuild → poll until
-`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-16-cropwatch/index.html`
-returns 200 → screenshot to `preview/cropwatch.png` → report.
+`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-17-schemascope/index.html`
+returns 200 → screenshot to `preview/schemascope.png` → report.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
+
+### 2026-12-16 — `cropwatch` (image utility, browser build)
+
+**Name:** `cropwatch` — see exactly what a crop keeps, before you save it.
+
+**Why this one:** the feed had no image utility, and every phone photo
+editor hides the part that matters — what actually survives the crop.
+
+**Shipped:** browser build in `projects/2026-12-16-cropwatch/` (`index.html`,
+`style.css`, `script.js`, `meta.json`, `README.md`).
+
+**Behaviour:** drop, pick or paste an image (JPEG/PNG/WebP/GIF/AVIF) and
+drag a crop rectangle over it, with the image dimmed outside the selection.
+Eight handles, aspect presets (`free`, `1:1`, `4:5`, `3:2`, `16:9`, `9:16`,
+`3:4`, `5:7`, `4:3`) plus a custom ratio you type in (`2.35:1`), zoom and
+pan from 1× to 8× (scroll, pinch, drag, reset), rule-of-thirds and
+centre-circle guides drawn over both the crop and the output preview, and
+live numbers: crop pixels, print size at a chosen DPI, megapixels,
+percentage of the original, the ratio in its simplest form, and the measured
+size of the file that would be written. A resolution warning tells the
+truth — too small for a 4×6 print (and by how many pixels), fine for 300
+DPI, or larger than the source and therefore upscaled rather than sharper.
+Export as JPEG, PNG or WebP with a quality slider and a background colour
+for the formats without alpha; **Download crop** writes a real file and
+**Copy PNG** puts it on the clipboard when the browser allows it and says so
+plainly when it does not. Arrow keys move the crop by one pixel, Shift+arrow
+by ten, keys 1–8 pick a resize handle, Escape releases it.
+
+**Verified:** 32 Playwright checks green — the empty state, the load path,
+the initial crop, every readout (pixels, MP, percent, print size), the
+aspect presets producing exact ratios (1:1 square of 800 px, 16:9, custom
+2.35:1), handle dragging, the pixel and MP readouts following the
+rectangle, one-pixel and ten-pixel keyboard nudges, keyboard handle
+resize, both warning wordings, zoom in and reset, the downloaded file's
+name and size, the measured file size, the clipboard message, the quality
+setting surviving a reload, `localStorage` holding only the six settings
+and never the image, no horizontal overflow at 320/390/1280px, and no
+console errors. It also boots clean from `file://` (image loads, export
+downloads, no overflow, no errors). Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-16-cropwatch/index.html
+— screenshot `preview/cropwatch.png`.
+
+---
 
 ### 2026-12-15 — `tapeline` (backend service, own repo)
 
