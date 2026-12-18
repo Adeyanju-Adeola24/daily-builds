@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HigherLower — a card game that shows you the real odds</title>
+<meta name="description" content="Call the next card higher or lower. The game computes the true probability from the remaining deck, pays you more for the riskier call, and shows the odds you left on the table.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">daily build / 2026-12-18</p>
+    <h1>HigherLower</h1>
+    <p class="lede">Call the next card higher or lower. One wrong call ends the run, a tie is a
+      push — and the game pays you for the odds you actually took, using the real
+      probability of the cards still left in the deck.</p>
+    <div class="facts">
+      <span><b>52</b> real cards</span>
+      <span><b>0</b> uploads</span>
+      <span><b>0</b> network calls</span>
+      <span><b>1</b> mistake ends it</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="panel stage">
+    <div class="hud">
+      <div class="huditem"><span class="hlabel">Score</span><span class="hvalue mono" id="hudScore">0</span></div>
+      <div class="huditem"><span class="hlabel">Streak</span><span class="hvalue mono" id="hudStreak">0</span></div>
+      <div class="huditem"><span class="hlabel">Best run</span><span class="hvalue mono" id="hudBestStreak">0</span></div>
+      <div class="huditem"><span class="hlabel">Rounds</span><span class="hvalue mono" id="hudRounds">0</span></div>
+      <div class="huditem"><span class="hlabel">Cards left</span><span class="hvalue mono" id="hudCards">52</span></div>
+      <div class="huditem"><span class="hlabel">Ties</span><span class="hvalue mono" id="hudTies">0</span></div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="table" aria-label="The card table"></canvas>
+      <p class="decknote mono" id="deckNote">52 cards in the shoe</p>
+    </div>
+
+    <div class="actions">
+      <button class="btn" type="button" id="startBtn">Start game</button>
+      <button class="btn guess" type="button" id="higherBtn" disabled>Higher
+        <span class="mini mono" id="higherMini">—</span>
+      </button>
+      <button class="btn guess" type="button" id="lowerBtn" disabled>Lower
+        <span class="mini mono" id="lowerMini">—</span>
+      </button>
+    </div>
+
+    <p class="status" id="status" role="status">Press Start to deal the first card.</p>
+
+    <div class="summary" id="summary" hidden>
+      <h3>Run over</h3>
+      <p class="sumline mono" id="summaryLine"></p>
+      <p class="sumline muted" id="summaryCompare"></p>
+      <button class="btn ghost" type="button" id="againBtn">Play again</button>
+    </div>
+  </section>
+
+  <aside>
+    <section class="panel">
+      <h2>The odds</h2>
+      <p class="note" id="oddsNote">Deal a card to see the real probability of the next one.</p>
+      <div class="odds">
+        <div class="odrow">
+          <span class="odlabel">Higher</span>
+          <span class="odcount mono" id="odHigherCount">—</span>
+          <span class="odpct mono" id="odHigherPct">—</span>
+          <div class="bar"><i id="barHigher" class="b-higher"></i></div>
+        </div>
+        <div class="odrow">
+          <span class="odlabel">Tie</span>
+          <span class="odcount mono" id="odTieCount">—</span>
+          <span class="odpct mono" id="odTiePct">—</span>
+          <div class="bar"><i id="barTie" class="b-tie"></i></div>
+        </div>
+        <div class="odrow">
+          <span class="odlabel">Lower</span>
+          <span class="odcount mono" id="odLowerCount">—</span>
+          <span class="odpct mono" id="odLowerPct">—</span>
+          <div class="bar"><i id="barLower" class="b-lower"></i></div>
+        </div>
+      </div>
+      <h3>Last round</h3>
+      <p class="note" id="lastRound">No round played yet.</p>
+    </section>
+
+    <section class="panel">
+      <h2>How it scores</h2>
+      <ul class="rules">
+        <li>Call <b>Higher</b> or <b>Lower</b> for the next card.</li>
+        <li>One wrong call ends the run. A tie is a <b>push</b> — no points, streak intact.</li>
+        <li>Points = <b>round(10 ÷ the odds you took)</b> + <b>2 × your streak</b>.
+          A 10% shot pays 100 points; a 90% shot pays 11.</li>
+        <li>Turn <b>assist</b> off to play blind: the odds are hidden and you keep half the points.</li>
+        <li>A real 52-card shoe, no jokers. With 13 cards left the deck is reshuffled.</li>
+      </ul>
+      <div class="settings">
+        <label class="check"><input type="checkbox" id="assistBox"> Show the odds (assist)</label>
+        <label class="check"><input type="checkbox" id="soundBox"> Sound</label>
+        <label class="seedlabel" for="seedInput">Seed</label>
+        <div class="seedrow">
+          <input type="text" id="seedInput" class="mono" spellcheck="false" aria-label="Deck seed">
+          <button class="btn ghost small" type="button" id="dailyBtn">Daily</button>
+          <button class="btn ghost small" type="button" id="randomBtn">Random</button>
+        </div>
+        <p class="note">Same seed, same deck. The daily seed is today's date.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Records</h2>
+      <div class="records">
+        <div class="huditem"><span class="hlabel">Best score</span><span class="hvalue mono" id="bestScore">0</span></div>
+        <div class="huditem"><span class="hlabel">Best streak</span><span class="hvalue mono" id="bestEver">0</span></div>
+      </div>
+    </section>
+  </aside>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>HigherLower — daily build, 2026-12-18</span>
+    <span>Real probability, real cards. Runs in this tab.</span>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

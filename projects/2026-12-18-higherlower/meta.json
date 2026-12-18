@@ -1,0 +1,8 @@
+{
+  "title": "HigherLower",
+  "description": "Call the next card higher or lower. The game computes the true probability from the cards left in the shoe, pays you more for the riskier call, and shows the odds you left on the table.",
+  "tags": ["game", "probability", "canvas", "vanilla-js"],
+  "date": "2026-12-18",
+  "slug": "2026-12-18-higherlower",
+  "status": "live"
+}

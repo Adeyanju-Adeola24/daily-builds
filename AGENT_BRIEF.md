@@ -298,125 +298,188 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's build (2026-12-17) — build exactly this
+## 9. Today's build (2026-12-19) — build exactly this
 
-**Name:** `schemascope` — paste your `CREATE TABLE` statements and see the
-shape of your database, plus what is wrong with it.
+**Name:** `lookout` — a continuous exposure monitor for the servers you own.
 
-**Why this one:** the feed has had no **database / schema tool** at all, and
-the last build was a browser image utility. Every backend project in this
-repo starts with a schema, and every schema starts with mistakes nobody
-notices until production: a table with no primary key, a foreign key with no
-index, a `UNIQUE` column that still accepts two NULLs, money stored in a
-`FLOAT`. The tool has to be offline and instant, so the answer is a browser
-build that parses the DDL itself.
+**Why this one:** the feed has had no **security / infrastructure backend** at
+all, and the last build was a browser game. Every small business runs a server
+and nobody watches it — the TLS certificate quietly expires, a new port
+opens, a path that used to 404 starts handing out a `.env`. Lookout is the
+thing that watches and tells you before a customer does.
 
-**Browser build:** `projects/2026-12-17-schemascope/` inside this repo
-(`index.html`, `style.css`, `script.js`, `samples.js`, `meta.json`,
-`README.md`).
+**Backend build:** own repo `Adeyanju-Adeola24/lookout` (source
+`/home/admin/lookout`), public, with `README.md`, `docs/index.html` and a
+real test suite, then listed in `daily-builds/external.json` with SOURCE and
+DOCS links. Zero npm dependencies — Node built-ins only (`node:http`,
+`node:sqlite`, `node:child_process`, `node:test`).
 
-**The tool**
+**The service**
 
-- **Paste the DDL, drop a `.sql` file, or load a sample.** Three built-in
-  samples: a clean e-commerce schema (scores well), a POS/orders schema
-  (mixed), and a deliberately messy legacy schema (trips many checks).
-- **A real DDL parser**, not a regex over the whole file. It must handle:
-  - `CREATE TABLE [IF NOT EXISTS] name ( ... )` with columns and table
-    constraints, and `CREATE TABLE ... AS SELECT` (listed as a view-like
-    table with no columns).
-  - Column constraints: `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `DEFAULT`,
-    `REFERENCES other (col)`, `CHECK (...)`, `AUTO_INCREMENT` / `SERIAL` /
-    `GENERATED ALWAYS AS IDENTITY`, `GENERATED ... AS ... STORED`.
-  - Table constraints: `PRIMARY KEY (cols)`, `UNIQUE (cols)`,
-    `FOREIGN KEY (cols) REFERENCES other (cols)`, `CHECK (...)`.
-  - `ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY / PRIMARY KEY / UNIQUE`.
-  - `CREATE [UNIQUE] INDEX ... ON table (cols)` — so an index can cover a
-    foreign key. `DROP TABLE`/`DROP INDEX` are ignored, not errors.
-  - `CREATE VIEW` is listed separately as a view (no checks).
-  - Schema-qualified names (`public.users` → `users`), quoted identifiers
-    (`"order"`), backticks and square brackets, trailing commas, comments
-    (`--` and `/* */`), and a missing closing paren → a readable inline
-    error naming the line, never a crash.
-- **An ER-style diagram on a canvas.** One box per table: the table name,
-  then its columns with the type, `PK` marked, `FK` marked and the target
-  table shown. Relationship lines between the tables, labelled `1:N` or
-  `1:1` (unique FK = 1:1, otherwise 1:N), crossing tables drawn so they do
-  not overlap. Click a table to select it — the box highlights, its
-  relationships highlight, everything else dims, and the detail panel shows
-  the table's columns, indexes and references. Pan by dragging, zoom with
-  the buttons and the mouse wheel, a **fit** button puts the whole diagram
-  on screen, and a **reset layout** button re-runs the layout.
-- **A layout that needs no physics engine.** A deterministic layered
-  layout (tables without references on the left, referenced tables to the
-  right of them, grouped by connected component), so the same DDL always
-  draws the same picture. The diagram must be readable at 320px too — the
-  canvas scales, it does not overflow.
-- **A review panel with real checks**, each with a severity (error /
-  warning / info), the table and column it belongs to, and a one-line
-  explanation of the fix:
-  - a table with **no primary key** (error);
-  - a **foreign key pointing at a table that does not exist** (error);
-  - a **foreign key column with no index** on it (warning — the parent
-    delete or join will scan the table);
-  - a `UNIQUE` column or `UNIQUE (cols)` that **can still be NULL** (warning
-    — two NULLs will both be accepted);
-  - **money in `FLOAT`/`DOUBLE`/`REAL`** (warning — use integer minor units
-    or `DECIMAL`);
-  - **inconsistent column naming** across tables — `camelCase` in one table
-    and `snake_case` in another (info, naming the two styles);
-  - a table with **no `created_at`/`updated_at` timestamp** (info);
-  - **engine-specific types** — `JSONB`, `SERIAL`, `ENUM`, `DATETIME2`,
-    `TINYINT(1)`, `LONGTEXT` (info — says which engine it assumes);
-  - a **duplicate column name** inside one table (error);
-  - a **table wider than 30 columns** (info);
-  - an **unbounded `TEXT`/`VARCHAR` column used as a foreign key** (error);
-  - a table with **no index other than its primary key** (info).
-- **A score out of 100** with a letter grade, the number of errors,
-  warnings and infos, and the **top three things to fix first** ordered by
-  severity. The score must be computed from the checks, not hard-coded.
-- **Exports that work:** **Download diagram** writes a PNG of the diagram
-  (canvas `toBlob`), **Copy report** puts a Markdown review report on the
-  clipboard, and **Download report** writes the same report as `.md`.
-  The Markdown report contains the score, every check with its severity,
-  and the table/column it belongs to.
-- **A table list** on the side: every table and view, its column count and
-  its check count; clicking one selects it in the diagram and scrolls the
-  detail panel to it.
-- An impossible state (no DDL, a parse error, a schema with no tables) → a
-  readable inline message, never a blank page and never a crash.
-- `localStorage` keeps only the last sample id and the last panel toggles —
-  **never the pasted DDL** (a schema is not a toy to store on someone's
-  disk).
+- **An asset inventory.** `config/assets.json` lists the hosts you own, each
+  with a name, the URLs to check and an optional owner contact. Nothing
+  outside that inventory is ever touched.
+- **An authorisation gate.** A target must be listed in the inventory *and*
+  marked owned/authorised; anything else is refused with a clear error. No
+  mass internet scanning, no CIDR walks, no random targets.
+- **Own exposure checks** on every scan, no external scanner needed: TLS
+  certificate expiry (days remaining), HTTPS/HSTS, CSP, `X-Frame-Options`,
+  `X-Content-Type-Options`, `Referrer-Policy`, cookie flags (`Secure`,
+  `HttpOnly`, `SameSite`), the `Server` / `X-Powered-By` version disclosure,
+  and accidental exposure of `.git/`, `.env` and backup-file paths.
+- **Optional external scanners**, wrapped safely: `subfinder` (subdomain
+  discovery on owned domains only), `httpx` (live HTTP probing) and `nuclei`
+  (templates against owned hosts only). Each is called with an explicit
+  allow-list argument, a timeout, an output cap and the result parsed into
+  the same finding shape. A missing binary degrades to a clear "scanner not
+  installed" note, never a crash.
+- **A finding lifecycle.** Every finding carries a fingerprint (host + kind +
+  path or endpoint), so each scan produces a *diff*: newly opened, newly
+  resolved and unchanged. Resolved findings are closed, not deleted.
+- **Storage** in SQLite (`node:sqlite`): assets, scans, findings and their
+  state, with the scan history kept.
+- **An HTTP API** (`node:http`): `GET /health`, `GET /assets`, `GET /scans`,
+  `GET /findings?state=open|new|resolved`, `POST /scans` to run one now,
+  and `GET /api-surface` for the discovered endpoints and open ports. JSON
+  errors in one consistent shape — `{ "error": { "code": "...", "message":
+  "..." } }` — with the right status codes (400 bad input, 404 unknown id,
+  409 a scan is already running, 500 internal).
+- **Alerts**: a Telegram message when new findings appear or a certificate is
+  close to expiry, plus a JSON file alert for cron and systemd. No AI, no
+  model, no paid service — one HTTP POST to the Telegram API when a bot token
+  is configured, and a quiet no-op when it is not.
+- **A CLI**: `lookout scan`, `lookout findings`, `lookout assets`,
+  `lookout serve`, `lookout --help`. Exit codes: 0 clean, 1 new findings,
+  2 usage or config error.
+- **A hardened systemd user unit plus a daily timer** so it runs on a
+  schedule without root, and a `config/assets.json` that lists the hosts on
+  this box.
 
-**Feel and polish**
+**Quality bar:** `npm test` all green, with at least 8 meaningful test files
+covering the checks, the fingerprints and the diff, the authorisation gate,
+the API status codes and error shape, the scanner wrappers, the notifier and
+the CLI. Then run it for real against the owned hosts on this box, show the
+actual output, and stop every server afterwards. No secrets, no database
+files and no `.env` committed. `docs/index.html` documents the API and the
+CLI and carries real captured output.
 
-- Dark gallery palette (`--bg:#08090b --panel:#101319 --acc:#ff5c35`).
-- Monospace for every name, type, number and score; proportional for the
-  prose.
-- Responsive from 320px with no horizontal scroll; on a phone the diagram
-  sits on top and the review panel stacks below it.
-- `prefers-reduced-motion` respected.
-- No network calls at runtime, no CDN, works from `file://`.
-
-**Quality bar:** works from `file://` and from Pages, no console errors, no
-horizontal overflow from 320px up, no placeholder text anywhere, the parser
-reads all three samples and every construct listed above, the diagram draws
-one box per table with PK/FK marks and the relationship lines between them,
-clicking a table highlights it, every listed check fires on the messy
-sample and stays silent on the clean one, the score is derived from the
-checks, the PNG and Markdown exports produce real files, the clipboard copy
-works or says clearly that it cannot, and `localStorage` holds only the
-sample id and the toggles.
-
-**Ship:** browser build → `node build-gallery.mjs` → commit → push → Pages
-rebuild → poll until
-`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-17-schemascope/index.html`
-returns 200 → screenshot to `preview/schemascope.png` → report.
+**Ship:** own repo → commit → push → create the repo and its Pages from
+`/docs` → rebuild the gallery with `node build-gallery.mjs` → poll the live
+docs URL until it returns 200 → screenshot to `preview/lookout.png` → report.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
 
+### 2026-12-18 — `higherlower` (game, browser build)
+
+**Name:** `higherlower` — call the next card higher or lower, and pay for the
+odds you actually took.
+
+**Why this one:** the feed had no game since Market Rush (12-08), and the
+build before it was a schema tool. A card game that computes the real
+probability from the cards still in the shoe is the cleanest way to show a
+browser build doing genuine arithmetic instead of fake randomness.
+
+**Shipped:** browser build in `projects/2026-12-18-higherlower/`
+(`index.html`, `style.css`, `script.js`, `meta.json`, `README.md`).
+
+**Behaviour:** a real 52-card shoe, no jokers, shuffled from a seed you can
+set — the same seed always deals the same deck and the daily seed is
+today's date, so everybody plays the same cards. Before every call the game
+counts the cards still in the shoe that are higher, lower or equal to the
+face-up card, and shows the live counts, percentages and bars. Points are
+`round(10 divided by the odds you took) plus 2 times your streak`, so a 10%
+shot pays 100 points and a 90% shot pays 11. One wrong call ends the run; a
+tie is a push — no points, the streak holds, and the tied card becomes the
+new face-up card. Assist mode hides the odds and halves the points for
+playing blind. When the run ends the game compares your score with the
+score of a player who always called the more likely side, so you can see
+exactly what your gambling habit cost. The shoe reshuffles when 13 cards
+are left. Keyboard control: `H` or the up arrow for Higher, `L` or the down
+arrow for Lower, `Space` to deal, `R` to restart, `A` to toggle assist.
+Best score, best streak and the three settings live in `localStorage` and
+nothing else does. The table is drawn on a canvas with real card faces, and
+there is no network call at runtime.
+
+**Verified:** 32 Playwright checks green — the empty state, dealing a card,
+the odds adding up to the cards left in the shoe, the odds panel and the
+bars matching the computed numbers, the buttons showing the odds and the
+potential points, a call resolving, a deliberate wrong call ending the run,
+the summary and the points-left-on-the-table comparison, the best score
+surviving in `localStorage`, the same seed dealing the same card and two
+different seeds not, the daily seed being today's date, the scoring maths
+(100 points at 10%, 11 at 90%, plus 2 a round for the streak, halved blind),
+assist hiding the odds, the keyboard shortcuts, the restart, the canvas
+actually being painted on both sides, no horizontal overflow at 320/390/
+1280px and no console errors. It also boots clean from `file://` (card
+dealt, odds counted, 90 573 painted canvas pixels, no overflow, no errors).
+Bugs found and fixed by those tests: the odds panel elements were never
+bound (the page threw on load), `layout()` never returned the second card's
+x position so only one card was ever drawn, the odds bars used the raw
+fraction instead of the rounded percentage, and the "points left on the
+table" line was a rough approximation — it now tracks a real safe-line
+player with its own streak. Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-18-higherlower/index.html
+— screenshot `preview/higherlower.png`.
+
+---
+
+### 2026-12-17 — `schemascope` (database / schema tool, browser build)
+
+**Name:** `schemascope` — paste your `CREATE TABLE` statements and see the
+shape of your database, plus what is wrong with it.
+
+**Why this one:** the feed had no database or schema tool at all, and the
+build before it was a browser image utility. Every backend project in this
+repo starts with a schema, and every schema starts with mistakes nobody
+notices until production: a table with no primary key, a foreign key with no
+index, a `UNIQUE` column that still accepts two NULLs, money stored in a
+`FLOAT`.
+
+**Shipped:** browser build in `projects/2026-12-17-schemascope/`
+(`index.html`, `style.css`, `script.js`, `samples.js`, `meta.json`,
+`README.md`).
+
+**Behaviour:** a hand-written DDL lexer and parser — not a regex over the
+file. It reads `CREATE TABLE` (with `IF NOT EXISTS`, schema-qualified and
+quoted names), column constraints (`PRIMARY KEY`, `NOT NULL`, `UNIQUE`,
+`DEFAULT`, `REFERENCES`, `CHECK`, `AUTO_INCREMENT`, `GENERATED ... AS
+IDENTITY`), table constraints (`PRIMARY KEY (...)`, `UNIQUE (...)`,
+`FOREIGN KEY (...) REFERENCES ...`, `CHECK (...)`), `ALTER TABLE ... ADD
+CONSTRAINT`, `CREATE INDEX`, `CREATE VIEW`, `CREATE TABLE ... AS SELECT`,
+and `--` plus `/* */` comments. The ER diagram is drawn on a canvas, one
+box per table with the columns, their types and PK/FK marks, relationship
+lines labelled `1:N` or `1:1`, pan, wheel-zoom, fit, reset layout, and
+click-to-select with highlighting and a detail panel. Twelve real checks,
+each with a severity, the table and column it belongs to and the fix: no
+primary key, a foreign key to a table that does not exist, an unindexed
+foreign key, a `UNIQUE` constraint that still accepts NULLs, money in
+`FLOAT`/`DOUBLE`/`REAL`, mixed column naming, a missing `created_at` or
+`updated_at`, engine-specific types (`JSONB`, `SERIAL`, `ENUM`, `DATETIME2`,
+`TINYTINT(1)`, `LONGTEXT`), a duplicate column, a table wider than 30
+columns, an unbounded `TEXT` column used as a foreign key, and a table with
+no index other than its primary key. The score out of 100, the letter grade
+and the top three fixes are computed from those findings. The diagram
+exports to PNG, the review exports to Markdown, and the report copies to the
+clipboard. Three built-in samples: a clean commerce schema that scores 100
+with zero findings, a POS schema in the B range, and a deliberately messy
+legacy schema that trips every error class. `localStorage` keeps only the
+last sample id — never the pasted DDL.
+
+**Verified:** 43 Playwright checks green plus a clean `file://` boot (sample
+parsed, score 25, five boxes drawn, PNG export, no overflow, no console
+errors). Bugs found and fixed by those tests: a primary key written on the
+column was not seen by the check, a `FOREIGN KEY` table constraint was read
+as pointing at a table called `REFERENCES`, a `VARCHAR(20)` type was
+rendered as `VARCHAR (20)`, a `UNIQUE` constraint was not counted as the
+secondary index it creates, and every relationship line was labelled `1:1`
+because a primary-key target was treated as unique — the label now depends
+on the *referencing* columns being `UNIQUE`. Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-17-schemascope/index.html
+— screenshot `preview/schemascope.png`.
+
+---
 ### 2026-12-16 — `cropwatch` (image utility, browser build)
 
 **Name:** `cropwatch` — see exactly what a crop keeps, before you save it.
