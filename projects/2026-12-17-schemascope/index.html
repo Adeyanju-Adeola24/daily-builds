@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SchemaScope — see your database shape, and what is wrong with it</title>
+<meta name="description" content="Paste CREATE TABLE statements. Get an ER diagram, a scored review of missing keys, unindexed foreign keys and other schema mistakes. Runs entirely in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">daily build / 2026-12-17</p>
+    <h1>SchemaScope</h1>
+    <p class="lede">Paste your <code>CREATE TABLE</code> statements. See the shape of
+      your database as a diagram, and the list of things that will bite you later:
+      missing primary keys, foreign keys with no index, money in a FLOAT, unique
+      columns that still accept two NULLs.</p>
+    <div class="facts">
+      <span><b>0</b> uploads</span>
+      <span><b>0</b> network calls</span>
+      <span><b>12</b> real checks</span>
+      <span><b>3</b> sample schemas</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="panel">
+    <h2>1 — Your schema</h2>
+    <div class="iobar">
+      <label class="btn ghost filebtn">Load a .sql file
+        <input type="file" id="fileInput" accept=".sql,text/plain" hidden>
+      </label>
+      <button class="btn ghost" type="button" id="sampleCommerce">Sample: commerce</button>
+      <button class="btn ghost" type="button" id="samplePos">Sample: point of sale</button>
+      <button class="btn ghost" type="button" id="sampleLegacy">Sample: legacy mess</button>
+      <button class="btn ghost" type="button" id="clearBtn">Clear</button>
+      <span class="spacer"></span>
+      <span class="count mono" id="lineCount">0 lines</span>
+    </div>
+    <div class="editorwrap" id="editorWrap">
+      <textarea id="ddl" spellcheck="false" rows="14" aria-label="SQL schema"></textarea>
+      <div class="dropnote" id="dropNote" hidden>Drop the .sql file to load it</div>
+    </div>
+    <p class="status" id="parseStatus" role="status">Nothing loaded yet.</p>
+  </section>
+
+  <div class="grid">
+    <section class="panel stage">
+      <h2>2 — The shape</h2>
+      <div class="stage-bar">
+        <button class="btn ghost" type="button" id="zoomOut" aria-label="Zoom out">&minus;</button>
+        <span class="zoom mono" id="zoomLabel">100%</span>
+        <button class="btn ghost" type="button" id="zoomIn" aria-label="Zoom in">+</button>
+        <button class="btn ghost" type="button" id="fitBtn">Fit</button>
+        <button class="btn ghost" type="button" id="layoutBtn">Reset layout</button>
+        <span class="spacer"></span>
+        <button class="btn" type="button" id="pngBtn">Download diagram</button>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="diagram" tabindex="0" aria-label="Entity relationship diagram"></canvas>
+        <p class="canvas-hint" id="canvasHint" hidden>Drag to pan &middot; scroll to zoom &middot; click a table to inspect it</p>
+      </div>
+      <h3>Tables</h3>
+      <div class="tables" id="tableList"></div>
+    </section>
+
+    <aside>
+      <section class="panel">
+        <h2>3 — The review</h2>
+        <div class="score" id="scoreBox">
+          <div class="scorenum mono" id="scoreNum">—</div>
+          <div class="scoretext" id="scoreText">Load a schema to score it.</div>
+        </div>
+        <ul class="counts" id="counts"></ul>
+        <h3>Fix these first</h3>
+        <ol class="fixlist" id="fixList"></ol>
+        <h3>Every finding</h3>
+        <ul class="findings" id="findings"></ul>
+      </section>
+
+      <section class="panel">
+        <h2>4 — The table</h2>
+        <div class="detail" id="detail">
+          <p class="muted">Click a table in the diagram or in the list.</p>
+        </div>
+        <div class="btnrow">
+          <button class="btn ghost" type="button" id="copyReport">Copy report</button>
+          <button class="btn ghost" type="button" id="mdBtn">Download report</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>SchemaScope — daily build, 2026-12-17</span>
+    <span>Everything runs in this tab. Nothing is uploaded.</span>
+  </div>
+</footer>
+
+<script src="samples.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -22,6 +22,7 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-17 | [SchemaScope](projects/2026-12-17-schemascope/) | Paste your CREATE TABLE statements. See an ER diagram of your database and a scored review of missing keys, unindexed foreign keys and other schema mistakes. | `dev-tool` `database` `data-visualiser` `vanilla-js` |
 | 2026-12-16 | [CropWatch](projects/2026-12-16-cropwatch/) | Drop a photo, drag the crop, and see the pixel size, print size and real file size before you save. | `utility` `vanilla-js` `canvas` |
 | 2026-12-15 | [tapeline](https://github.com/Adeyanju-Adeola24/tapeline) | Webhook receiver that verifies HMAC signatures, rejects duplicate deliveries with an idempotency key and lets you replay what arrived. | `backend` `api` `webhooks` `security` `node` `sqlite` |
 | 2026-12-14 | [Join Lab](projects/2026-12-14-joinlab/) | Step through an SQL join one row at a time and watch the result table fill in — with the SQL written for you. | `learning` `sql` `databases` `developer-tools` `vanilla-js` |

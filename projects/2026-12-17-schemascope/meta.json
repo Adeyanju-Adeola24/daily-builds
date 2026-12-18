@@ -1,0 +1,8 @@
+{
+  "title": "SchemaScope",
+  "description": "Paste your CREATE TABLE statements. See an ER diagram of your database and a scored review of missing keys, unindexed foreign keys and other schema mistakes.",
+  "tags": ["dev-tool", "database", "data-visualiser", "vanilla-js"],
+  "date": "2026-12-17",
+  "slug": "2026-12-17-schemascope",
+  "status": "live"
+}
