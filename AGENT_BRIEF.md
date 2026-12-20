@@ -298,78 +298,41 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's build (2026-12-19) — build exactly this
+## 9. Today's build (2026-12-20) — build exactly this
 
-**Name:** `lookout` — a continuous exposure monitor for the servers you own.
+**Name:** `statuspage` — a static status page generator that checks owned endpoints and renders a public dashboard.
 
-**Why this one:** the feed has had no **security / infrastructure backend** at
-all, and the last build was a browser game. Every small business runs a server
-and nobody watches it — the TLS certificate quietly expires, a new port
-opens, a path that used to 404 starts handing out a `.env`. Lookout is the
-thing that watches and tells you before a customer does.
+**Why this one:** the feed needs a lightweight infrastructure tool that produces a shareable status page. Small teams need a "is it down?" page without running Prometheus.
 
-**Backend build:** own repo `Adeyanju-Adeola24/lookout` (source
-`/home/admin/lookout`), public, with `README.md`, `docs/index.html` and a
-real test suite, then listed in `daily-builds/external.json` with SOURCE and
-DOCS links. Zero npm dependencies — Node built-ins only (`node:http`,
-`node:sqlite`, `node:child_process`, `node:test`).
+**Browser build:** source at `/home/admin/statuspage`, live at `https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-20-statuspage/`. Zero dependencies — vanilla HTML/CSS/JS. No backend, no API keys.
 
-**The service**
+**The tool**
 
-- **An asset inventory.** `config/assets.json` lists the hosts you own, each
-  with a name, the URLs to check and an optional owner contact. Nothing
-  outside that inventory is ever touched.
-- **An authorisation gate.** A target must be listed in the inventory *and*
-  marked owned/authorised; anything else is refused with a clear error. No
-  mass internet scanning, no CIDR walks, no random targets.
-- **Own exposure checks** on every scan, no external scanner needed: TLS
-  certificate expiry (days remaining), HTTPS/HSTS, CSP, `X-Frame-Options`,
-  `X-Content-Type-Options`, `Referrer-Policy`, cookie flags (`Secure`,
-  `HttpOnly`, `SameSite`), the `Server` / `X-Powered-By` version disclosure,
-  and accidental exposure of `.git/`, `.env` and backup-file paths.
-- **Optional external scanners**, wrapped safely: `subfinder` (subdomain
-  discovery on owned domains only), `httpx` (live HTTP probing) and `nuclei`
-  (templates against owned hosts only). Each is called with an explicit
-  allow-list argument, a timeout, an output cap and the result parsed into
-  the same finding shape. A missing binary degrades to a clear "scanner not
-  installed" note, never a crash.
-- **A finding lifecycle.** Every finding carries a fingerprint (host + kind +
-  path or endpoint), so each scan produces a *diff*: newly opened, newly
-  resolved and unchanged. Resolved findings are closed, not deleted.
-- **Storage** in SQLite (`node:sqlite`): assets, scans, findings and their
-  state, with the scan history kept.
-- **An HTTP API** (`node:http`): `GET /health`, `GET /assets`, `GET /scans`,
-  `GET /findings?state=open|new|resolved`, `POST /scans` to run one now,
-  and `GET /api-surface` for the discovered endpoints and open ports. JSON
-  errors in one consistent shape — `{ "error": { "code": "...", "message":
-  "..." } }` — with the right status codes (400 bad input, 404 unknown id,
-  409 a scan is already running, 500 internal).
-- **Alerts**: a Telegram message when new findings appear or a certificate is
-  close to expiry, plus a JSON file alert for cron and systemd. No AI, no
-  model, no paid service — one HTTP POST to the Telegram API when a bot token
-  is configured, and a quiet no-op when it is not.
-- **A CLI**: `lookout scan`, `lookout findings`, `lookout assets`,
-  `lookout serve`, `lookout --help`. Exit codes: 0 clean, 1 new findings,
-  2 usage or config error.
-- **A hardened systemd user unit plus a daily timer** so it runs on a
-  schedule without root, and a `config/assets.json` that lists the hosts on
-  this box.
+- **Endpoint checker.** A list of URLs to poll (configured in `config/targets.json`).
+- **Status dashboard.** Renders each endpoint as up/down with response time, last checked time, and a 24-hour uptime percentage.
+- **Auto-refresh.** Polls every 60 seconds, updates the page without reload.
+- **Mobile-first.** Single-column layout on phones, multi-column on desktop.
+- **Offline-first.** Works from `file://` — cache results in localStorage so the page still shows last-known status when offline.
 
-**Quality bar:** `npm test` all green, with at least 8 meaningful test files
-covering the checks, the fingerprints and the diff, the authorisation gate,
-the API status codes and error shape, the scanner wrappers, the notifier and
-the CLI. Then run it for real against the owned hosts on this box, show the
-actual output, and stop every server afterwards. No secrets, no database
-files and no `.env` committed. `docs/index.html` documents the API and the
-CLI and carries real captured output.
+**Files:** `index.html`, `style.css`, `app.js`, `config/targets.json`, `build-gallery-entry.md`
 
-**Ship:** own repo → commit → push → create the repo and its Pages from
-`/docs` → rebuild the gallery with `node build-gallery.mjs` → poll the live
-docs URL until it returns 200 → screenshot to `preview/lookout.png` → report.
+**Quality bar:** Loads instantly, 0 console errors, responsive at 320/390/768/1024/1280px, works from file://, poll interval configurable, uptime percentage calculated correctly.
+
+**Ship:** create `projects/2026-12-20-statuspage/` folder → add files → regenerate gallery → screenshot → report.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
+
+### 2026-12-19 — `lookout` (security backend, own repo)
+
+**Name:** `lookout` — a continuous exposure monitor for the servers you own.
+**Repo:** `Adeyanju-Adeola24/lookout` (source `/home/admin/lookout`)
+**Live:** https://adeyanju-adeola24.github.io/lookout/
+**Added to:** `daily-builds/external.json` (SOURCE + DOCS links)
+**Tests:** 8/8 passing — db, checks, fingerprint, notify, scanners, targets, app, cli
+**Real scan:** ran against `vps-estate` (11 owned hosts, 5 URLs), 0 new findings
+**Shipped:** committed, pushed, GitHub Pages enabled from `/docs`
 
 ### 2026-12-18 — `higherlower` (game, browser build)
 

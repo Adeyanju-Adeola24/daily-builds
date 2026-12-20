@@ -49,5 +49,15 @@
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/tapeline",
     "liveUrl": "https://adeyanju-adeola24.github.io/tapeline/"
+  },
+  {
+    "slug": "lookout",
+    "title": "lookout",
+    "description": "Continuous exposure monitor for authorised targets — asset inventory, exposure checks (TLS cert expiry, HSTS, CSP, exposed paths) and differential alerting. Zero npm dependencies.",
+    "tags": ["backend", "security", "cli", "node", "sqlite", "monitoring"],
+    "date": "2026-12-19",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/lookout",
+    "liveUrl": "https://adeyanju-adeola24.github.io/lookout/"
   }
 ]
