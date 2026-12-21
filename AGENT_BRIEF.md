@@ -305,57 +305,20 @@ Do not ask the user anything. Do not wait for a reply.
 
 ## 9. Today's builds (2026-12-21) — build exactly these
 
-**Build 1: `uptime-alerts`** — a browser tool that reads statuspage results and
-sends desktop notifications when a monitored endpoint flips from up to down
-(or back). Zero dependencies, vanilla JS, works from `file://`.
+**Build 1: `ssl-scan`** — Zero-dependency Node.js SSL/TLS security scanner.
+SHIPPED — repo `Adeyanju-Adeola24/ssl-scan`, Pages at
+https://adeyanju-adeola24.github.io/ssl-scan/, added to external.json,
+8/8 tests passing.
 
-**Why this one:** pairs with the statuspage shipped yesterday (12-20). Adds
-actionable alerting on top of passive monitoring.
-
-**Browser build:** source at `/home/admin/uptime-alerts`, live at
+**Build 2: `uptime-alerts`** — PENDING. Browser tool that reads statuspage
+results and sends desktop notifications when a monitored endpoint flips
+from up to down. Source at `/home/admin/uptime-alerts`, live at
 `https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-21-uptime-alerts/`.
 
-**The tool**
-- **Status listener.** Polls localStorage for statuspage results every 30s.
-- **Desktop notifications.** Uses the Notifications API when permission granted.
-- **Flip detection.** Only alerts on state change (up→down or down→up), not every poll.
-- **Quiet hours.** Optional mute window (e.g. 22:00–08:00) stored in localStorage.
-- **Permission UI.** Button to request notification permission with graceful fallback.
-
-**Files:** `index.html`, `style.css`, `app.js`, `build-gallery-entry.md`
-
-**Quality bar:** Loads instantly, 0 console errors, responsive at 320/1280px,
-works from `file://`, notification permission flow handles deny/grant/default.
-
-**Ship:** create `projects/2026-12-21-uptime-alerts/` folder → add files →
-regenerate gallery → screenshot → report.
-
-**Build 2: `cert-expiry`** — own-repo backend service that checks TLS certificate
-expiry for a list of domains and reports days remaining. Node built-ins only.
-
-**Why this one:** the feed needs more security/infrastructure tooling after
-lookout (12-19). Cert expiry is a silent killer for small sites.
-
-**Backend build:** own repo `Adeyanju-Adeola24/cert-expiry` (source
-`/home/admin/cert-expiry`), public, with `README.md`, `docs/index.md` and a
-test suite. Zero npm dependencies — `node:http`, `node:tls`, `node:sqlite`,
-`node:test`.
-
-**The service**
-- **Domain list.** `config/domains.json` lists domains to watch.
-- **Cert check.** Connects to each domain on port 443, reads `notAfter`,
-  computes days remaining.
-- **HTTP API.** `GET /health`, `GET /certs` (all domains + days remaining),
-  `GET /certs/:domain` (single domain detail).
-- **Severity.** `critical` (< 7 days), `high` (7–14), `medium` (14–30),
-  `low` (> 30).
-- **CLI.** `cert-expiry check`, `cert-expiry serve`, `cert-expiry --help`.
-
-**Quality bar:** `npm test` all green, at least 6 test files covering cert
-parsing, severity classification, API status codes, and CLI exit codes.
-
-**Ship:** own repo → commit → push → GitHub Pages from `/docs` → add entry to
-`daily-builds/external.json` → regenerate gallery → screenshot → report.
+**Note:** `ssl-scan` supersedes the planned `cert-expiry` build — it covers
+certificate expiry plus TLS versions, cipher suites, key sizes, self-signed
+detection, bulk scanning, and an HTTP API. `cert-expiry` is cancelled as a
+separate build.
 
 ---
 

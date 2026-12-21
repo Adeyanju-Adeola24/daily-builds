@@ -59,5 +59,15 @@
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/lookout",
     "liveUrl": "https://adeyanju-adeola24.github.io/lookout/"
+  },
+  {
+    "slug": "ssl-scan",
+    "title": "ssl-scan",
+    "description": "Zero-dependency Node.js SSL/TLS security scanner — certificate expiry, TLS versions, cipher suites, weak configurations, self-signed detection, bulk scanning, HTTP API and CLI. Inspired by ksanyok/ssl-checker (MIT).",
+    "tags": ["backend", "security", "cli", "node", "crypto", "monitoring"],
+    "date": "2026-12-21",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/ssl-scan",
+    "liveUrl": "https://adeyanju-adeola24.github.io/ssl-scan/"
   }
 ]
