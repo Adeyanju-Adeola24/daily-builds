@@ -8,13 +8,17 @@ what gets built — no code changes needed.
 
 ## 0. Mission
 
-Ship **one small, genuinely useful, fully working thing per day** into this
+Ship **one to five genuinely useful, fully working things per day** into this
 repository (or into its own repository when the build deserves one), and push
 it to GitHub so it goes live.
 
-Quality over quantity: one polished build that actually works beats five
-half-finished ones. Every build must be usable on a phone and on a laptop,
-load instantly, and never show a console error.
+Some days ship one small utility. Other days ship a bigger, more substantial
+project — a full backend, a multi-feature tool, or a complex frontend. Build
+size depends on the day and the idea: don't artificially split a big project
+into tiny pieces, and don't pad a simple idea into something bloated.
+
+Every build must be usable on a phone and on a laptop, load instantly, and
+never show a console error.
 
 ## 1. Environment (already set up — do not reconfigure)
 
@@ -44,14 +48,15 @@ ls projects/ | grep "^$TODAY" || true
 grep -c "\"$TODAY\"" external.json 2>/dev/null || true
 ```
 
-If today already has a build in `projects/<today>-*`, the build for today is
-done: verify it still works, make sure the gallery is current, and send the user
-a short "already shipped today" summary. Do not build a second thing.
+If today already has up to 5 builds in `projects/<today>-*`, the build slots
+for today are full: verify they still work, make sure the gallery is current,
+and send the user a short "already shipped today" summary. Do not build more
+than 5 things for one date.
 
-**Slot rule:** only a folder in `projects/<today>-*` consumes the daily slot
-for that date. An `external.json` entry with today's date is a bigger project
-shipped outside the daily feed — it does **not** consume the slot. When §9
-names today's build, build exactly that.
+**Slot rule:** each folder in `projects/<today>-*` consumes one daily slot,
+up to a maximum of 5 slots per date. An `external.json` entry with today's
+date is a bigger project shipped outside the daily feed — it does **not**
+consume a slot. When §9 names today's build(s), build exactly that(those).
 
 ## 3. Step 1 — pick the idea
 
@@ -298,27 +303,59 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's build (2026-12-20) — build exactly this
+## 9. Today's builds (2026-12-21) — build exactly these
 
-**Name:** `statuspage` — a static status page generator that checks owned endpoints and renders a public dashboard.
+**Build 1: `uptime-alerts`** — a browser tool that reads statuspage results and
+sends desktop notifications when a monitored endpoint flips from up to down
+(or back). Zero dependencies, vanilla JS, works from `file://`.
 
-**Why this one:** the feed needs a lightweight infrastructure tool that produces a shareable status page. Small teams need a "is it down?" page without running Prometheus.
+**Why this one:** pairs with the statuspage shipped yesterday (12-20). Adds
+actionable alerting on top of passive monitoring.
 
-**Browser build:** source at `/home/admin/statuspage`, live at `https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-20-statuspage/`. Zero dependencies — vanilla HTML/CSS/JS. No backend, no API keys.
+**Browser build:** source at `/home/admin/uptime-alerts`, live at
+`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-21-uptime-alerts/`.
 
 **The tool**
+- **Status listener.** Polls localStorage for statuspage results every 30s.
+- **Desktop notifications.** Uses the Notifications API when permission granted.
+- **Flip detection.** Only alerts on state change (up→down or down→up), not every poll.
+- **Quiet hours.** Optional mute window (e.g. 22:00–08:00) stored in localStorage.
+- **Permission UI.** Button to request notification permission with graceful fallback.
 
-- **Endpoint checker.** A list of URLs to poll (configured in `config/targets.json`).
-- **Status dashboard.** Renders each endpoint as up/down with response time, last checked time, and a 24-hour uptime percentage.
-- **Auto-refresh.** Polls every 60 seconds, updates the page without reload.
-- **Mobile-first.** Single-column layout on phones, multi-column on desktop.
-- **Offline-first.** Works from `file://` — cache results in localStorage so the page still shows last-known status when offline.
+**Files:** `index.html`, `style.css`, `app.js`, `build-gallery-entry.md`
 
-**Files:** `index.html`, `style.css`, `app.js`, `config/targets.json`, `build-gallery-entry.md`
+**Quality bar:** Loads instantly, 0 console errors, responsive at 320/1280px,
+works from `file://`, notification permission flow handles deny/grant/default.
 
-**Quality bar:** Loads instantly, 0 console errors, responsive at 320/390/768/1024/1280px, works from file://, poll interval configurable, uptime percentage calculated correctly.
+**Ship:** create `projects/2026-12-21-uptime-alerts/` folder → add files →
+regenerate gallery → screenshot → report.
 
-**Ship:** create `projects/2026-12-20-statuspage/` folder → add files → regenerate gallery → screenshot → report.
+**Build 2: `cert-expiry`** — own-repo backend service that checks TLS certificate
+expiry for a list of domains and reports days remaining. Node built-ins only.
+
+**Why this one:** the feed needs more security/infrastructure tooling after
+lookout (12-19). Cert expiry is a silent killer for small sites.
+
+**Backend build:** own repo `Adeyanju-Adeola24/cert-expiry` (source
+`/home/admin/cert-expiry`), public, with `README.md`, `docs/index.md` and a
+test suite. Zero npm dependencies — `node:http`, `node:tls`, `node:sqlite`,
+`node:test`.
+
+**The service**
+- **Domain list.** `config/domains.json` lists domains to watch.
+- **Cert check.** Connects to each domain on port 443, reads `notAfter`,
+  computes days remaining.
+- **HTTP API.** `GET /health`, `GET /certs` (all domains + days remaining),
+  `GET /certs/:domain` (single domain detail).
+- **Severity.** `critical` (< 7 days), `high` (7–14), `medium` (14–30),
+  `low` (> 30).
+- **CLI.** `cert-expiry check`, `cert-expiry serve`, `cert-expiry --help`.
+
+**Quality bar:** `npm test` all green, at least 6 test files covering cert
+parsing, severity classification, API status codes, and CLI exit codes.
+
+**Ship:** own repo → commit → push → GitHub Pages from `/docs` → add entry to
+`daily-builds/external.json` → regenerate gallery → screenshot → report.
 
 ---
 
