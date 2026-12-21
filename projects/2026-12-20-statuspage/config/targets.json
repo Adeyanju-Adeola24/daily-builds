@@ -1,0 +1,31 @@
+{
+  "pollIntervalMs": 60000,
+  "timeoutMs": 8000,
+  "targets": [
+    {
+      "name": "SheCaresWell API",
+      "url": "https://api.69-169-103-28.sslip.io/health",
+      "method": "GET"
+    },
+    {
+      "name": "SheCaresWell App",
+      "url": "https://app.69-169-103-28.sslip.io/",
+      "method": "GET"
+    },
+    {
+      "name": "SheCaresWell Download",
+      "url": "https://dl.69-169-103-28.sslip.io/SheCaresWell.apk",
+      "method": "GET"
+    },
+    {
+      "name": "Hollap",
+      "url": "https://hollap.69-169-103-28.sslip.io/",
+      "method": "GET"
+    },
+    {
+      "name": "Calculator",
+      "url": "https://calc.69-169-103-28.sslip.io/",
+      "method": "GET"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Status",
+  "description": "Endpoint uptime dashboard — up/down status, response time, last checked and 24-hour uptime, vanilla JS.",
+  "tags": ["devtool", "vanilla-js", "localstorage"],
+  "date": "2026-12-20",
+  "slug": "2026-12-20-statuspage",
+  "status": "live"
+}

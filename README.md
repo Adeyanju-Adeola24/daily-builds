@@ -22,6 +22,7 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-19 | [lookout](https://github.com/Adeyanju-Adeola24/lookout) | Continuous exposure monitor for authorised targets — asset inventory, exposure checks (TLS cert expiry, HSTS, CSP, exposed paths) and differential alerting. Zero npm dependencies. | `backend` `security` `cli` `node` `sqlite` `monitoring` |
 | 2026-12-18 | [HigherLower](projects/2026-12-18-higherlower/) | Call the next card higher or lower. The game computes the true probability from the cards left in the shoe, pays you more for the riskier call, and shows the odds you left on the table. | `game` `probability` `canvas` `vanilla-js` |
 | 2026-12-17 | [SchemaScope](projects/2026-12-17-schemascope/) | Paste your CREATE TABLE statements. See an ER diagram of your database and a scored review of missing keys, unindexed foreign keys and other schema mistakes. | `dev-tool` `database` `data-visualiser` `vanilla-js` |
 | 2026-12-16 | [CropWatch](projects/2026-12-16-cropwatch/) | Drop a photo, drag the crop, and see the pixel size, print size and real file size before you save. | `utility` `vanilla-js` `canvas` |
