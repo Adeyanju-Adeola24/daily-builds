@@ -22,6 +22,7 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-21 | [ssl-scan](https://github.com/Adeyanju-Adeola24/ssl-scan) | Zero-dependency Node.js SSL/TLS security scanner — certificate expiry, TLS versions, cipher suites, weak configurations, self-signed detection, bulk scanning, HTTP API and CLI. Inspired by ksanyok/ssl-checker (MIT). | `backend` `security` `cli` `node` `crypto` `monitoring` |
 | 2026-12-20 | [Status](projects/2026-12-20-statuspage/) | Endpoint uptime dashboard — up/down status, response time, last checked and 24-hour uptime, vanilla JS. | `devtool` `vanilla-js` `localstorage` |
 | 2026-12-19 | [lookout](https://github.com/Adeyanju-Adeola24/lookout) | Continuous exposure monitor for authorised targets — asset inventory, exposure checks (TLS cert expiry, HSTS, CSP, exposed paths) and differential alerting. Zero npm dependencies. | `backend` `security` `cli` `node` `sqlite` `monitoring` |
 | 2026-12-18 | [HigherLower](projects/2026-12-18-higherlower/) | Call the next card higher or lower. The game computes the true probability from the cards left in the shoe, pays you more for the riskier call, and shows the odds you left on the table. | `game` `probability` `canvas` `vanilla-js` |
