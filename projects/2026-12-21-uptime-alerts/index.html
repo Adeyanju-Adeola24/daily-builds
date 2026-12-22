@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Uptime Alerts — Desktop Notifications for Statuspage</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔔%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Uptime Alerts</h1>
+      <p class="subtitle">Desktop notifications when your monitored endpoints flip up or down</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Notification Permission</h2>
+      <div id="permStatus" class="perm-box">
+        <span class="perm-dot"></span>
+        <span id="permText">Checking permission…</span>
+      </div>
+      <button id="permBtn" class="btn">Enable Notifications</button>
+      <p class="perm-hint">Notifications only fire when an endpoint changes state (up→down or down→up). You’ll get one alert per flip, not one per poll.</p>
+    </div>
+
+    <div class="card">
+      <h2>Quiet Hours</h2>
+      <label class="quiet-row">
+        <input type="checkbox" id="quietEnable" />
+        <span>Enable quiet hours (mute alerts during these times)</span>
+      </label>
+      <div class="quiet-inputs">
+        <label>From <input type="time" id="quietFrom" /></label>
+        <label>To <input type="time" id="quietTo" /></label>
+      </div>
+      <p class="quiet-hint">Alerts are suppressed during quiet hours. The flip is still recorded and will show in the history below.</p>
+    </div>
+
+    <div class="card">
+      <h2>Monitored Endpoints</h2>
+      <p class="muted">Endpoints are read from the statuspage results stored by the statuspage dashboard (same origin / localStorage).</p>
+      <table id="endpointsTable">
+        <thead>
+          <tr><th>Endpoint</th><th>URL</th><th>Status</th><th>Last Checked</th><th>Alerts</th></tr>
+        </thead>
+        <tbody id="endpointsBody"></tbody>
+      </table>
+      <p id="noEndpoints" class="muted" style="display:none">No endpoints found. Run the statuspage dashboard first to populate data.</p>
+    </div>
+
+    <div class="card">
+      <h2>Alert History</h2>
+      <div id="historyBox" class="history-list">
+        <div class="history-empty">No alerts yet. State changes will appear here.</div>
+      </div>
+      <button id="clearHistory" class="btn ghost">Clear History</button>
+    </div>
+
+    <div class="footer">
+      <p>Works offline — reads from localStorage. No backend, no API keys, no tracking.</p>
+      <p>Built as part of the daily-builds series by Adeyanju Adeola.</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
