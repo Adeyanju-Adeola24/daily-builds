@@ -1,0 +1,15 @@
+{
+  "name": "uptime-api",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Zero-dependency Node.js HTTP API that wraps statuspage results for programmatic access. GET /health, GET /status?host=<url>, GET /history.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "MIT"
+}
