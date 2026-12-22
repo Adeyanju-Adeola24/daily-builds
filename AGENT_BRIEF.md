@@ -8,17 +8,12 @@ what gets built — no code changes needed.
 
 ## 0. Mission
 
-Ship **one to five genuinely useful, fully working things per day** into this
-repository (or into its own repository when the build deserves one), and push
-it to GitHub so it goes live.
+Ship **as many genuinely useful, fully working things per day as you can** into this repository (or into its own repository when the build deserves one), and push them to GitHub so they go live.
 
-Some days ship one small utility. Other days ship a bigger, more substantial
-project — a full backend, a multi-feature tool, or a complex frontend. Build
-size depends on the day and the idea: don't artificially split a big project
-into tiny pieces, and don't pad a simple idea into something bloated.
+There is no daily limit — build one small utility, ten big projects, or anything in between. Build size depends on the day, the idea, and your available time: don't artificially split a big project into tiny pieces, and don't pad a simple idea into something bloated.
 
-Every build must be usable on a phone and on a laptop, load instantly, and
-never show a console error.
+Every build must be usable on a phone and on a laptop, load instantly, and never show a console error.
+
 
 ## 1. Environment (already set up — do not reconfigure)
 
