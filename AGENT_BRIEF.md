@@ -303,22 +303,26 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's builds (2026-12-21) — build exactly these
+## 9. Today's builds (2026-12-22) — build exactly these
 
-**Build 1: `ssl-scan`** — Zero-dependency Node.js SSL/TLS security scanner.
-SHIPPED — repo `Adeyanju-Adeola24/ssl-scan`, Pages at
-https://adeyanju-adeola24.github.io/ssl-scan/, added to external.json,
-8/8 tests passing.
+**Build 1: `uptime-alerts`** — SHIPPED. Browser tool that reads statuspage results
+from localStorage and sends desktop notifications when a monitored endpoint flips
+up or down. Source at `/home/admin/uptime-alerts`, live at
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-21-uptime-alerts/.
+Added to external.json, tested with Playwright (flip detection verified: down→up
+recorded in history), 0 console errors.
 
-**Build 2: `uptime-alerts`** — PENDING. Browser tool that reads statuspage
-results and sends desktop notifications when a monitored endpoint flips
-from up to down. Source at `/home/admin/uptime-alerts`, live at
-`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-21-uptime-alerts/`.
+**Build 2: `uptime-api`** — PENDING. Small Node.js HTTP API that wraps the
+statuspage results for programmatic access. Endpoints: GET /health, GET
+/status?host=<url>, GET /history (flip history). Source at
+`/home/admin/uptime-api`, live at
+`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-22-uptime-api/`.
+Zero dependencies — node:http only.
 
-**Note:** `ssl-scan` supersedes the planned `cert-expiry` build — it covers
-certificate expiry plus TLS versions, cipher suites, key sizes, self-signed
-detection, bulk scanning, and an HTTP API. `cert-expiry` is cancelled as a
-separate build.
+**Build 3: `cert-monitor`** — PENDING. CLI tool that checks TLS certificate
+expiry for a list of domains and reports days remaining. Source at
+`/home/admin/cert-monitor`, own repo `Adeyanju-Adeola24/cert-monitor`.
+Zero dependencies — node:tls, node:http, node:sqlite, node:test.
 
 ---
 
