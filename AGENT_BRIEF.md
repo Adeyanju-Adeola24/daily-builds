@@ -298,26 +298,46 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's builds (2026-12-23) — build exactly these
+## 9. Today's builds (2026-12-24) — build exactly these
 
-**Build 1: `cronnext`** — Browser tool that turns a cron expression into plain
-English and lists the next 10 run times. Five-field (min-hour-day-month-weekday)
-and six-field (with seconds) support, common presets, a per-field breakdown,
-a readable error naming the offending field, timezone picker (uses Intl, no
-network), copy buttons. Runs from file://, no dependencies, no console errors.
-Lives in `projects/2026-12-23-cronnext/` with index.html + meta.json + README.
+**Build 1: `subnetlab`** — Browser tool that makes IPv4 subnets clickable:
+convert CIDR to network/broadcast/mask/wildcard/host range/usable hosts, a
+binary view, and a subnet splitter (split a CIDR into N equal subnets or by a
+new prefix). Live validation naming the bad octet or prefix, copy buttons,
+no network calls, runs from file://, tested with Playwright. Lives in
+`projects/2026-12-24-subnetlab/` with index.html + meta.json + README.
 
-**Build 2: `csvdiff`** — Own-repo CLI `Adeyanju-Adeola24/csvdiff` (source
-`/home/admin/csvdiff`): diff two CSV files by a key column and report rows as
-added, removed, changed or unchanged. Handles quoted fields, CRLF, embedded
-commas/newlines, auto-detects the key or takes `--key`, `--format table|json`,
-`--ignore-columns`, summary counts, exit codes 0 = no diff / 1 = diff /
-2 = usage or file error. Zero dependencies (Node built-ins only), real
+**Build 2: `dupehound`** — Own-repo CLI `Adeyanju-Adeola24/dupehound` (source
+`/home/admin/dupehound`): find duplicate files under one or more directories
+by grouping on size then SHA-256. Reports duplicate groups, wasted bytes,
+`--format table|json`, `--min-size`, `--hidden` toggle, skips symlinks,
+never deletes anything. Zero dependencies (Node built-ins only), real
 `node:test` suite, README + `docs/index.html`, listed in `external.json`.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
+
+### 2026-12-23 — `cronnext` + `csvdiff` (dev tool + data CLI)
+
+**cronnext** — browser cron expression explainer: 5-field and 6-field
+(seconds) support, plain-English description, per-field breakdown, next 10
+runs in any IANA timezone (`Intl`), presets, readable errors naming the
+offending field, copy buttons, localStorage keeps last expression/timezone,
+runs from file://. 63 Playwright checks passing (cron maths, OR day rule,
+6-field seconds, timezone difference, invalid cases, overflow at
+320/390/768/1280, no console errors). Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-23-cronnext/index.html
+
+**csvdiff** — own-repo zero-dependency CLI that diffs two CSV files by a key
+column: added/removed/changed/unchanged rows, auto key detection or `--key`,
+`--format table|json`, `--ignore-columns`, real CSV parsing (quoted fields,
+escaped quotes, embedded commas/newlines, CRLF, BOM), duplicate/empty key
+errors, exit codes 0 no diff / 1 diff / 2 error. 31 `node:test` tests
+passing. Source `/home/admin/csvdiff`, repo `Adeyanju-Adeola24/csvdiff`,
+Pages from `/docs`, added to `external.json`; gallery rebuilt (25 builds).
+Live: https://adeyanju-adeola24.github.io/csvdiff/
+
 
 ### 2026-12-22 — `uptime-api` + `cert-monitor` (backend API + security CLI)
 
