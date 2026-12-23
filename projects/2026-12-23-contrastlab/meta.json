@@ -1,0 +1,8 @@
+{
+  "title": "contrastlab",
+  "description": "WCAG colour contrast checker — exact ratio, AA/AAA pass badges for normal text, large text and UI components, presets and a live preview. Runs offline.",
+  "tags": ["accessibility", "devtool", "vanilla-js", "color", "wcag"],
+  "date": "2026-12-23",
+  "slug": "2026-12-23-contrastlab",
+  "status": "live"
+}

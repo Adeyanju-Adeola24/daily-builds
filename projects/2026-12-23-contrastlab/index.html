@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>contrastlab — WCAG colour contrast checker</title>
+<meta name="description" content="Check the WCAG contrast ratio of any two colours — AA/AAA pass badges for normal text, large text and UI components, with a live preview.">
+<meta name="theme-color" content="#08090b">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">Daily build · 2026-12-23 · accessibility utility</div>
+    <h1>contrastlab</h1>
+    <p class="lede">Check the WCAG contrast ratio between two colours. See the exact ratio, which levels pass and how real text looks — entirely in your browser.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel picker-panel" aria-label="Colour picker">
+    <div class="picker-grid">
+      <div class="color-field">
+        <label class="field-label" for="fg-hex">Text colour</label>
+        <div class="color-row">
+          <input id="fg-picker" class="swatch-input" type="color" value="#777777" aria-label="Pick text colour" />
+          <input id="fg-hex" class="hex-input" type="text" value="#777777" spellcheck="false" autocomplete="off" maxlength="9" aria-describedby="fg-error" />
+        </div>
+      </div>
+
+      <button id="swap-btn" class="swap-btn" type="button" title="Swap text and background colours" aria-label="Swap text and background colours">⇄</button>
+
+      <div class="color-field">
+        <label class="field-label" for="bg-hex">Background colour</label>
+        <div class="color-row">
+          <input id="bg-picker" class="swatch-input" type="color" value="#ffffff" aria-label="Pick background colour" />
+          <input id="bg-hex" class="hex-input" type="text" value="#FFFFFF" spellcheck="false" autocomplete="off" maxlength="9" aria-describedby="bg-error" />
+        </div>
+      </div>
+    </div>
+
+    <div id="error-box" class="error-box" role="alert" hidden>
+      <span class="error-icon" aria-hidden="true">!</span>
+      <span id="error-text"></span>
+    </div>
+
+    <div class="presets" id="presets" aria-label="Colour pair presets"></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel result-panel" aria-label="Contrast result">
+      <div class="panel-head">
+        <h2>Contrast ratio</h2>
+        <button id="copy-btn" class="btn ghost small" type="button">Copy report</button>
+      </div>
+      <div class="ratio-line" aria-live="polite">
+        <span id="ratio-value" class="ratio-value">4.48</span>
+        <span class="ratio-unit">: 1</span>
+      </div>
+      <p id="verdict" class="verdict">—</p>
+
+      <div id="criteria" class="criteria" aria-label="WCAG criteria"></div>
+    </section>
+
+    <section class="panel preview-panel" aria-label="Live preview">
+      <div class="panel-head">
+        <h2>Live preview</h2>
+      </div>
+      <div id="preview" class="preview" aria-label="Preview of text on background">
+        <div class="preview-large">Large text preview</div>
+        <p class="preview-body">The quick brown fox jumps over the lazy dog. Normal body copy should stay readable at 16px.</p>
+        <p class="preview-small">Small supporting text — captions, hints and footnotes.</p>
+        <div class="preview-ui">
+          <span class="preview-btn">Sample button</span>
+          <span class="preview-chip">UI component</span>
+        </div>
+      </div>
+      <p class="sub">Large text = 18pt (24px) regular or 14pt (18.66px) bold. UI components and graphics need 3:1.</p>
+    </section>
+  </div>
+
+  <section class="panel explain" aria-label="How it works">
+    <h2>How the ratio is calculated</h2>
+    <p class="sub">contrastlab uses the WCAG 2.x relative-luminance formula: each sRGB channel is linearised, then the ratio is <code>(L1 + 0.05) / (L2 + 0.05)</code> with the lighter colour as <code>L1</code>. Ratios range from 1:1 (identical colours) to 21:1 (black on white).</p>
+    <div class="thresholds">
+      <div class="th"><b>AA · Normal text</b><span>≥ 4.5:1</span></div>
+      <div class="th"><b>AA · Large text</b><span>≥ 3:1</span></div>
+      <div class="th"><b>AAA · Normal text</b><span>≥ 7:1</span></div>
+      <div class="th"><b>AAA · Large text</b><span>≥ 4.5:1</span></div>
+      <div class="th"><b>AA · UI components</b><span>≥ 3:1</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>contrastlab · WCAG 2.x · zero dependencies · runs offline · <a href="https://github.com/Adeyanju-Adeola24/daily-builds/tree/main/projects/2026-12-23-contrastlab">source</a></span>
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

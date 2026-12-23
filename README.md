@@ -22,6 +22,7 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-23 | [contrastlab](projects/2026-12-23-contrastlab/) | WCAG colour contrast checker — exact ratio, AA/AAA pass badges for normal text, large text and UI components, presets and a live preview. Runs offline. | `accessibility` `devtool` `vanilla-js` `color` `wcag` |
 | 2026-12-23 | [cronnext](projects/2026-12-23-cronnext/) | Turn a cron expression into plain English and see the next 10 run times in any timezone. Supports 5-field and 6-field (seconds) syntax, field breakdown, presets and copy buttons — runs offline. | `devtool` `vanilla-js` `cron` `time` `utility` |
 | 2026-12-23 | [csvdiff](https://github.com/Adeyanju-Adeola24/csvdiff) | Zero-dependency Node.js CLI that diffs two CSV files by a key column — added, removed, changed and unchanged rows, table or JSON output, real CSV quoting and CRLF handling. 31 passing tests. | `cli` `data` `node` `devtools` `csv` |
 | 2026-12-22 | [uptime-api](projects/2026-12-22-uptime-api/) | Zero-dependency Node.js HTTP API that wraps uptime monitoring results — health, latest status, flip history and batch ingest from statuspage. | `backend` `api` `node` `monitoring` `http` |
