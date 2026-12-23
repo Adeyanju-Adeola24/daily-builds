@@ -320,6 +320,16 @@ never deletes anything. Zero dependencies (Node built-ins only), real
 
 ### 2026-12-23 — `cronnext` + `csvdiff` (dev tool + data CLI)
 
+**contrastlab** (extra, user-requested beyond §9) — browser WCAG 2.x colour
+contrast checker: exact ratio, AA/AAA PASS/FAIL badges for normal text,
+large text and UI components, hex inputs + native pickers, swap, presets,
+live preview, copy report, localStorage persistence, readable invalid-hex
+errors, runs from file://. 57 Playwright checks passing (maths incl.
+#777777 4.48 / #767676 4.54 / blue 8.59 / orange-on-dark 6.48, criteria
+thresholds, validation, picker sync, presets, swap, overflow 320–1280, no
+console errors). Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-23-contrastlab/index.html
+
 **cronnext** — browser cron expression explainer: 5-field and 6-field
 (seconds) support, plain-English description, per-field breakdown, next 10
 runs in any IANA timezone (`Intl`), presets, readable errors naming the
