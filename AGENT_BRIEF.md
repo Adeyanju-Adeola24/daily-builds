@@ -298,30 +298,46 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's builds (2026-12-22) — build exactly these
+## 9. Today's builds (2026-12-23) — build exactly these
 
-**Build 1: `uptime-alerts`** — SHIPPED. Browser tool that reads statuspage results
-from localStorage and sends desktop notifications when a monitored endpoint flips
-up or down. Source at `/home/admin/uptime-alerts`, live at
-https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-21-uptime-alerts/.
-Added to external.json, tested with Playwright (flip detection verified: down→up
-recorded in history), 0 console errors.
+**Build 1: `cronnext`** — Browser tool that turns a cron expression into plain
+English and lists the next 10 run times. Five-field (min-hour-day-month-weekday)
+and six-field (with seconds) support, common presets, a per-field breakdown,
+a readable error naming the offending field, timezone picker (uses Intl, no
+network), copy buttons. Runs from file://, no dependencies, no console errors.
+Lives in `projects/2026-12-23-cronnext/` with index.html + meta.json + README.
 
-**Build 2: `uptime-api`** — PENDING. Small Node.js HTTP API that wraps the
-statuspage results for programmatic access. Endpoints: GET /health, GET
-/status?host=<url>, GET /history (flip history). Source at
-`/home/admin/uptime-api`, live at
-`https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-22-uptime-api/`.
-Zero dependencies — node:http only.
-
-**Build 3: `cert-monitor`** — PENDING. CLI tool that checks TLS certificate
-expiry for a list of domains and reports days remaining. Source at
-`/home/admin/cert-monitor`, own repo `Adeyanju-Adeola24/cert-monitor`.
-Zero dependencies — node:tls, node:http, node:sqlite, node:test.
+**Build 2: `csvdiff`** — Own-repo CLI `Adeyanju-Adeola24/csvdiff` (source
+`/home/admin/csvdiff`): diff two CSV files by a key column and report rows as
+added, removed, changed or unchanged. Handles quoted fields, CRLF, embedded
+commas/newlines, auto-detects the key or takes `--key`, `--format table|json`,
+`--ignore-columns`, summary counts, exit codes 0 = no diff / 1 = diff /
+2 = usage or file error. Zero dependencies (Node built-ins only), real
+`node:test` suite, README + `docs/index.html`, listed in `external.json`.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
+
+### 2026-12-22 — `uptime-api` + `cert-monitor` (backend API + security CLI)
+
+**uptime-api** — zero-dependency Node HTTP API wrapping statuspage results:
+`GET /health`, `GET /status?host=<url>`, `GET /history?host=<url>`,
+`POST /results` (batch ingest, 25h retention, 500-entry history cap, flip
+detection). Lives in `projects/2026-12-22-uptime-api/` with docs `index.html`,
+`meta.json`, README, tests (`node --test`, dynamic port). Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-22-uptime-api/
+Also source at `/home/admin/uptime-api`.
+
+**cert-monitor** — own-repo zero-dependency CLI + HTTP API that checks TLS
+certificate expiry: severity levels (critical ≤7d, high ≤14d, medium ≤30d,
+low ≤60d), issuer/subject, key size/algorithm, SHA-256 fingerprint,
+self-signed detection, bulk `--file` checks with concurrency, `serve` HTTP API.
+13 `node:test` tests passing. Source at `/home/admin/cert-monitor`, repo
+`Adeyanju-Adeola24/cert-monitor`, Pages from `/docs`. Live:
+https://adeyanju-adeola24.github.io/cert-monitor/ . Added to `external.json`;
+gallery rebuilt (23 builds).
+
 
 ### 2026-12-19 — `lookout` (security backend, own repo)
 
