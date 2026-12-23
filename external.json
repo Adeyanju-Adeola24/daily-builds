@@ -146,5 +146,22 @@
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/csvdiff",
     "liveUrl": "https://adeyanju-adeola24.github.io/csvdiff/"
+  },
+  {
+    "slug": "recall",
+    "title": "recall",
+    "description": "Spaced-repetition study platform: zero-dependency Node HTTP API, SQLite storage, SM-2-style scheduler, responsive web app and CLI sharing one database. 57 automated tests, 125 browser checks.",
+    "tags": [
+      "fullstack",
+      "study",
+      "node",
+      "sqlite",
+      "api",
+      "cli"
+    ],
+    "date": "2026-12-23",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/recall",
+    "liveUrl": "https://adeyanju-adeola24.github.io/recall/"
   }
 ]

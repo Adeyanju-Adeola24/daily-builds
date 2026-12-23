@@ -318,7 +318,7 @@ never deletes anything. Zero dependencies (Node built-ins only), real
 
 ## 10. Earlier build notes (history — do not rebuild these)
 
-### 2026-12-23 — `cronnext` + `csvdiff` (dev tool + data CLI)
+### 2026-12-23 — `cronnext` + `csvdiff` + `recall` (dev tool + data CLI + full-stack study app)
 
 **contrastlab** (extra, user-requested beyond §9) — browser WCAG 2.x colour
 contrast checker: exact ratio, AA/AAA PASS/FAIL badges for normal text,
@@ -347,6 +347,22 @@ errors, exit codes 0 no diff / 1 diff / 2 error. 31 `node:test` tests
 passing. Source `/home/admin/csvdiff`, repo `Adeyanju-Adeola24/csvdiff`,
 Pages from `/docs`, added to `external.json`; gallery rebuilt (25 builds).
 Live: https://adeyanju-adeola24.github.io/csvdiff/
+
+**recall** (extra, user-requested "build big project") — own-repo
+zero-dependency full-stack spaced-repetition study platform: Node HTTP API
+(17 endpoints, JSON errors, validation, 3 MB cap, no-store), SQLite via
+`node:sqlite` (decks/cards/reviews with cascades), SM-2-style scheduler
+(1m/10m learning steps, 1d graduate, 4d easy, ease 1.3–3.0, lapses into
+relearning, day-rounded intervals, per-card grade previews), responsive
+vanilla web app (Study/Decks/Stats tabs, Space + 1–4 keyboard, CSV/TSV/JSON
+import, search, two-step reset/delete, toasts) and CLI (serve, decks,
+add-deck, import, due, stats, export, --db/--help/--version), demo seed
+script and a docs page with a real screenshot. 57 `node:test` tests passing
++ 125-check Playwright browser flow (0 console errors, 0 horizontal overflow
+at 320/360/1280). Source `/home/admin/recall`, repo
+`Adeyanju-Adeola24/recall`, Pages from `/docs`, added to `external.json`;
+gallery rebuilt (27 builds).
+Live: https://adeyanju-adeola24.github.io/recall/
 
 
 ### 2026-12-22 — `uptime-api` + `cert-monitor` (backend API + security CLI)
