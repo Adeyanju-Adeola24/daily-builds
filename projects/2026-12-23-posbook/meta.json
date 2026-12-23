@@ -1,0 +1,8 @@
+{
+  "title": "posbook",
+  "description": "Offline daily cash book for POS agents and small traders — track float, transactions, fees, expected vs counted cash, shortages and profit.",
+  "tags": ["utility", "vanilla-js", "localstorage", "small-business", "finance"],
+  "date": "2026-12-23",
+  "slug": "2026-12-23-posbook",
+  "status": "live"
+}

@@ -318,7 +318,7 @@ never deletes anything. Zero dependencies (Node built-ins only), real
 
 ## 10. Earlier build notes (history — do not rebuild these)
 
-### 2026-12-23 — `cronnext` + `csvdiff` + `recall` (dev tool + data CLI + full-stack study app)
+### 2026-12-23 — `cronnext` + `csvdiff` + `recall` + `posbook` (dev tool + data CLI + study app + cash book)
 
 **contrastlab** (extra, user-requested beyond §9) — browser WCAG 2.x colour
 contrast checker: exact ratio, AA/AAA PASS/FAIL badges for normal text,
@@ -363,6 +363,19 @@ at 320/360/1280). Source `/home/admin/recall`, repo
 `Adeyanju-Adeola24/recall`, Pages from `/docs`, added to `external.json`;
 gallery rebuilt (27 builds).
 Live: https://adeyanju-adeola24.github.io/recall/
+
+**posbook** (extra, user asked for a value-creating build) — browser offline
+daily cash book for POS agents/small traders: opening float, 7 transaction
+types (withdrawals, transfers, airtime, bills, expenses, cash top-up/removed),
+fee/commission with fee-in-cash flag, live cash/profit previews, expected vs
+counted cash with Balanced/Over/Short variance, profit = fees − expenses,
+previous-day carry-over, edit + inline delete confirm, localStorage per day,
+History with 6-metric cards, day/all CSV (quoted, CRLF, formula-injection
+guard), JSON backup + validated restore, erase-all confirm, file:// and
+320–1280 layouts. 169 functional Playwright checks + 12 width/layout checks
+passing, 0 console errors. Lives `projects/2026-12-23-posbook/`; gallery 28
+builds. Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-23-posbook/index.html
 
 
 ### 2026-12-22 — `uptime-api` + `cert-monitor` (backend API + security CLI)

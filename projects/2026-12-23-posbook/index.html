@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<!-- Daily build: posbook — Adeyanju Adeola — 2026-12-23 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>posbook — POS daily cash book</title>
+<meta name="description" content="Offline daily cash book for POS agents and small traders: track opening float, transactions, fees, expected vs counted cash, shortages and profit.">
+<meta name="theme-color" content="#08090b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff5c35'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23190b06'%3E%E2%82%A6%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">₦</span>
+      <div>
+        <h1>posbook</h1>
+        <p>POS daily cash book</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn ghost small" id="btn-backup" title="Download all days as a JSON backup">Backup</button>
+      <button type="button" class="btn ghost small" id="btn-restore" title="Restore a JSON backup">Restore</button>
+      <input type="file" id="restore-file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <div class="banner" id="storage-warning" role="status" hidden></div>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button type="button" class="tab" role="tab" id="tab-day" aria-controls="view-day" aria-selected="true">Day book</button>
+    <button type="button" class="tab" role="tab" id="tab-history" aria-controls="view-history" aria-selected="false" tabindex="-1">History</button>
+  </nav>
+
+  <main id="main">
+    <!-- ============ DAY VIEW ============ -->
+    <section id="view-day" role="tabpanel" aria-labelledby="tab-day">
+      <div class="datebar" aria-label="Select day">
+        <button type="button" class="icon-btn" id="prev-day" aria-label="Previous day">←</button>
+        <div class="date-field">
+          <label for="day-date">Day</label>
+          <input type="date" id="day-date">
+        </div>
+        <span class="day-title" id="day-title">—</span>
+        <button type="button" class="icon-btn" id="next-day" aria-label="Next day">→</button>
+        <button type="button" class="btn ghost small" id="today-btn">Today</button>
+      </div>
+
+      <section class="card recon" aria-labelledby="recon-title">
+        <div class="card-head">
+          <h2 id="recon-title">Cash check</h2>
+          <span class="badge" id="variance-badge">Not counted</span>
+        </div>
+        <div class="recon-grid">
+          <div class="field">
+            <label for="opening">Opening cash</label>
+            <div class="money-input">
+              <span class="cur" aria-hidden="true">₦</span>
+              <input id="opening" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-describedby="opening-help">
+            </div>
+            <p class="help" id="opening-help">Cash in the box at the start of the day.</p>
+          </div>
+          <div class="calc">
+            <span class="calc-label">Expected cash</span>
+            <strong class="calc-value" id="expected-cash">₦0</strong>
+            <span class="calc-sub">Opening + cash in − cash out</span>
+          </div>
+          <div class="field">
+            <label for="counted">Counted at close</label>
+            <div class="money-input">
+              <span class="cur" aria-hidden="true">₦</span>
+              <input id="counted" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Not counted" aria-describedby="counted-help">
+            </div>
+            <p class="help" id="counted-help">Leave blank until you count the cash.</p>
+          </div>
+          <div class="calc">
+            <span class="calc-label" id="variance-label">Variance</span>
+            <strong class="calc-value" id="variance-value">—</strong>
+            <span class="calc-sub" id="variance-sub">Counted − expected</span>
+          </div>
+        </div>
+        <div class="error-line" id="recon-error" role="alert" hidden></div>
+      </section>
+
+      <section class="stats" aria-label="Day totals">
+        <div class="stat">
+          <span class="stat-label">Cash in</span>
+          <strong id="stat-in">₦0</strong>
+          <span class="stat-sub" id="stat-in-sub">0 entries</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Cash out</span>
+          <strong id="stat-out">₦0</strong>
+          <span class="stat-sub" id="stat-out-sub">0 entries</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Commission</span>
+          <strong id="stat-commission">₦0</strong>
+          <span class="stat-sub">Fees earned</span>
+        </div>
+        <div class="stat stat-profit">
+          <span class="stat-label">Net profit</span>
+          <strong id="stat-profit">₦0</strong>
+          <span class="stat-sub" id="stat-profit-sub">Fees − expenses</span>
+        </div>
+      </section>
+
+      <div class="columns">
+        <section class="card entry-card" aria-labelledby="entry-title">
+          <h2 id="entry-title">Add transaction</h2>
+          <p class="entry-hint" id="type-hint"></p>
+          <form id="tx-form" novalidate>
+            <div class="field">
+              <label for="tx-type">Type</label>
+              <select id="tx-type">
+                <option value="withdrawal">Cash withdrawal — you gave cash</option>
+                <option value="transfer">Customer transfer — cash collected</option>
+                <option value="airtime">Airtime / data — cash collected</option>
+                <option value="bills">Bill payment — cash collected</option>
+                <option value="expense">Business expense — cash paid out</option>
+                <option value="float_in">Cash top-up / float in</option>
+                <option value="float_out">Cash removed / float out</option>
+              </select>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="tx-amount">Amount</label>
+                <div class="money-input">
+                  <span class="cur" aria-hidden="true">₦</span>
+                  <input id="tx-amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-describedby="amount-error">
+                </div>
+                <p class="field-error" id="amount-error" hidden></p>
+              </div>
+              <div class="field" id="fee-field">
+                <label for="tx-fee">Fee / commission</label>
+                <div class="money-input">
+                  <span class="cur" aria-hidden="true">₦</span>
+                  <input id="tx-fee" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-describedby="fee-error">
+                </div>
+                <p class="field-error" id="fee-error" hidden></p>
+              </div>
+            </div>
+
+            <div class="field check-field" id="fee-cash-field">
+              <label class="check" for="tx-fee-cash">
+                <input type="checkbox" id="tx-fee-cash">
+                <span>Fee collected in cash</span>
+              </label>
+              <p class="help" id="fee-cash-help">Tick if the fee went into the cash box. Otherwise it went to your bank or wallet.</p>
+            </div>
+
+            <div class="field">
+              <label for="tx-note">Note <span class="opt">(optional)</span></label>
+              <input id="tx-note" type="text" maxlength="80" autocomplete="off" placeholder="e.g. customer name or reference">
+            </div>
+
+            <div class="preview" id="tx-preview">Enter an amount to see the cash effect.</div>
+            <p class="form-error" id="form-error" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn primary" id="tx-submit">Add transaction</button>
+              <button type="button" class="btn ghost" id="tx-cancel" hidden>Cancel edit</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card list-card" aria-labelledby="tx-heading">
+          <div class="card-head">
+            <h2 id="tx-heading">Transactions <span class="count" id="tx-count">0</span></h2>
+            <button type="button" class="btn ghost small" id="btn-csv">Export CSV</button>
+          </div>
+          <div id="tx-list" class="tx-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ HISTORY VIEW ============ -->
+    <section id="view-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <div class="card history-top">
+        <div class="card-head">
+          <h2>History</h2>
+          <div class="history-actions">
+            <button type="button" class="btn ghost small" id="btn-csv-all">Export all CSV</button>
+            <button type="button" class="btn danger-ghost small" id="btn-erase">Erase all</button>
+          </div>
+        </div>
+        <div class="stats stats-history" aria-label="All-time totals">
+          <div class="stat">
+            <span class="stat-label">Days recorded</span>
+            <strong id="hist-days">0</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Total commission</span>
+            <strong id="hist-commission">₦0</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Net profit</span>
+            <strong id="hist-profit">₦0</strong>
+          </div>
+        </div>
+        <p class="help history-help">Click a day to open it in the day book. Cash differences are listed per day so you can trace shortages.</p>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Works offline · Data stays in this browser</span>
+    <span>Back up regularly so a cleared browser can't erase your records.</span>
+  </footer>
+</div>
+
+<dialog id="dialog" class="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+  <h2 id="dialog-title">Confirm</h2>
+  <p id="dialog-text"></p>
+  <div class="dialog-actions">
+    <button type="button" class="btn ghost" id="dialog-cancel">Cancel</button>
+    <button type="button" class="btn primary" id="dialog-confirm">Confirm</button>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script src="script.js" defer></script>
+</body>
+</html>
