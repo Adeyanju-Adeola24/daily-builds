@@ -130,5 +130,21 @@
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/cert-monitor",
     "liveUrl": "https://adeyanju-adeola24.github.io/cert-monitor/"
+  },
+  {
+    "slug": "csvdiff",
+    "title": "csvdiff",
+    "description": "Zero-dependency Node.js CLI that diffs two CSV files by a key column — added, removed, changed and unchanged rows, table or JSON output, real CSV quoting and CRLF handling. 31 passing tests.",
+    "tags": [
+      "cli",
+      "data",
+      "node",
+      "devtools",
+      "csv"
+    ],
+    "date": "2026-12-23",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/csvdiff",
+    "liveUrl": "https://adeyanju-adeola24.github.io/csvdiff/"
   }
 ]

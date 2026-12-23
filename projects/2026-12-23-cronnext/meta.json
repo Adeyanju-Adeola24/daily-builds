@@ -1,0 +1,8 @@
+{
+  "title": "cronnext",
+  "description": "Turn a cron expression into plain English and see the next 10 run times in any timezone. Supports 5-field and 6-field (seconds) syntax, field breakdown, presets and copy buttons — runs offline.",
+  "tags": ["devtool", "vanilla-js", "cron", "time", "utility"],
+  "date": "2026-12-23",
+  "slug": "2026-12-23-cronnext",
+  "status": "live"
+}

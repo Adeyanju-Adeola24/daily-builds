@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cronnext — cron expression explainer + next run times</title>
+<meta name="description" content="Turn a cron expression into plain English and see the next 10 run times in any timezone.">
+<meta name="theme-color" content="#08090b">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">Daily build · 2026-12-23 · developer tool</div>
+    <h1>cronnext</h1>
+    <p class="lede">Paste a cron expression. See exactly what it means and when it will run next — in any timezone, entirely in your browser.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel input-panel" aria-label="Cron expression">
+    <label class="field-label" for="cron-input">Cron expression</label>
+    <div class="expr-row">
+      <input id="cron-input" class="cron-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="0 9 * * 1-5" aria-describedby="cron-hint cron-error" />
+      <button id="copy-expr" class="btn ghost" type="button">Copy</button>
+    </div>
+    <p id="cron-hint" class="hint">5 fields: <code>minute hour day-of-month month weekday</code> · 6 fields: add <code>seconds</code> at the front.</p>
+
+    <div class="presets" id="presets" aria-label="Presets"></div>
+
+    <div id="error-box" class="error-box" role="alert" hidden>
+      <span class="error-icon" aria-hidden="true">!</span>
+      <span id="error-text"></span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-label="Explanation">
+      <div class="panel-head">
+        <h2>What it means</h2>
+        <button id="copy-desc" class="btn ghost small" type="button">Copy</button>
+      </div>
+      <p id="plain-english" class="plain">—</p>
+      <p id="summary-count" class="sub">—</p>
+
+      <h3>Field breakdown</h3>
+      <div class="table-scroll">
+        <table class="fields" aria-label="Cron field breakdown">
+          <thead>
+            <tr><th>Field</th><th>Value</th><th>Meaning</th><th>Allowed</th></tr>
+          </thead>
+          <tbody id="fields-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Next runs">
+      <div class="panel-head">
+        <h2>Next 10 runs</h2>
+        <button id="copy-runs" class="btn ghost small" type="button">Copy</button>
+      </div>
+
+      <label class="field-label small-label" for="tz-select">Timezone</label>
+      <select id="tz-select" class="tz-select" aria-label="Timezone"></select>
+
+      <ol id="runs-list" class="runs"></ol>
+      <p id="runs-empty" class="sub" hidden>No upcoming runs found within 5 years for this expression.</p>
+    </section>
+  </div>
+
+  <section class="panel cheat" aria-label="Cheat sheet">
+    <h2>Syntax cheat sheet</h2>
+    <div class="cheat-grid">
+      <div><code>*</code><span>Any value</span></div>
+      <div><code>5</code><span>Exactly 5</span></div>
+      <div><code>1,3,5</code><span>List</span></div>
+      <div><code>1-5</code><span>Range</span></div>
+      <div><code>*/10</code><span>Every 10 units</span></div>
+      <div><code>2-20/3</code><span>Every 3rd in range</span></div>
+      <div><code>MON-FRI</code><span>Weekday names</span></div>
+      <div><code>JAN-DEC</code><span>Month names</span></div>
+    </div>
+    <p class="hint">Day-of-month and day-of-week are combined with OR when both are set: <code>0 0 1 * 1</code> runs on the 1st of the month <em>or</em> on Mondays.</p>
+  </section>
+
+  <footer>
+    <span>cronnext · zero dependencies · runs offline · <a href="https://github.com/Adeyanju-Adeola24/daily-builds/tree/main/projects/2026-12-23-cronnext">source</a></span>
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
