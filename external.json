@@ -3,7 +3,12 @@
     "slug": "tinyledger-api",
     "title": "TinyLedger API",
     "description": "Zero-dependency REST API for tracking freelance income and expenses. Node built-ins only, SQLite storage.",
-    "tags": ["backend", "api", "node", "sqlite"],
+    "tags": [
+      "backend",
+      "api",
+      "node",
+      "sqlite"
+    ],
     "date": "2026-12-04",
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/tinyledger-api",
@@ -13,7 +18,13 @@
     "slug": "ekitimarket",
     "title": "EkitiMarket",
     "description": "Full-stack marketplace for local businesses: Express API, SQLite database, storefront and admin dashboard.",
-    "tags": ["fullstack", "backend", "api", "express", "sqlite"],
+    "tags": [
+      "fullstack",
+      "backend",
+      "api",
+      "express",
+      "sqlite"
+    ],
     "date": "2026-12-06",
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/ekitimarket",
@@ -24,7 +35,13 @@
     "slug": "salespulse",
     "title": "SalesPulse",
     "description": "Command-line tool that turns a sales CSV into revenue, best sellers, weekday patterns and a restock list.",
-    "tags": ["cli", "data-pipeline", "node", "csv", "reporting"],
+    "tags": [
+      "cli",
+      "data-pipeline",
+      "node",
+      "csv",
+      "reporting"
+    ],
     "date": "2026-12-06",
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/salespulse",
@@ -34,7 +51,13 @@
     "slug": "envdiff",
     "title": "envdiff",
     "description": "Command-line tool that compares two environment files and shows every key as added, removed, changed or unchanged — without ever printing a secret.",
-    "tags": ["cli", "devtools", "node", "security", "ci"],
+    "tags": [
+      "cli",
+      "devtools",
+      "node",
+      "security",
+      "ci"
+    ],
     "date": "2026-12-12",
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/envdiff",
@@ -44,7 +67,14 @@
     "slug": "tapeline",
     "title": "tapeline",
     "description": "Webhook receiver that verifies HMAC signatures, rejects duplicate deliveries with an idempotency key and lets you replay what arrived.",
-    "tags": ["backend", "api", "webhooks", "security", "node", "sqlite"],
+    "tags": [
+      "backend",
+      "api",
+      "webhooks",
+      "security",
+      "node",
+      "sqlite"
+    ],
     "date": "2026-12-15",
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/tapeline",
@@ -54,7 +84,14 @@
     "slug": "lookout",
     "title": "lookout",
     "description": "Continuous exposure monitor for authorised targets — asset inventory, exposure checks (TLS cert expiry, HSTS, CSP, exposed paths) and differential alerting. Zero npm dependencies.",
-    "tags": ["backend", "security", "cli", "node", "sqlite", "monitoring"],
+    "tags": [
+      "backend",
+      "security",
+      "cli",
+      "node",
+      "sqlite",
+      "monitoring"
+    ],
     "date": "2026-12-19",
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/lookout",
@@ -64,10 +101,34 @@
     "slug": "ssl-scan",
     "title": "ssl-scan",
     "description": "Zero-dependency Node.js SSL/TLS security scanner — certificate expiry, TLS versions, cipher suites, weak configurations, self-signed detection, bulk scanning, HTTP API and CLI. Inspired by ksanyok/ssl-checker (MIT).",
-    "tags": ["backend", "security", "cli", "node", "crypto", "monitoring"],
+    "tags": [
+      "backend",
+      "security",
+      "cli",
+      "node",
+      "crypto",
+      "monitoring"
+    ],
     "date": "2026-12-21",
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/ssl-scan",
     "liveUrl": "https://adeyanju-adeola24.github.io/ssl-scan/"
+  },
+  {
+    "slug": "cert-monitor",
+    "title": "cert-monitor",
+    "description": "Zero-dependency Node.js CLI and HTTP API that checks TLS certificate expiry for domains — days remaining, severity levels, certificate details, bulk checks. 13 passing tests.",
+    "tags": [
+      "cli",
+      "backend",
+      "security",
+      "node",
+      "tls",
+      "monitoring"
+    ],
+    "date": "2026-12-22",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/cert-monitor",
+    "liveUrl": "https://adeyanju-adeola24.github.io/cert-monitor/"
   }
 ]

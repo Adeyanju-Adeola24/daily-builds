@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { listen, close, server } from '../src/server.js';
 
-const PORT = 4125;
+let PORT = 0;
 
 async function req(method, pathname, body) {
   return new Promise((resolve, reject) => {
@@ -22,7 +22,8 @@ async function req(method, pathname, body) {
 }
 
 (async () => {
-  await listen(PORT, '127.0.0.1');
+  const addr = await listen(0, '127.0.0.1');
+  PORT = addr.port;
 
   // /health
   const h = await req('GET', '/health');

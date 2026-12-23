@@ -1,0 +1,8 @@
+{
+  "title": "uptime-api",
+  "description": "Zero-dependency Node.js HTTP API that wraps uptime monitoring results — health, latest status, flip history and batch ingest from statuspage.",
+  "tags": ["backend", "api", "node", "monitoring", "http"],
+  "date": "2026-12-22",
+  "slug": "2026-12-22-uptime-api",
+  "status": "live"
+}

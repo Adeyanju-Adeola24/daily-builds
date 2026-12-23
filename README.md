@@ -22,6 +22,8 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-22 | [uptime-api](projects/2026-12-22-uptime-api/) | Zero-dependency Node.js HTTP API that wraps uptime monitoring results — health, latest status, flip history and batch ingest from statuspage. | `backend` `api` `node` `monitoring` `http` |
+| 2026-12-22 | [cert-monitor](https://github.com/Adeyanju-Adeola24/cert-monitor) | Zero-dependency Node.js CLI and HTTP API that checks TLS certificate expiry for domains — days remaining, severity levels, certificate details, bulk checks. 13 passing tests. | `cli` `backend` `security` `node` `tls` `monitoring` |
 | 2026-12-21 | [Uptime Alerts](projects/2026-12-21-uptime-alerts/) | Desktop notifications when monitored endpoints flip up or down. Flip detection, quiet hours, alert history. Works from file://. | `devtool` `vanilla-js` `localstorage` `notifications` `monitoring` |
 | 2026-12-21 | [ssl-scan](https://github.com/Adeyanju-Adeola24/ssl-scan) | Zero-dependency Node.js SSL/TLS security scanner — certificate expiry, TLS versions, cipher suites, weak configurations, self-signed detection, bulk scanning, HTTP API and CLI. Inspired by ksanyok/ssl-checker (MIT). | `backend` `security` `cli` `node` `crypto` `monitoring` |
 | 2026-12-20 | [Status](projects/2026-12-20-statuspage/) | Endpoint uptime dashboard — up/down status, response time, last checked and 24-hour uptime, vanilla JS. | `devtool` `vanilla-js` `localstorage` |

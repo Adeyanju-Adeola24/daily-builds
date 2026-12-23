@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uptime-api — HTTP API for statuspage results</title>
+<meta name="description" content="Zero-dependency Node.js HTTP API that wraps uptime monitoring results for programmatic access.">
+<style>
+  :root { --bg:#08090b; --panel:#101319; --line:rgba(255,255,255,.09); --txt:#f2f5fa; --mut:#98a2b3; --acc:#ff5c35; --ok:#3ddc97; --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:Inter,system-ui,-apple-system,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:880px; margin:0 auto; padding:0 20px 80px; }
+  header { padding:64px 0 30px; border-bottom:1px solid var(--line); }
+  .kicker { font-family:var(--mono); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--acc); margin-bottom:16px; }
+  h1 { font-size:clamp(34px,6vw,58px); line-height:1.04; letter-spacing:-.03em; margin:0 0 14px; }
+  h2 { font-size:22px; margin:44px 0 12px; letter-spacing:-.01em; }
+  h3 { font-size:15px; margin:26px 0 8px; font-family:var(--mono); color:var(--mut); text-transform:uppercase; letter-spacing:.08em; }
+  p { color:var(--mut); margin:0 0 14px; }
+  a { color:var(--acc); }
+  .lede { font-size:17px; max-width:62ch; }
+  .pill { display:inline-flex; align-items:center; gap:7px; font-family:var(--mono); font-size:11px; border:1px solid var(--line); border-radius:99px; padding:5px 11px; color:var(--mut); margin:0 6px 6px 0; }
+  .pill i { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--ok); }
+  table { width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:14px; }
+  th { text-align:left; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--mut); font-weight:500; padding:8px 10px; border-bottom:1px solid var(--line); }
+  td { padding:10px; border-bottom:1px solid var(--line); color:var(--txt); vertical-align:top; }
+  td.m, code { font-family:var(--mono); font-size:13px; }
+  code { background:rgba(255,255,255,.06); padding:2px 6px; border-radius:5px; color:#ffd2c4; }
+  pre { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; overflow-x:auto; font-family:var(--mono); font-size:12.5px; line-height:1.7; color:#c9d4e5; margin:0 0 20px; }
+  pre code { background:none; padding:0; color:inherit; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:18px 0; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card b { display:block; font-size:15px; margin-bottom:4px; }
+  .card span { color:var(--mut); font-size:13px; }
+  footer { margin-top:50px; padding-top:20px; border-top:1px solid var(--line); font-family:var(--mono); font-size:11px; color:var(--mut); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Daily build · 2026-12-22 · backend API</div>
+    <h1>uptime-api</h1>
+    <p class="lede">Zero-dependency Node.js HTTP API that wraps uptime monitoring results for programmatic access. Node built-ins only — <code>node:http</code> and <code>node:fs</code>.</p>
+    <div>
+      <span class="pill"><i></i> zero dependencies</span>
+      <span class="pill">node:http</span>
+      <span class="pill">file storage</span>
+      <span class="pill">flip detection</span>
+    </div>
+  </header>
+
+  <h2>Endpoints</h2>
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td class="m">GET</td><td class="m">/health</td><td>Service health check — returns <code>{ ok: true }</code>.</td></tr>
+      <tr><td class="m">GET</td><td class="m">/status?host=&lt;url&gt;</td><td>Latest status for a monitored host (status, reachable, responseTime, checkedAt).</td></tr>
+      <tr><td class="m">GET</td><td class="m">/history?host=&lt;url&gt;</td><td>Flip history (up→down / down→up) for a host, capped at the last 50 entries.</td></tr>
+      <tr><td class="m">POST</td><td class="m">/results</td><td>Ingest statuspage results — batch payload keyed by host URL.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Quick start</h2>
+<pre><code>npm start
+# uptime-api listening on 127.0.0.1:4124
+
+curl "http://localhost:4124/health"
+
+curl -X POST "http://localhost:4124/results" \
+  -H "Content-Type: application/json" \
+  -d '{"https://example.com/":[
+       {"host":"example.com","url":"https://example.com/",
+        "status":"up","reachable":true,"responseTime":120,
+        "checkedAt":"2026-12-22T08:00:00Z"}]}'
+
+curl "http://localhost:4124/status?host=https://example.com/"</code></pre>
+
+  <h2>How it works</h2>
+  <div class="grid">
+    <div class="card"><b>Flip detection</b><span>A flip is recorded whenever the latest known status for a host differs from the newly ingested status.</span></div>
+    <div class="card"><b>File storage</b><span>Results live in <code>data/results.json</code>; flip history in <code>data/history.json</code>. Both ignored by git.</span></div>
+    <div class="card"><b>Retention</b><span>Results are kept for 25 hours and pruned on ingest; history is capped at the last 500 flips.</span></div>
+    <div class="card"><b>Errors</b><span>Missing host → <code>400 missing-host</code>; unknown host → <code>404 no-data</code>; unknown route → <code>404 not-found</code>.</span></div>
+  </div>
+
+  <h2>Configure</h2>
+  <table>
+    <thead><tr><th>Env var</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td class="m">PORT</td><td class="m">4124</td><td>Port to listen on.</td></tr>
+      <tr><td class="m">HOST</td><td class="m">127.0.0.1</td><td>Bind address.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Tests</h2>
+  <p>Run <code>npm test</code> — spins up the real HTTP server and checks ingestion, flip detection, status and history.</p>
+
+  <footer>uptime-api · MIT · zero npm dependencies · <a href="https://github.com/Adeyanju-Adeola24/daily-builds/tree/main/projects/2026-12-22-uptime-api">source on GitHub</a></footer>
+</div>
+</body>
+</html>

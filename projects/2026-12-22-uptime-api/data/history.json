@@ -1,9 +1,0 @@
-[
-  {
-    "at": "2026-12-22T12:12:13.039Z",
-    "host": "example.com",
-    "url": "https://example.com/",
-    "oldStatus": "up",
-    "newStatus": "down"
-  }
-]
