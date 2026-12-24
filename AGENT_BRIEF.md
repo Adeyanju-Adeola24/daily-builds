@@ -298,25 +298,64 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's builds (2026-12-24) — build exactly these
+## 9. Today's builds (2026-12-25) — build exactly these
 
-**Build 1: `subnetlab`** — Browser tool that makes IPv4 subnets clickable:
-convert CIDR to network/broadcast/mask/wildcard/host range/usable hosts, a
-binary view, and a subnet splitter (split a CIDR into N equal subnets or by a
-new prefix). Live validation naming the bad octet or prefix, copy buttons,
-no network calls, runs from file://, tested with Playwright. Lives in
-`projects/2026-12-24-subnetlab/` with index.html + meta.json + README.
+**Build 1: `timeoverlap`** — Browser tool that plans meetings across time
+zones: add several cities/time zones (IANA names via `Intl`, no network), set
+each person's working hours, and see the overlapping windows across the next
+two days on a visual timeline. Shows each zone's local time for any window,
+readable validation for unknown zones/hours, copy the suggested times, and
+keeps the last list in localStorage. Runs from file://, no dependencies, no
+console errors. Lives in `projects/2026-12-25-timeoverlap/` with index.html +
+meta.json + README.
 
-**Build 2: `dupehound`** — Own-repo CLI `Adeyanju-Adeola24/dupehound` (source
-`/home/admin/dupehound`): find duplicate files under one or more directories
-by grouping on size then SHA-256. Reports duplicate groups, wasted bytes,
-`--format table|json`, `--min-size`, `--hidden` toggle, skips symlinks,
-never deletes anything. Zero dependencies (Node built-ins only), real
-`node:test` suite, README + `docs/index.html`, listed in `external.json`.
+**Build 2: `churnmap`** — Own-repo CLI `Adeyanju-Adeola24/churnmap` (source
+`/home/admin/churnmap`): summarise a git repository's change hotspots from
+`git log --numstat` — per-file commit count and added/deleted lines, top
+hotspots, author share, `--since`, `--top`, `--format table|json`,
+`--no-color`. Zero dependencies (Node built-ins + the installed git), real
+`node:test` suite using fixture git repos, README + `docs/index.html`, listed
+in `external.json`.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
+
+### 2026-12-24 — `subnetlab` + `dupehound` (IPv4 browser tool + duplicate-file CLI)
+
+**subnetlab** — browser IPv4 CIDR calculator and subnet splitter (source
+`projects/2026-12-24-subnetlab/`): live conversion to network, broadcast,
+subnet mask, wildcard mask, usable host range, usable/total counts, class and
+scope (private RFC 1918, loopback, link-local, CGNAT/shared, documentation,
+multicast, public); `/31` uses both addresses (RFC 3021) and `/32` is a single
+host; dotted masks accepted and non-contiguous masks rejected; binary view
+paints 128 bits with network bits vs host bits colour-coded and counted;
+readable validation naming the bad octet or prefix (e.g. `Octet 2 is 256 —
+must be 0–255.`, `Prefix /33 is out of range — use 0–32.`); splitter by equal
+subnet count (2–256) or new prefix with per-subnet CIDR/host range/broadcast/
+usable hosts, capped at 256 rows with a clear note; copy buttons for CIDR,
+summary, facts, a subnet row and all listed CIDRs; 7 presets; localStorage
+key `subnetlab:v1` stores only last inputs. 457 Playwright checks passing
+(maths for /0–/32, dotted/non-contiguous masks, 27 malformed inputs, DOM
+validation, binary counts/labels, splitter/errors/truncation, clipboard,
+storage restore + corrupt recovery, 0 console errors, 0 external requests,
+no overflow at 320–1280, clean file:// boot). Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-24-subnetlab/index.html
+
+**dupehound** — own-repo zero-dependency Node.js CLI that finds duplicate
+files by grouping on size then streaming SHA-256: reports each group's copy
+count, size, SHA-256, paths and wasted bytes plus totals; `--format
+table|json`, `--min-size` (bytes or 10k/2M/1G), `--include-hidden` (default
+skips dotfiles), `--no-color`, skips symlinks/special files/empty files,
+de-duplicates overlapping roots, records permission/hash errors as warnings,
+never deletes or modifies anything; exit codes 0 none / 1 duplicates / 2
+error. 45 `node:test` tests passing (hash vectors, scan rules incl. symlinks
+and FIFOs, grouping/order/waste accounting, size parsing + table/JSON format,
+and real-executable end-to-end runs asserting untouched files). Source
+`/home/admin/dupehound`, repo `Adeyanju-Adeola24/dupehound`, docs page
+`docs/index.html` and `README.md`, Pages from `main` `/docs`, added to
+`external.json`; gallery rebuilt (30 builds). Live:
+https://adeyanju-adeola24.github.io/dupehound/
 
 ### 2026-12-23 — `cronnext` + `csvdiff` + `recall` + `posbook` (dev tool + data CLI + study app + cash book)
 
