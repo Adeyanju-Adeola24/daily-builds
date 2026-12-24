@@ -1,0 +1,8 @@
+{
+  "title": "subnetlab",
+  "description": "IPv4 CIDR calculator and subnet splitter: network, broadcast, mask, wildcard, host range, bit-level binary view, live validation and split by count or prefix — offline.",
+  "tags": ["devtool", "vanilla-js", "networking", "utility"],
+  "date": "2026-12-24",
+  "slug": "2026-12-24-subnetlab",
+  "status": "live"
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>subnetlab — IPv4 subnet calculator and splitter</title>
+<meta name="description" content="Turn any IPv4 CIDR into network, broadcast, mask, wildcard, host range and a binary view — then split it into equal subnets. Runs entirely in your browser.">
+<meta name="theme-color" content="#08090b">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Daily build: subnetlab — Adeyanju Adeola — 2026-12-24 -->
+<a class="skip-link" href="#main">Skip to the calculator</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">Daily build · 2026-12-24 · developer tool</div>
+    <h1>subnetlab</h1>
+    <p class="lede">Type an IPv4 address in CIDR — see the network, broadcast, mask, wildcard, host range and bit layout instantly, then split it into equal subnets.</p>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="panel input-panel" aria-labelledby="input-heading">
+    <label id="input-heading" class="field-label" for="cidr-input">IPv4 network (CIDR)</label>
+    <div class="expr-row">
+      <input id="cidr-input" class="cidr-input" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" autocapitalize="off" value="192.168.1.10/24" placeholder="192.168.1.0/24" aria-describedby="input-hint cidr-error" />
+      <button id="copy-cidr" class="btn ghost" type="button">Copy CIDR</button>
+    </div>
+    <p id="input-hint" class="hint">Any host address works too — octets are validated one by one. A dotted mask like <code>/255.255.255.0</code> is accepted.</p>
+
+    <div class="presets" id="presets" aria-label="Example networks">
+      <button class="chip" type="button" data-cidr="10.0.0.0/8">10.0.0.0/8</button>
+      <button class="chip" type="button" data-cidr="172.16.5.9/20">172.16.5.9/20</button>
+      <button class="chip" type="button" data-cidr="192.168.1.10/24">192.168.1.10/24</button>
+      <button class="chip" type="button" data-cidr="10.20.30.40/26">10.20.30.40/26</button>
+      <button class="chip" type="button" data-cidr="203.0.113.7/30">203.0.113.7/30</button>
+      <button class="chip" type="button" data-cidr="198.51.100.1/31">198.51.100.1/31</button>
+      <button class="chip" type="button" data-cidr="192.0.2.9/32">192.0.2.9/32</button>
+    </div>
+
+    <div id="error-box" class="error-box" role="alert" hidden>
+      <span class="error-icon" aria-hidden="true">!</span>
+      <span id="cidr-error"></span>
+    </div>
+  </section>
+
+  <section id="network-panel" class="panel" aria-labelledby="result-heading">
+    <div class="panel-head">
+      <div>
+        <h2 id="result-heading">Network details</h2>
+        <p class="sub">Everything derived live from the address above.</p>
+      </div>
+      <button id="copy-summary" class="btn ghost" type="button">Copy summary</button>
+    </div>
+
+    <div class="hero-row">
+      <div class="hero-cidr" id="net-cidr" aria-live="polite">192.168.1.0/24</div>
+      <div class="scope-badge" id="net-scope">Class C · Private (RFC 1918)</div>
+    </div>
+    <p class="host-note" id="host-note" hidden></p>
+
+    <dl class="facts" id="facts">
+      <div class="fact">
+        <dt>Network address</dt>
+        <dd id="fact-network">192.168.1.0</dd>
+        <button class="copy-mini" type="button" data-copy="fact-network" aria-label="Copy network address">Copy</button>
+      </div>
+      <div class="fact">
+        <dt>Broadcast address</dt>
+        <dd id="fact-broadcast">192.168.1.255</dd>
+        <button class="copy-mini" type="button" data-copy="fact-broadcast" aria-label="Copy broadcast address">Copy</button>
+      </div>
+      <div class="fact">
+        <dt>Subnet mask</dt>
+        <dd id="fact-mask">255.255.255.0</dd>
+        <button class="copy-mini" type="button" data-copy="fact-mask" aria-label="Copy subnet mask">Copy</button>
+      </div>
+      <div class="fact">
+        <dt>Wildcard mask</dt>
+        <dd id="fact-wildcard">0.0.0.255</dd>
+        <button class="copy-mini" type="button" data-copy="fact-wildcard" aria-label="Copy wildcard mask">Copy</button>
+      </div>
+      <div class="fact fact-wide">
+        <dt>Usable host range</dt>
+        <dd id="fact-range">192.168.1.1 – 192.168.1.254</dd>
+        <button class="copy-mini" type="button" data-copy="fact-range" aria-label="Copy usable host range">Copy</button>
+      </div>
+      <div class="fact">
+        <dt>Usable hosts</dt>
+        <dd id="fact-usable">254</dd>
+        <p class="fact-note" id="fact-hosts-note">of 256 addresses</p>
+      </div>
+    </dl>
+    <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="binary-panel" class="panel" aria-labelledby="binary-heading">
+    <div class="panel-head">
+      <div>
+        <h2 id="binary-heading">Binary view</h2>
+        <p class="sub" id="bin-counts">24 network bits · 8 host bits</p>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span class="legend-item"><i class="sw net"></i>network bit</span>
+        <span class="legend-item"><i class="sw host"></i>host bit</span>
+      </div>
+    </div>
+
+    <div class="bin-rows">
+      <div class="bin-row">
+        <div class="bin-label">IP address</div>
+        <div class="bin-bits" id="bin-ip" role="img"></div>
+      </div>
+      <div class="bin-row">
+        <div class="bin-label">Subnet mask</div>
+        <div class="bin-bits" id="bin-mask" role="img"></div>
+      </div>
+      <div class="bin-row">
+        <div class="bin-label">Network</div>
+        <div class="bin-bits" id="bin-network" role="img"></div>
+      </div>
+      <div class="bin-row">
+        <div class="bin-label">Broadcast</div>
+        <div class="bin-bits" id="bin-broadcast" role="img"></div>
+      </div>
+    </div>
+    <p class="hint">The first <strong id="bin-prefix-label">24</strong> bits identify the network. The remaining host bits are free for addresses.</p>
+  </section>
+
+  <section id="split-panel" class="panel" aria-labelledby="split-heading">
+    <div class="panel-head">
+      <div>
+        <h2 id="split-heading">Subnet splitter</h2>
+        <p class="sub">Divide the network above into smaller, equal-sized subnets.</p>
+      </div>
+    </div>
+
+    <div class="split-controls">
+      <fieldset class="mode-set">
+        <legend class="field-label">Split method</legend>
+        <label class="mode-option">
+          <input type="radio" name="split-mode" id="split-mode-count" value="count" checked />
+          <span>By number of subnets</span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="split-mode" id="split-mode-prefix" value="prefix" />
+          <span>By new prefix length</span>
+        </label>
+      </fieldset>
+
+      <div class="split-field" id="count-wrap">
+        <label class="field-label" for="split-count">Equal subnets</label>
+        <select id="split-count">
+          <option value="2">2 subnets</option>
+          <option value="4" selected>4 subnets</option>
+          <option value="8">8 subnets</option>
+          <option value="16">16 subnets</option>
+          <option value="32">32 subnets</option>
+          <option value="64">64 subnets</option>
+          <option value="128">128 subnets</option>
+          <option value="256">256 subnets</option>
+        </select>
+      </div>
+
+      <div class="split-field" id="prefix-wrap" hidden>
+        <label class="field-label" for="new-prefix">New prefix length (0–32)</label>
+        <div class="prefix-input-wrap">
+          <span aria-hidden="true">/</span>
+          <input id="new-prefix" type="text" inputmode="numeric" autocomplete="off" value="26" aria-describedby="split-error" />
+        </div>
+      </div>
+    </div>
+
+    <div id="split-error" class="error-box split-error" role="alert" hidden>
+      <span class="error-icon" aria-hidden="true">!</span>
+      <span id="split-error-text"></span>
+    </div>
+
+    <p id="split-summary" class="split-summary"></p>
+
+    <div class="table-head">
+      <span id="split-note" class="split-note"></span>
+      <button id="copy-all-subnets" class="btn ghost" type="button">Copy all CIDRs</button>
+    </div>
+
+    <div class="table-scroll" id="split-table-wrap">
+      <table class="subnet-table" aria-labelledby="split-heading">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">CIDR</th>
+            <th scope="col">Host range</th>
+            <th scope="col">Broadcast</th>
+            <th scope="col">Usable</th>
+            <th scope="col"><span class="sr-only">Copy</span></th>
+          </tr>
+        </thead>
+        <tbody id="split-results"></tbody>
+      </table>
+    </div>
+    <p id="split-empty" class="split-empty" hidden></p>
+    <p id="split-copy-status" class="copy-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer class="foot">
+    <p>subnetlab runs entirely in this page — no network requests, works offline from a saved file. Last input is remembered in your browser only.</p>
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

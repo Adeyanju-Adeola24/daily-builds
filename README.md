@@ -22,6 +22,8 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-24 | [subnetlab](projects/2026-12-24-subnetlab/) | IPv4 CIDR calculator and subnet splitter: network, broadcast, mask, wildcard, host range, bit-level binary view, live validation and split by count or prefix — offline. | `devtool` `vanilla-js` `networking` `utility` |
+| 2026-12-24 | [dupehound](https://github.com/Adeyanju-Adeola24/dupehound) | Zero-dependency Node.js CLI that finds duplicate files by grouping on size then SHA-256, reports every duplicate group and wasted bytes, never deletes anything. 45 tests. | `cli` `devtools` `node` `utility` |
 | 2026-12-23 | [contrastlab](projects/2026-12-23-contrastlab/) | WCAG colour contrast checker — exact ratio, AA/AAA pass badges for normal text, large text and UI components, presets and a live preview. Runs offline. | `accessibility` `devtool` `vanilla-js` `color` `wcag` |
 | 2026-12-23 | [cronnext](projects/2026-12-23-cronnext/) | Turn a cron expression into plain English and see the next 10 run times in any timezone. Supports 5-field and 6-field (seconds) syntax, field breakdown, presets and copy buttons — runs offline. | `devtool` `vanilla-js` `cron` `time` `utility` |
 | 2026-12-23 | [posbook](projects/2026-12-23-posbook/) | Offline daily cash book for POS agents and small traders — track float, transactions, fees, expected vs counted cash, shortages and profit. | `utility` `vanilla-js` `localstorage` `small-business` `finance` |
