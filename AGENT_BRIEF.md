@@ -298,28 +298,58 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's builds (2026-12-25) — build exactly these
+## 9. Today's builds (2026-12-26) — build exactly these
 
-**Build 1: `timeoverlap`** — Browser tool that plans meetings across time
-zones: add several cities/time zones (IANA names via `Intl`, no network), set
-each person's working hours, and see the overlapping windows across the next
-two days on a visual timeline. Shows each zone's local time for any window,
-readable validation for unknown zones/hours, copy the suggested times, and
-keeps the last list in localStorage. Runs from file://, no dependencies, no
-console errors. Lives in `projects/2026-12-25-timeoverlap/` with index.html +
-meta.json + README.
+**Build 1: `balancelab`** — Browser chemistry equation balancer: type an
+unbalanced equation such as `Fe + O2 -> Fe2O3` or `Ca(OH)2 + H3PO4 ->
+Ca3(PO4)2 + H2O` (accepts `->`, `→` or `=`; ignores state symbols like `(s)`
+and `(aq)`), parse element formulas with subscripts, nested parentheses and
+optional input coefficients, then solve the atom-count equations exactly for
+the smallest whole-number coefficients. Shows the balanced equation, an
+element-by-element tally table (left vs right), the per-element linear
+equations, "already balanced" when true, readable errors for bad formulas /
+missing arrow / unknown elements, preset equations, copy balanced equation,
+and keeps the last valid equation in localStorage. Runs from file://, no
+dependencies, no console errors. Lives in
+`projects/2026-12-26-balancelab/` with index.html + meta.json + README.
 
-**Build 2: `churnmap`** — Own-repo CLI `Adeyanju-Adeola24/churnmap` (source
-`/home/admin/churnmap`): summarise a git repository's change hotspots from
-`git log --numstat` — per-file commit count and added/deleted lines, top
-hotspots, author share, `--since`, `--top`, `--format table|json`,
-`--no-color`. Zero dependencies (Node built-ins + the installed git), real
-`node:test` suite using fixture git repos, README + `docs/index.html`, listed
-in `external.json`.
+**Build 2: `linkrot`** — Own-repo CLI `Adeyanju-Adeola24/linkrot` (source
+`/home/admin/linkrot`): zero-dependency Node.js CLI that checks a static
+website folder for broken internal links and missing anchors — scans HTML
+files, extracts `href`/`src`/`srcset`/`poster`/`data` targets from link, asset
+and media tags, skips external schemes, resolves relative / root-relative /
+percent-encoded paths, checks files, directory `index.html` and `#fragment`
+IDs, reports file:line + reason; `--format table|json`, `--ignore`, `--no-color`,
+exit codes 0 clean / 1 broken / 2 error. Real `node:test` suite over fixture
+sites, README + `docs/index.html`, listed in `external.json`.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
+
+### 2026-12-25 — `timeoverlap` + `churnmap` (time-zone planner + git hotspot CLI)
+
+**timeoverlap** — browser meeting planner across time zones (source
+`projects/2026-12-25-timeoverlap/`): add people with IANA time zones and local
+working hours, see work bars and the overlap row on a 48-hour UTC timeline,
+suggested windows listed with each person's local time span, best-partial
+windows naming who is missing when no full overlap exists, readable errors for
+unknown zones / bad hours / duplicates / 12-person cap, copy suggested times,
+`localStorage` restore; 102 Playwright checks passing (DST maths incl. winter
+and summer London/New York, partial mode, copy text, CRUD, persistence,
+overflow 320–1280, 0 console errors, 0 network). Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-25-timeoverlap/index.html
+
+**churnmap** — own-repo zero-dependency Node.js CLI that summarises git change
+hotspots from `git log --numstat`: per-file commits/added/deleted/churn, ranked
+hotspots with share, author aggregation by email with share, `--since`,
+`--top`, `--format table|json`, `--no-color`; exit 0 report / 2 error. 65
+`node:test` tests passing (NUL numstat parsing incl. tabs/newlines in paths,
+ranking/truncation, author grouping, CLI end-to-end on fixture git repos).
+Source `/home/admin/churnmap`, repo `Adeyanju-Adeola24/churnmap`, README +
+`docs/index.html`, Pages from `/docs`, added to `external.json`; gallery
+rebuilt (32 builds). Live:
+https://adeyanju-adeola24.github.io/churnmap/
 
 ### 2026-12-24 — `subnetlab` + `dupehound` (IPv4 browser tool + duplicate-file CLI)
 
