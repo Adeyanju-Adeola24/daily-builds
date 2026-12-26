@@ -1,0 +1,8 @@
+{
+  "title": "timeoverlap",
+  "description": "Plan meetings across time zones: add people, set their working hours and see overlapping windows for the next 48 hours on a visual timeline.",
+  "tags": ["utility", "vanilla-js", "timezone", "planner"],
+  "date": "2026-12-25",
+  "slug": "2026-12-25-timeoverlap",
+  "status": "live"
+}

@@ -1,0 +1,911 @@
+<!doctype html>
+<!-- Daily build: timeoverlap — Adeyanju Adeola — 2026-12-25 -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>timeoverlap — meeting windows across time zones</title>
+<meta name="description" content="Add people and their working hours across time zones and see the overlapping meeting windows for the next 48 hours. Works offline.">
+<meta name="theme-color" content="#08090b">
+<style>
+  :root {
+    --bg:#08090b; --panel:#101319; --panel2:#151a22; --line:#232936;
+    --txt:#f2f5fa; --mut:#98a2b3; --acc:#ff5c35; --ok:#3ddc97; --gold:#f5c451;
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    margin:0; background:var(--bg); color:var(--txt);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif; line-height:1.5;
+    padding:22px 14px 48px; overflow-x:hidden;
+  }
+  .wrap { max-width:900px; margin:0 auto; }
+  header { margin-bottom:20px; }
+  .kicker { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--acc); margin:0 0 8px; }
+  h1 { font-size:clamp(26px,6vw,42px); line-height:1.08; letter-spacing:-.02em; margin:0 0 8px; font-weight:800; }
+  .lede { color:var(--mut); font-size:15px; margin:0; max-width:60ch; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:14px; }
+  .panel-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  h2 { font-size:15px; letter-spacing:.04em; text-transform:uppercase; margin:0; color:var(--txt); }
+  .hint { color:var(--mut); font-size:12px; }
+  label { display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--mut); min-width:0; }
+  input {
+    width:100%; background:var(--panel2); color:var(--txt); border:1px solid var(--line);
+    border-radius:8px; padding:9px 10px; font:inherit; font-size:14px; min-width:0;
+  }
+  input:focus-visible, button:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+  input[type=time] { color-scheme:dark; }
+  .form-grid { display:grid; grid-template-columns:1.1fr 1.7fr .8fr .8fr; gap:10px; }
+  .form-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  .btn {
+    background:var(--acc); color:#0c0705; border:none; border-radius:9px; padding:10px 15px;
+    font:inherit; font-size:14px; font-weight:800; cursor:pointer; white-space:nowrap;
+    transition:filter .15s, opacity .15s;
+  }
+  .btn:hover:not(:disabled) { filter:brightness(1.08); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .btn.ghost { background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:600; }
+  .btn.ghost:hover:not(:disabled) { border-color:var(--acc); filter:none; }
+  .error { color:#ff8a8a; background:rgba(255,92,92,.09); border:1px solid rgba(255,92,92,.35); border-radius:8px; padding:8px 10px; font-size:13px; margin:10px 0 0; }
+  [hidden] { display:none !important; }
+
+  .people { list-style:none; padding:0; margin:14px 0 0; display:flex; flex-direction:column; gap:8px; }
+  .person {
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:9px 10px;
+  }
+  .dot { width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block; }
+  .who { flex:1 1 130px; min-width:0; }
+  .who strong { display:block; font-size:14px; overflow-wrap:anywhere; }
+  .who small { display:block; color:var(--mut); font-size:11px; overflow-wrap:anywhere; }
+  .mini { flex-direction:row; align-items:center; gap:5px; font-size:11px; }
+  .mini input { width:106px; padding:6px 7px; font-size:13px; }
+  .mini input::-webkit-calendar-picker-indicator { margin:0; padding:0; width:15px; height:15px; }
+  .icon-btn {
+    background:transparent; border:1px solid var(--line); color:var(--mut); border-radius:8px;
+    width:32px; height:32px; cursor:pointer; font-size:13px; line-height:1; flex:0 0 auto;
+  }
+  .icon-btn:hover { border-color:#ff5c5c; color:#ff8a8a; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+
+  .timeline { margin-top:4px; }
+  .trow { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+  .rowlabel { width:92px; flex:0 0 92px; font-size:12px; color:var(--mut); display:flex; align-items:center; gap:6px; min-width:0; }
+  .rowlabel .rname { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .track {
+    position:relative; flex:1 1 auto; height:24px; min-width:0; border-radius:5px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.055) 0, rgba(255,255,255,.055) 1px, transparent 1px, transparent 12.5%),
+      var(--panel2);
+    border:1px solid var(--line); overflow:hidden;
+  }
+  .axis .track { height:20px; background:transparent; border-color:transparent; }
+  .tick { position:absolute; top:2px; transform:translateX(-50%); font-family:"JetBrains Mono",ui-monospace,monospace; font-size:9.5px; color:var(--mut); white-space:nowrap; }
+  .tick.first { transform:none; left:0 !important; }
+  .tick.last { transform:translateX(-100%); }
+  .bar {
+    position:absolute; top:4px; bottom:4px; border-radius:4px; min-width:2px;
+    transition:left .25s ease, width .25s ease;
+  }
+  .bar.personbar { background:var(--bcolor, var(--acc)); opacity:.82; }
+  .bar.overlapbar { background:var(--acc); box-shadow:0 0 0 1px rgba(255,92,53,.45); }
+  .overlap-row .rowlabel { color:var(--txt); font-weight:700; }
+  .overlap-row .track { background-color:rgba(255,92,53,.05); }
+  .none-note { color:var(--mut); font-size:12px; padding:6px 2px; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; color:var(--mut); font-size:12px; margin-top:8px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .sw { width:14px; height:8px; border-radius:2px; display:inline-block; }
+  .sw.person { background:#3ddc97; }
+  .sw.overlap { background:var(--acc); }
+
+  .window { border:1px solid var(--line); background:var(--panel2); border-radius:10px; padding:11px 12px; margin-top:9px; }
+  .window.partial { border-style:dashed; }
+  .window-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .window-head strong { font-size:14px; }
+  .dur { color:var(--acc); font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px; }
+  .zone-times { list-style:none; padding:0; margin:8px 0 0; display:flex; flex-direction:column; gap:4px; }
+  .zone-times li { display:flex; align-items:center; gap:7px; font-size:13px; flex-wrap:wrap; }
+  .zone-times .zname { font-weight:600; min-width:72px; overflow-wrap:anywhere; }
+  .zone-times .zrange { color:var(--mut); overflow-wrap:anywhere; }
+  .missing { color:var(--mut); font-size:12px; margin:7px 0 0; }
+  .section-intro { color:var(--mut); font-size:13px; margin:0 0 4px; }
+  .subhead { margin:16px 0 2px; font-size:12px; letter-spacing:.08em; color:var(--gold); text-transform:uppercase; }
+  .empty { color:var(--mut); font-size:13px; background:var(--panel2); border:1px dashed var(--line); border-radius:10px; padding:14px; text-align:center; }
+  .copy-note { color:var(--ok); font-size:12px; min-height:16px; margin:6px 0 0; }
+  footer { color:var(--mut); font-size:11px; text-align:center; margin-top:22px; line-height:1.6; }
+  @media (max-width:680px) { .form-grid { grid-template-columns:1fr 1fr; } .form-grid label:nth-child(2) { grid-column:1 / -1; } }
+  @media (max-width:480px) {
+    .rowlabel { width:72px; flex-basis:72px; }
+    .tick.minor { display:none; }
+    .person { gap:8px; }
+    .who { flex:1 1 calc(100% - 22px); order:1; }
+    .person .dot { order:0; }
+    .person .mini { flex:1 1 42%; order:2; }
+    .person .mini { gap:4px; }
+    .person .mini input { width:100%; padding:6px 4px; font-size:12.5px; }
+    .icon-btn { order:3; }
+  }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">Daily build · time zones</p>
+    <h1>Find the hour that works everywhere.</h1>
+    <p class="lede">Add the people in the meeting, set each one's local working hours, and see every overlapping window across the next 48 hours.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="people-h">
+    <div class="panel-head">
+      <h2 id="people-h">People &amp; working hours</h2>
+      <span class="hint">Hours are local to each person</span>
+    </div>
+
+    <form id="addForm" novalidate>
+      <div class="form-grid">
+        <label>Name
+          <input id="fName" name="name" type="text" placeholder="e.g. Ada" autocomplete="off" maxlength="40">
+        </label>
+        <label>Time zone (IANA)
+          <input id="fTz" name="tz" type="text" list="tzList" placeholder="Africa/Lagos" autocomplete="off" maxlength="64" spellcheck="false">
+        </label>
+        <label>From
+          <input id="fStart" name="start" type="time" value="09:00">
+        </label>
+        <label>To
+          <input id="fEnd" name="end" type="time" value="17:00">
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="submit">Add person</button>
+        <span class="hint">Try Europe/London, America/New_York, Asia/Tokyo</span>
+      </div>
+      <p class="error" id="formError" role="alert" hidden></p>
+    </form>
+    <datalist id="tzList"></datalist>
+
+    <ul class="people" id="peopleList" aria-label="People and their working hours"></ul>
+    <p class="error" id="peopleError" role="alert" hidden></p>
+
+    <div class="actions">
+      <button class="btn ghost" id="resetBtn" type="button">Reset example</button>
+      <button class="btn ghost" id="clearBtn" type="button">Clear all</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="timeline-h">
+    <div class="panel-head">
+      <h2 id="timeline-h">Next 48 hours</h2>
+      <span class="hint" id="anchorHint"></span>
+    </div>
+    <div class="timeline" id="timeline">
+      <div class="axis" id="axis"></div>
+      <div class="rows" id="rows"></div>
+    </div>
+    <div class="legend">
+      <span><i class="sw person"></i>Each person's working hours (UTC axis)</span>
+      <span><i class="sw overlap"></i>Everyone available</span>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="windows-h">
+    <div class="panel-head">
+      <h2 id="windows-h">Suggested windows</h2>
+      <button class="btn" id="copyBtn" type="button">Copy suggested times</button>
+    </div>
+    <p class="copy-note" id="copyNote" role="status" aria-live="polite"></p>
+    <div id="windows"></div>
+  </section>
+
+  <footer>30-minute precision · times use each zone's real offset (DST included) · saved only in this browser</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'timeoverlap.v1';
+  var STEP_MIN = 30;
+  var STEP_MS = STEP_MIN * 60 * 1000;
+  var SLOTS = 96; // 48 hours
+  var MAX_PEOPLE = 12;
+  var COLORS = ['#ff5c35', '#3ddc97', '#f5c451', '#6aa9ff', '#d580ff', '#ff8fa3', '#59d1d8', '#b6e36a', '#ffa94d', '#8da2ff', '#e879f9', '#7dd3a8'];
+  var EXAMPLES = [
+    { name: 'Lagos', tz: 'Africa/Lagos', start: '09:00', end: '17:00' },
+    { name: 'London', tz: 'Europe/London', start: '09:00', end: '17:00' },
+    { name: 'New York', tz: 'America/New_York', start: '09:00', end: '17:00' }
+  ];
+
+  var people = [];
+  var currentStart = 0;
+  var view = { windows: [], partial: [], partialMax: 0, totalPeople: 0 };
+
+  /* ---------- time zone helpers ---------- */
+  function validateTimeZone(tz) {
+    if (typeof tz !== 'string' || !tz.trim()) return false;
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: tz.trim() });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function parseHours(value) {
+    if (typeof value !== 'string') return null;
+    var m = value.trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    var h = Number(m[1]), min = Number(m[2]);
+    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+    return h * 60 + min;
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  var fmtCache = {};
+  function getFmt(tz) {
+    if (!fmtCache[tz]) {
+      fmtCache[tz] = new Intl.DateTimeFormat('en-GB', {
+        timeZone: tz, weekday: 'short', day: '2-digit', month: 'short',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      });
+    }
+    return fmtCache[tz];
+  }
+
+  function localParts(ms, tz) {
+    var out = {};
+    getFmt(tz).formatToParts(new Date(ms)).forEach(function (p) { out[p.type] = p.value; });
+    return out;
+  }
+
+  function localMinutesAt(ms, tz) {
+    var p = localParts(ms, tz);
+    return Number(p.hour) * 60 + Number(p.minute);
+  }
+
+  function offsetLabel(tz) {
+    try {
+      var parts = new Intl.DateTimeFormat('en', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(new Date());
+      for (var i = 0; i < parts.length; i++) if (parts[i].type === 'timeZoneName') return parts[i].value.replace('GMT', 'UTC');
+    } catch (e) { /* ignore */ }
+    return '';
+  }
+
+  function formatLocalSpan(startMs, endMs, tz) {
+    var a = localParts(startMs, tz), b = localParts(endMs, tz);
+    var sameDay = a.weekday === b.weekday && a.day === b.day && a.month === b.month;
+    if (sameDay) return a.weekday + ' ' + a.day + ' ' + a.month + ', ' + a.hour + ':' + a.minute + '–' + b.hour + ':' + b.minute;
+    return a.weekday + ' ' + a.day + ' ' + a.month + ' ' + a.hour + ':' + a.minute + ' – ' + b.weekday + ' ' + b.day + ' ' + b.month + ' ' + b.hour + ':' + b.minute;
+  }
+
+  function formatUtcSpan(startMs, endMs) {
+    var a = localParts(startMs, 'UTC'), b = localParts(endMs, 'UTC');
+    var sameDay = a.weekday === b.weekday && a.day === b.day && a.month === b.month;
+    if (sameDay) return a.weekday + ' ' + a.day + ' ' + a.month + ', ' + a.hour + ':' + a.minute + '–' + b.hour + ':' + b.minute + ' UTC';
+    return a.weekday + ' ' + a.day + ' ' + a.month + ' ' + a.hour + ':' + a.minute + ' – ' + b.weekday + ' ' + b.day + ' ' + b.month + ' ' + b.hour + ':' + b.minute + ' UTC';
+  }
+
+  function utcTick(ms) {
+    var p = localParts(ms, 'UTC');
+    return p.weekday + ' ' + p.hour + ':' + p.minute;
+  }
+
+  function formatDuration(mins) {
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (h && m) return h + 'h ' + m + 'm';
+    if (h) return h + 'h';
+    return m + 'm';
+  }
+
+  /* ---------- core calculations (pure) ---------- */
+  function isAvailable(person, ms) {
+    var a = parseHours(person.start), b = parseHours(person.end);
+    if (a === null || b === null || a >= b) return false;
+    var mins = localMinutesAt(ms, person.tz);
+    return mins >= a && mins < b;
+  }
+
+  function computeAvailability(list, startMs) {
+    var rows = list.map(function () { return new Array(SLOTS).fill(false); });
+    var all = new Array(SLOTS).fill(list.length > 0);
+    for (var s = 0; s < SLOTS; s++) {
+      var mid = startMs + s * STEP_MS + STEP_MS / 2;
+      for (var i = 0; i < list.length; i++) {
+        var ok = isAvailable(list[i], mid);
+        rows[i][s] = ok;
+        if (!ok) all[s] = false;
+      }
+    }
+    return { rows: rows, all: all };
+  }
+
+  function mergeSlots(flags) {
+    var out = [], s = 0;
+    while (s < SLOTS) {
+      if (!flags[s]) { s++; continue; }
+      var e = s;
+      while (e + 1 < SLOTS && flags[e + 1]) e++;
+      out.push({ fromSlot: s, toSlot: e + 1 });
+      s = e + 1;
+    }
+    return out;
+  }
+
+  function computeWindows(list, startMs) {
+    var avail = computeAvailability(list, startMs);
+    return mergeSlots(avail.all).map(function (seg) {
+      return { startMs: startMs + seg.fromSlot * STEP_MS, endMs: startMs + seg.toSlot * STEP_MS, durationMin: (seg.toSlot - seg.fromSlot) * STEP_MIN };
+    });
+  }
+
+  function computeBestPartial(list, startMs) {
+    var avail = computeAvailability(list, startMs);
+    var counts = new Array(SLOTS).fill(0);
+    var max = 0;
+    for (var s = 0; s < SLOTS; s++) {
+      var c = 0;
+      for (var i = 0; i < list.length; i++) if (avail.rows[i][s]) c++;
+      counts[s] = c;
+      if (c > max) max = c;
+    }
+    if (max === 0 || max >= list.length) return { windows: [], max: 0 };
+    var flags = counts.map(function (c) { return c === max; });
+    var windows = mergeSlots(flags).map(function (seg) {
+      var available = [], missing = [];
+      for (var i = 0; i < list.length; i++) {
+        if (avail.rows[i][seg.fromSlot]) available.push(list[i].name);
+        else missing.push(list[i].name);
+      }
+      return {
+        startMs: startMs + seg.fromSlot * STEP_MS,
+        endMs: startMs + seg.toSlot * STEP_MS,
+        durationMin: (seg.toSlot - seg.fromSlot) * STEP_MIN,
+        available: available,
+        missing: missing
+      };
+    });
+    return { windows: windows, max: max };
+  }
+
+  function buildCopyText(list, startMs, windows, partial, partialMax) {
+    if (!list.length) return '';
+    var lines = ['Meeting overlap — next 48 hours (30-minute precision)'];
+    if (windows.length) {
+      windows.forEach(function (w) {
+        lines.push('• ' + formatUtcSpan(w.startMs, w.endMs) + ' (' + formatDuration(w.durationMin) + ')');
+        list.forEach(function (p) {
+          lines.push('    ' + p.name + ' (' + p.tz + '): ' + formatLocalSpan(w.startMs, w.endMs, p.tz));
+        });
+      });
+    } else {
+      lines.push('No full overlap in the next 48 hours.');
+      if (partial.length) {
+        lines.push('Best partial windows (' + partialMax + ' of ' + list.length + ' available):');
+        partial.forEach(function (w) {
+          lines.push('• ' + formatUtcSpan(w.startMs, w.endMs) + ' (' + formatDuration(w.durationMin) + ') — available: ' + w.available.join(', ') + '; missing: ' + w.missing.join(', '));
+        });
+      }
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  /* ---------- state ---------- */
+  function makeId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function normalizePerson(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var name = typeof raw.name === 'string' ? raw.name.trim() : '';
+    var tz = typeof raw.tz === 'string' ? raw.tz.trim() : '';
+    var start = typeof raw.start === 'string' ? raw.start.trim() : '';
+    var end = typeof raw.end === 'string' ? raw.end.trim() : '';
+    if (!name || !validateTimeZone(tz)) return null;
+    var a = parseHours(start), b = parseHours(end);
+    if (a === null || b === null || a >= b) return null;
+    return { id: typeof raw.id === 'string' && raw.id ? raw.id : makeId(), name: name.slice(0, 40), tz: tz, start: pad(Math.floor(a / 60)) + ':' + pad(a % 60), end: pad(Math.floor(b / 60)) + ':' + pad(b % 60) };
+  }
+
+  function examplePeople() {
+    return EXAMPLES.map(function (e) { return { id: makeId(), name: e.name, tz: e.tz, start: e.start, end: e.end }; });
+  }
+
+  function loadPeople() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw !== null) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.people)) {
+          var out = [];
+          for (var i = 0; i < parsed.people.length && out.length < MAX_PEOPLE; i++) {
+            var p = normalizePerson(parsed.people[i]);
+            if (p) out.push(p);
+          }
+          return out;
+        }
+      }
+    } catch (e) { /* corrupt storage falls back to example */ }
+    return examplePeople();
+  }
+
+  function savePeople() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ people: people.map(function (p) { return { name: p.name, tz: p.tz, start: p.start, end: p.end }; }) }));
+    } catch (e) { /* storage unavailable: app still works */ }
+  }
+
+  /* ---------- element refs ---------- */
+  var el = {
+    form: document.getElementById('addForm'),
+    fName: document.getElementById('fName'),
+    fTz: document.getElementById('fTz'),
+    fStart: document.getElementById('fStart'),
+    fEnd: document.getElementById('fEnd'),
+    formError: document.getElementById('formError'),
+    peopleList: document.getElementById('peopleList'),
+    peopleError: document.getElementById('peopleError'),
+    resetBtn: document.getElementById('resetBtn'),
+    clearBtn: document.getElementById('clearBtn'),
+    anchorHint: document.getElementById('anchorHint'),
+    axis: document.getElementById('axis'),
+    rows: document.getElementById('rows'),
+    windows: document.getElementById('windows'),
+    copyBtn: document.getElementById('copyBtn'),
+    copyNote: document.getElementById('copyNote'),
+    tzList: document.getElementById('tzList')
+  };
+
+  function showError(node, msg) {
+    if (!msg) { node.hidden = true; node.textContent = ''; return; }
+    node.textContent = msg;
+    node.hidden = false;
+  }
+
+  /* ---------- render: people list ---------- */
+  function renderPeople() {
+    el.peopleList.textContent = '';
+    if (!people.length) {
+      var li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = 'No people yet. Add someone above, or reset the example.';
+      el.peopleList.appendChild(li);
+      return;
+    }
+    people.forEach(function (p, idx) {
+      var color = COLORS[idx % COLORS.length];
+      var li = document.createElement('li');
+      li.className = 'person';
+      li.dataset.id = p.id;
+
+      var dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = color;
+
+      var who = document.createElement('div');
+      who.className = 'who';
+      var strong = document.createElement('strong');
+      strong.textContent = p.name;
+      var small = document.createElement('small');
+      var off = offsetLabel(p.tz);
+      small.textContent = p.tz + (off ? ' · ' + off : '');
+      who.appendChild(strong); who.appendChild(small);
+
+      li.appendChild(dot);
+      li.appendChild(who);
+
+      ['start', 'end'].forEach(function (field) {
+        var label = document.createElement('label');
+        label.className = 'mini';
+        label.textContent = field === 'start' ? 'From' : 'To';
+        var input = document.createElement('input');
+        input.type = 'time';
+        input.value = p[field];
+        input.dataset.field = field;
+        input.setAttribute('aria-label', p.name + (field === 'start' ? ' start time (local)' : ' end time (local)'));
+        input.addEventListener('change', function () { onEditHours(p.id, field, input); });
+        label.appendChild(input);
+        li.appendChild(label);
+      });
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'icon-btn';
+      del.setAttribute('aria-label', 'Remove ' + p.name);
+      del.textContent = '✕';
+      del.addEventListener('click', function () { removePerson(p.id); });
+      li.appendChild(del);
+
+      el.peopleList.appendChild(li);
+    });
+  }
+
+  function onEditHours(id, field, input) {
+    var person = people.filter(function (p) { return p.id === id; })[0];
+    if (!person) return;
+    var value = input.value;
+    var parsed = parseHours(value);
+    if (parsed === null) {
+      input.value = person[field];
+      showError(el.peopleError, 'Enter working hours as HH:MM (for example 09:00).');
+      return;
+    }
+    var nextStart = field === 'start' ? value : person.start;
+    var nextEnd = field === 'end' ? value : person.end;
+    var a = parseHours(nextStart), b = parseHours(nextEnd);
+    if (a === null || b === null || a >= b) {
+      input.value = person[field];
+      showError(el.peopleError, 'Working hours must end after they start (overnight shifts aren\u2019t supported).');
+      return;
+    }
+    showError(el.peopleError, '');
+    person[field] = pad(Math.floor(parsed / 60)) + ':' + pad(parsed % 60);
+    savePeople();
+    renderTimeline();
+    renderWindows();
+  }
+
+  function removePerson(id) {
+    var idx = -1;
+    for (var i = 0; i < people.length; i++) if (people[i].id === id) { idx = i; break; }
+    if (idx === -1) return;
+    var name = people[idx].name;
+    people.splice(idx, 1);
+    showError(el.peopleError, '');
+    savePeople();
+    renderAll();
+    el.copyNote.textContent = 'Removed ' + name + '.';
+  }
+
+  /* ---------- render: timeline ---------- */
+  function renderTimeline() {
+    currentStart = Math.ceil(Date.now() / STEP_MS) * STEP_MS;
+    var startMs = currentStart;
+    var ap = localParts(startMs, 'UTC');
+    el.anchorHint.textContent = 'From ' + ap.weekday + ' ' + ap.day + ' ' + ap.month + ' ' + ap.hour + ':' + ap.minute + ' UTC · 30-min slots';
+
+    // axis
+    el.axis.textContent = '';
+    var axisRow = document.createElement('div');
+    axisRow.className = 'trow';
+    var axisLabel = document.createElement('div');
+    axisLabel.className = 'rowlabel';
+    axisLabel.textContent = 'UTC';
+    var axisTrack = document.createElement('div');
+    axisTrack.className = 'track';
+    [0, 24, 48, 72, 96].forEach(function (slot, i) {
+      var tick = document.createElement('span');
+      tick.className = 'tick' + (i === 0 ? ' first' : i === 4 ? ' last' : '') + (i === 1 || i === 3 ? ' minor' : '');
+      tick.style.left = (slot / SLOTS * 100) + '%';
+      tick.textContent = utcTick(startMs + slot * STEP_MS);
+      axisTrack.appendChild(tick);
+    });
+    axisRow.appendChild(axisLabel);
+    axisRow.appendChild(axisTrack);
+    el.axis.appendChild(axisRow);
+
+    // rows
+    el.rows.textContent = '';
+    if (!people.length) {
+      var empty = document.createElement('p');
+      empty.className = 'none-note';
+      empty.textContent = 'Add at least one person to draw the timeline.';
+      el.rows.appendChild(empty);
+      return;
+    }
+
+    var avail = computeAvailability(people, startMs);
+    people.forEach(function (p, i) {
+      var row = document.createElement('div');
+      row.className = 'trow';
+      var color = COLORS[i % COLORS.length];
+      var label = document.createElement('div');
+      label.className = 'rowlabel';
+      var dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = color;
+      var nameSpan = document.createElement('span');
+      nameSpan.className = 'rname';
+      nameSpan.textContent = p.name;
+      label.appendChild(dot); label.appendChild(nameSpan);
+      var track = document.createElement('div');
+      track.className = 'track';
+      mergeSlots(avail.rows[i]).forEach(function (seg) {
+        var bar = document.createElement('div');
+        bar.className = 'bar personbar';
+        bar.style.setProperty('--bcolor', color);
+        bar.style.left = (seg.fromSlot / SLOTS * 100) + '%';
+        bar.style.width = ((seg.toSlot - seg.fromSlot) / SLOTS * 100) + '%';
+        bar.title = p.name + ': ' + formatUtcSpan(startMs + seg.fromSlot * STEP_MS, startMs + seg.toSlot * STEP_MS);
+        track.appendChild(bar);
+      });
+      row.appendChild(label);
+      row.appendChild(track);
+      el.rows.appendChild(row);
+    });
+
+    var overRow = document.createElement('div');
+    overRow.className = 'trow overlap-row';
+    var overLabel = document.createElement('div');
+    overLabel.className = 'rowlabel';
+    var overName = document.createElement('span');
+    overName.className = 'rname';
+    overName.textContent = 'Overlap';
+    overLabel.appendChild(overName);
+    var overTrack = document.createElement('div');
+    overTrack.className = 'track';
+    var overSegs = mergeSlots(avail.all);
+    if (!overSegs.length) {
+      var note = document.createElement('span');
+      note.className = 'none-note';
+      note.style.position = 'absolute';
+      note.style.left = '8px';
+      note.style.top = '2px';
+      note.textContent = 'No full overlap in the next 48 hours';
+      overTrack.appendChild(note);
+    } else {
+      overSegs.forEach(function (seg) {
+        var bar = document.createElement('div');
+        bar.className = 'bar overlapbar';
+        bar.style.left = (seg.fromSlot / SLOTS * 100) + '%';
+        bar.style.width = ((seg.toSlot - seg.fromSlot) / SLOTS * 100) + '%';
+        bar.title = 'Everyone available: ' + formatUtcSpan(startMs + seg.fromSlot * STEP_MS, startMs + seg.toSlot * STEP_MS);
+        overTrack.appendChild(bar);
+      });
+    }
+    overRow.appendChild(overLabel);
+    overRow.appendChild(overTrack);
+    el.rows.appendChild(overRow);
+  }
+
+  /* ---------- render: windows ---------- */
+  function renderWindows() {
+    var startMs = currentStart || Math.ceil(Date.now() / STEP_MS) * STEP_MS;
+    el.windows.textContent = '';
+    el.copyNote.textContent = '';
+    view = { windows: [], partial: [], partialMax: 0, totalPeople: people.length };
+
+    if (!people.length) {
+      var empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = 'Add at least one person to see meeting windows.';
+      el.windows.appendChild(empty);
+      el.copyBtn.disabled = true;
+      return;
+    }
+
+    view.windows = computeWindows(people, startMs);
+    if (!view.windows.length && people.length > 1) {
+      var best = computeBestPartial(people, startMs);
+      view.partial = best.windows;
+      view.partialMax = best.max;
+    }
+
+    function windowCard(w, partial) {
+      var card = document.createElement('article');
+      card.className = 'window' + (partial ? ' partial' : '');
+      var head = document.createElement('div');
+      head.className = 'window-head';
+      var strong = document.createElement('strong');
+      strong.textContent = formatUtcSpan(w.startMs, w.endMs);
+      var dur = document.createElement('span');
+      dur.className = 'dur';
+      dur.textContent = formatDuration(w.durationMin);
+      head.appendChild(strong); head.appendChild(dur);
+      card.appendChild(head);
+
+      if (partial) {
+        var miss = document.createElement('p');
+        miss.className = 'missing';
+        miss.textContent = w.available.length + ' of ' + people.length + ' available · Missing: ' + w.missing.join(', ');
+        card.appendChild(miss);
+      }
+
+      var ul = document.createElement('ul');
+      ul.className = 'zone-times';
+      people.forEach(function (p, i) {
+        var li = document.createElement('li');
+        var dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.style.background = COLORS[i % COLORS.length];
+        var zn = document.createElement('span');
+        zn.className = 'zname';
+        zn.textContent = p.name;
+        var zr = document.createElement('span');
+        zr.className = 'zrange';
+        zr.textContent = formatLocalSpan(w.startMs, w.endMs, p.tz) + ' (' + p.tz + ')';
+        li.appendChild(dot); li.appendChild(zn); li.appendChild(zr);
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+      return card;
+    }
+
+    if (view.windows.length) {
+      var intro = document.createElement('p');
+      intro.className = 'section-intro';
+      intro.textContent = view.windows.length + (view.windows.length === 1 ? ' window' : ' windows') + ' in the next 48 hours where everyone is available.';
+      el.windows.appendChild(intro);
+      view.windows.forEach(function (w) { el.windows.appendChild(windowCard(w, false)); });
+      el.copyBtn.disabled = false;
+    } else {
+      var none = document.createElement('p');
+      none.className = 'empty';
+      none.textContent = people.length === 1
+        ? 'This person has no working hours in the next 48 hours.'
+        : 'No window in the next 48 hours where everyone is available.';
+      el.windows.appendChild(none);
+      if (view.partial.length) {
+        var sub = document.createElement('p');
+        sub.className = 'subhead';
+        sub.textContent = 'Best partial windows · ' + view.partialMax + ' of ' + people.length;
+        el.windows.appendChild(sub);
+        view.partial.slice(0, 4).forEach(function (w) { el.windows.appendChild(windowCard(w, true)); });
+        el.copyBtn.disabled = false;
+      } else {
+        el.copyBtn.disabled = true;
+      }
+    }
+  }
+
+  function renderAll() {
+    renderPeople();
+    renderTimeline();
+    renderWindows();
+  }
+
+  /* ---------- add form ---------- */
+  el.form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    showError(el.formError, '');
+    var name = el.fName.value.trim();
+    var tz = el.fTz.value.trim();
+    var start = el.fStart.value;
+    var end = el.fEnd.value;
+
+    if (!name) { showError(el.formError, 'Enter a name for this person.'); el.fName.focus(); return; }
+    if (people.some(function (p) { return p.name.toLowerCase() === name.toLowerCase(); })) {
+      showError(el.formError, 'There\u2019s already a person named ' + name + '.');
+      el.fName.focus();
+      return;
+    }
+    if (!tz) { showError(el.formError, 'Enter a time zone (for example Africa/Lagos).'); el.fTz.focus(); return; }
+    if (!validateTimeZone(tz)) {
+      showError(el.formError, 'Unknown time zone "' + tz + '". Use an IANA name such as Africa/Lagos.');
+      el.fTz.focus();
+      return;
+    }
+    var a = parseHours(start), b = parseHours(end);
+    if (a === null || b === null) {
+      showError(el.formError, 'Enter working hours as HH:MM (for example 09:00).');
+      return;
+    }
+    if (a >= b) {
+      showError(el.formError, 'Working hours must end after they start (overnight shifts aren\u2019t supported).');
+      return;
+    }
+    if (people.length >= MAX_PEOPLE) {
+      showError(el.formError, 'You can compare up to ' + MAX_PEOPLE + ' people at once.');
+      return;
+    }
+
+    people.push({ id: makeId(), name: name.slice(0, 40), tz: tz, start: pad(Math.floor(a / 60)) + ':' + pad(a % 60), end: pad(Math.floor(b / 60)) + ':' + pad(b % 60) });
+    savePeople();
+    el.fName.value = '';
+    renderAll();
+    showError(el.peopleError, '');
+    el.copyNote.textContent = 'Added ' + name + '.';
+  });
+
+  el.resetBtn.addEventListener('click', function () {
+    people = examplePeople();
+    showError(el.formError, '');
+    showError(el.peopleError, '');
+    savePeople();
+    renderAll();
+    el.copyNote.textContent = 'Reset to the Lagos / London / New York example.';
+  });
+
+  el.clearBtn.addEventListener('click', function () {
+    people = [];
+    showError(el.formError, '');
+    showError(el.peopleError, '');
+    savePeople();
+    renderAll();
+    el.copyNote.textContent = '';
+  });
+
+  /* ---------- copy ---------- */
+  function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  el.copyBtn.addEventListener('click', function () {
+    var text = buildCopyText(people, currentStart, view.windows, view.partial, view.partialMax);
+    if (!text) return;
+    copyText(text).then(function (ok) {
+      el.copyNote.textContent = ok ? 'Copied suggested times to the clipboard.' : 'Couldn\u2019t copy automatically — select the times above and copy them manually.';
+    });
+  });
+
+  /* ---------- timezone suggestions ---------- */
+  function fillTimeZones() {
+    var zones = [];
+    try {
+      if (typeof Intl.supportedValuesOf === 'function') zones = Intl.supportedValuesOf('timeZone');
+    } catch (e) { /* ignore */ }
+    if (!zones.length) {
+      zones = ['UTC', 'Africa/Lagos', 'Africa/Johannesburg', 'Africa/Nairobi', 'Europe/London', 'Europe/Paris', 'America/New_York', 'America/Los_Angeles', 'America/Sao_Paulo', 'Asia/Dubai', 'Asia/Kolkata', 'Asia/Singapore', 'Asia/Tokyo', 'Australia/Sydney'];
+    }
+    var frag = document.createDocumentFragment();
+    zones.forEach(function (z) {
+      var opt = document.createElement('option');
+      opt.value = z;
+      frag.appendChild(opt);
+    });
+    el.tzList.appendChild(frag);
+  }
+
+  /* ---------- boot ---------- */
+  fillTimeZones();
+  people = loadPeople();
+  renderAll();
+
+  // keep timeline fresh if the page stays open past a 30-minute slot boundary
+  window.setInterval(function () {
+    var boundary = Math.ceil(Date.now() / STEP_MS) * STEP_MS;
+    if (boundary !== currentStart) {
+      renderTimeline();
+      renderWindows();
+    }
+  }, 60000);
+
+  window.__timeoverlap = {
+    STORE_KEY: STORE_KEY,
+    validateTimeZone: validateTimeZone,
+    parseHours: parseHours,
+    localMinutesAt: localMinutesAt,
+    computeAvailability: computeAvailability,
+    mergeSlots: mergeSlots,
+    computeWindows: computeWindows,
+    computeBestPartial: computeBestPartial,
+    buildCopyText: buildCopyText,
+    formatLocalSpan: formatLocalSpan,
+    formatUtcSpan: formatUtcSpan,
+    formatDuration: formatDuration,
+    formatCopy: function () { return buildCopyText(people, currentStart, view.windows, view.partial, view.partialMax); },
+    getState: function () {
+      return {
+        people: people.map(function (p) { return { id: p.id, name: p.name, tz: p.tz, start: p.start, end: p.end }; }),
+        startMs: currentStart,
+        windows: view.windows.slice(),
+        partial: view.partial.slice(),
+        partialMax: view.partialMax
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>

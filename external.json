@@ -178,5 +178,20 @@
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/dupehound",
     "liveUrl": "https://adeyanju-adeola24.github.io/dupehound/"
+  },
+  {
+    "slug": "churnmap",
+    "title": "churnmap",
+    "description": "Zero-dependency Node.js CLI that summarises a git repository's change hotspots from git log --numstat: per-file commits, added/deleted lines, top hotspots, author share. 65 tests.",
+    "tags": [
+      "cli",
+      "git",
+      "devtools",
+      "node"
+    ],
+    "date": "2026-12-25",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/churnmap",
+    "liveUrl": "https://adeyanju-adeola24.github.io/churnmap/"
   }
 ]
