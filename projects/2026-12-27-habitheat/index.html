@@ -1,0 +1,497 @@
+<!doctype html>
+<!-- Daily build: habitheat — Adeyanju Adeola — 2026-12-27 -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>habitheat — 12-week habit heatmap</title>
+<meta name="description" content="Track daily habits and see consistency as a 12-week heatmap. Tick off today or any past day, with streaks and a 30-day completion rate. Works offline.">
+<meta name="theme-color" content="#08090b">
+<style>
+  :root { --bg:#08090b; --panel:#101319; --panel2:#151a22; --line:#232936; --txt:#f2f5fa; --mut:#98a2b3; --acc:#ff5c35; --ok:#3ddc97; --cell:20px; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif; line-height:1.5; padding:22px 14px 48px; overflow-x:hidden; }
+  .wrap { max-width:900px; margin:0 auto; }
+  header { margin-bottom:18px; }
+  .kicker { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--acc); margin:0 0 8px; }
+  h1 { font-size:clamp(28px,6vw,44px); line-height:1.05; letter-spacing:-.02em; margin:0 0 8px; font-weight:800; }
+  .lede { color:var(--mut); font-size:15px; margin:0; max-width:62ch; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:14px; }
+  .panel-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+  h2 { font-size:14px; letter-spacing:.05em; text-transform:uppercase; margin:0; font-weight:700; }
+  .hint { color:var(--mut); font-size:12px; margin:0; }
+  .btn { background:var(--acc); color:#0c0705; border:none; border-radius:9px; padding:9px 14px; font:inherit; font-size:13px; font-weight:800; cursor:pointer; white-space:nowrap; transition:filter .15s; }
+  .btn:hover { filter:brightness(1.08); }
+  .btn.ghost { background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:600; }
+  .btn.ghost:hover { border-color:var(--acc); filter:none; }
+  .btn.small { padding:6px 10px; font-size:12px; }
+  .btn.danger { border-color:#ff6b6b; color:#ffb3b3; }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+  [hidden] { display:none !important; }
+
+  .add-form { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .add-form input { flex:1 1 180px; min-width:0; background:var(--panel2); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:9px 10px; font:inherit; font-size:14px; }
+  .error { color:#ff9a9a; background:rgba(255,92,92,.09); border:1px solid rgba(255,92,92,.35); border-radius:8px; padding:8px 10px; font-size:13px; margin:10px 0 0; }
+  .presets { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  .presets span { color:var(--mut); font-size:11px; margin-right:2px; }
+  .chip { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px; color:var(--mut); background:transparent; border:1px solid var(--line); border-radius:99px; padding:5px 10px; cursor:pointer; }
+  .chip:hover { border-color:var(--acc); color:var(--txt); }
+
+  .checklist { display:flex; flex-direction:column; gap:7px; }
+  .check-row { display:flex; align-items:center; gap:8px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:8px 10px; flex-wrap:wrap; }
+  .check { display:flex; align-items:center; gap:9px; flex:1 1 140px; min-width:0; cursor:pointer; }
+  .check input { width:18px; height:18px; margin:0; accent-color:var(--acc); flex:0 0 auto; cursor:pointer; }
+  .cname { font-size:14px; overflow-wrap:anywhere; }
+  .check input:checked + .cname { color:var(--mut); text-decoration:line-through; }
+  .streak { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10.5px; color:var(--ok); white-space:nowrap; }
+  .icon-btn { background:transparent; border:1px solid var(--line); color:var(--mut); border-radius:7px; width:28px; height:28px; cursor:pointer; font-size:12px; line-height:1; flex:0 0 auto; }
+  .icon-btn:hover { border-color:#ff6b6b; color:#ff9a9a; }
+  .empty { color:var(--mut); font-size:13px; margin:2px 0; }
+
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; }
+  .stat { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 9px; min-width:0; }
+  .stat b { display:block; font-size:20px; line-height:1.1; font-weight:800; }
+  .stat span { display:block; color:var(--mut); font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; margin-top:3px; }
+
+  .heat-scroll { overflow-x:auto; padding-bottom:2px; }
+  .heat-months { display:grid; grid-template-columns:repeat(12, var(--cell)); gap:3px; margin-left:32px; margin-bottom:4px; height:12px; }
+  .heat-months span { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:9px; color:var(--mut); white-space:nowrap; overflow:visible; pointer-events:none; }
+  .heat-body { display:flex; gap:6px; }
+  .heat-days { display:grid; grid-template-rows:repeat(7, var(--cell)); gap:3px; width:26px; flex:0 0 26px; }
+  .heat-days span { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:9px; color:var(--mut); line-height:var(--cell); visibility:hidden; }
+  .heat-days span:nth-child(2n) { visibility:visible; }
+  .heat { display:grid; grid-auto-flow:column; grid-template-rows:repeat(7, var(--cell)); grid-auto-columns:var(--cell); gap:3px; }
+  .cell { width:var(--cell); height:var(--cell); padding:0; border:1px solid rgba(255,255,255,.06); border-radius:3px; background:#1a202b; cursor:pointer; }
+  .cell.l1 { background:rgba(255,92,53,.28); }
+  .cell.l2 { background:rgba(255,92,53,.48); }
+  .cell.l3 { background:rgba(255,92,53,.72); }
+  .cell.l4 { background:var(--acc); }
+  .cell.future { background:transparent; border-color:rgba(255,255,255,.04); cursor:default; }
+  .cell.today { box-shadow:0 0 0 1px rgba(255,255,255,.55); }
+  .cell.sel { outline:2px solid #fff; outline-offset:1px; }
+  .cell:not(.future):hover { border-color:#fff; }
+  .legend { display:flex; align-items:center; gap:5px; margin-top:10px; color:var(--mut); font-size:11px; flex-wrap:wrap; }
+  .legend i { width:11px; height:11px; border-radius:2px; display:inline-block; border:1px solid rgba(255,255,255,.08); }
+  .legend .l0 { background:#1a202b; } .legend .l1 { background:rgba(255,92,53,.28); }
+  .legend .l2 { background:rgba(255,92,53,.48); } .legend .l3 { background:rgba(255,92,53,.72); } .legend .l4 { background:var(--acc); }
+  .legend .gap { width:8px; }
+  .heat-note { margin-top:10px; }
+  footer { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:18px; color:var(--mut); font-size:11px; }
+  @media (max-width:600px) { :root { --cell:13px; } .stats { grid-template-columns:repeat(2,1fr); } .heat-months { margin-left:30px; } .heat-body { gap:5px; } .heat-days { width:24px; flex-basis:24px; } }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">Daily build · 2026-12-27 · data</p>
+    <h1>habitheat</h1>
+    <p class="lede">Track daily habits and see your consistency as a 12-week heatmap. Tick off today, or tap any earlier day to fill in what you did.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="today-h">
+    <div class="panel-head">
+      <h2 id="today-h">Today · <span id="todayLabel"></span></h2>
+      <p class="hint" id="todayProgress"></p>
+    </div>
+    <div id="todayList" class="checklist"></div>
+    <form id="addForm" class="add-form" autocomplete="off">
+      <label class="sr-only" for="habitInput" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">New habit</label>
+      <input id="habitInput" maxlength="40" placeholder="Add a habit — e.g. Read 10 pages" aria-label="New habit">
+      <button class="btn" type="submit">Add habit</button>
+    </form>
+    <p id="habitError" class="error" role="alert" hidden></p>
+    <div class="presets" id="presets" aria-label="Suggested habits">
+      <span>Try:</span>
+      <button class="chip" type="button" data-name="Drink 8 glasses of water">Drink water</button>
+      <button class="chip" type="button" data-name="Read 10 pages">Read 10 pages</button>
+      <button class="chip" type="button" data-name="Walk 20 minutes">Walk 20 minutes</button>
+      <button class="chip" type="button" data-name="Sleep by 11pm">Sleep by 11pm</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="map-h">
+    <div class="panel-head">
+      <h2 id="map-h">Last 12 weeks</h2>
+      <p class="hint" id="rangeLabel"></p>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><b id="statToday">—</b><span>Today</span></div>
+      <div class="stat"><b id="statStreak">0</b><span>Current streak</span></div>
+      <div class="stat"><b id="statBest">0</b><span>Best streak</span></div>
+      <div class="stat"><b id="statRate">—</b><span>30-day rate</span></div>
+    </div>
+    <div class="heat-scroll">
+      <div class="heat-months" id="heatMonths" aria-hidden="true"></div>
+      <div class="heat-body">
+        <div class="heat-days" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div class="heat" id="heat" role="group" aria-label="Habit completion by day"></div>
+      </div>
+    </div>
+    <div class="legend" aria-hidden="true">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More <span class="gap"></span> A full day means every habit was done.</div>
+    <p class="hint heat-note">Streaks count full days — every habit ticked. Tap a square to open that day.</p>
+  </section>
+
+  <section class="panel" id="dayPanel" aria-labelledby="day-h" hidden>
+    <div class="panel-head">
+      <h2 id="day-h">Selected day · <span id="selLabel"></span></h2>
+      <button id="backToday" class="btn ghost small" type="button">Back to today</button>
+    </div>
+    <div id="dayList" class="checklist"></div>
+    <p id="dayNote" class="hint heat-note"></p>
+  </section>
+
+  <footer>
+    <span>Saved only in this browser (localStorage). Works offline.</span>
+    <button id="clearAll" class="btn ghost small" type="button">Clear all data</button>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const KEY = 'habitheat:v1';
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, '0');
+  const dateKey = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parseKey = (k) => { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+  const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
+  const TODAY = dateKey(new Date());
+
+  function fresh() { return { habits: [], log: {} }; }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return fresh();
+      const p = JSON.parse(raw);
+      if (!p || !Array.isArray(p.habits) || !p.log || typeof p.log !== 'object') return fresh();
+      const seen = new Set();
+      const habits = [];
+      for (const h of p.habits) {
+        if (!h || typeof h.id !== 'string' || typeof h.name !== 'string') continue;
+        const name = h.name.trim().slice(0, 40);
+        if (!name || seen.has(h.id)) continue;
+        seen.add(h.id);
+        habits.push({ id: h.id, name });
+        if (habits.length === 12) break;
+      }
+      const log = {};
+      for (const k of Object.keys(p.log)) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+        const v = p.log[k];
+        if (!v || typeof v !== 'object') continue;
+        const o = {};
+        for (const id of Object.keys(v)) if (v[id] === true && seen.has(id)) o[id] = true;
+        if (Object.keys(o).length) log[k] = o;
+      }
+      return { habits, log };
+    } catch { return fresh(); }
+  }
+
+  let state = load();
+  let selected = TODAY;
+  let pendingClear = null;
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+  const uid = () => 'h' + Math.random().toString(36).slice(2, 7) + Date.now().toString(36).slice(-3);
+
+  function addHabit(raw) {
+    const name = String(raw || '').trim().replace(/\s+/g, ' ');
+    if (!name) throw new Error('Type a habit name first.');
+    if (name.length > 40) throw new Error('Keep the habit name to 40 characters or fewer.');
+    if (state.habits.length >= 12) throw new Error('You can track up to 12 habits at once.');
+    if (state.habits.some((h) => h.name.toLowerCase() === name.toLowerCase())) throw new Error('"' + name + '" is already on your list.');
+    const h = { id: uid(), name };
+    state.habits.push(h);
+    save();
+    return h;
+  }
+
+  function removeHabit(id) {
+    state.habits = state.habits.filter((h) => h.id !== id);
+    for (const k of Object.keys(state.log)) {
+      delete state.log[k][id];
+      if (!Object.keys(state.log[k]).length) delete state.log[k];
+    }
+    save();
+  }
+
+  function isDone(date, id) { return !!(state.log[date] && state.log[date][id]); }
+
+  function setDone(date, id, on) {
+    if (!state.habits.some((h) => h.id === id)) return;
+    if (on) {
+      if (!state.log[date]) state.log[date] = {};
+      state.log[date][id] = true;
+    } else if (state.log[date]) {
+      delete state.log[date][id];
+      if (!Object.keys(state.log[date]).length) delete state.log[date];
+    }
+    save();
+  }
+
+  function toggle(date, id) { setDone(date, id, !isDone(date, id)); }
+
+  function complete(date) {
+    if (!state.habits.length) return false;
+    const day = state.log[date];
+    if (!day) return false;
+    return state.habits.every((h) => day[h.id] === true);
+  }
+
+  function countDone(date) {
+    const day = state.log[date];
+    if (!day) return 0;
+    return state.habits.filter((h) => day[h.id] === true).length;
+  }
+
+  function streakForHabit(id, endKey) {
+    let d = parseKey(endKey);
+    if (!isDone(dateKey(d), id)) d = addDays(d, -1);
+    let n = 0;
+    while (isDone(dateKey(d), id)) { n++; d = addDays(d, -1); }
+    return n;
+  }
+
+  function currentStreak() {
+    if (!state.habits.length) return 0;
+    let d = parseKey(TODAY);
+    if (!complete(TODAY)) d = addDays(d, -1);
+    let n = 0;
+    while (complete(dateKey(d))) { n++; d = addDays(d, -1); }
+    return n;
+  }
+
+  function bestStreak() {
+    if (!state.habits.length) return 0;
+    const days = Object.keys(state.log).filter((k) => k <= TODAY && complete(k)).sort();
+    let best = 0, run = 0, prev = null;
+    for (const k of days) {
+      if (prev && dateKey(addDays(parseKey(prev), 1)) === k) run++;
+      else run = 1;
+      if (run > best) best = run;
+      prev = k;
+    }
+    return best;
+  }
+
+  function rate30() {
+    if (!state.habits.length) return 0;
+    let done = 0;
+    const end = parseKey(TODAY);
+    for (let i = 0; i < 30; i++) if (complete(dateKey(addDays(end, -i)))) done++;
+    return Math.round((done / 30) * 100);
+  }
+
+  function fmtDay(k, opts) { return parseKey(k).toLocaleDateString('en-GB', opts); }
+
+  function checklist(el, whichDay) {
+    el.innerHTML = '';
+    if (!state.habits.length) {
+      const p = document.createElement('p');
+      p.className = 'empty';
+      p.textContent = 'No habits yet — add one above or tap a suggestion.';
+      el.appendChild(p);
+      return;
+    }
+    for (const h of state.habits) {
+      const row = document.createElement('div');
+      row.className = 'check-row';
+      const label = document.createElement('label');
+      label.className = 'check';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = isDone(whichDay, h.id);
+      input.dataset.id = h.id;
+      input.dataset.day = whichDay;
+      input.addEventListener('change', () => {
+        setDone(whichDay, h.id, input.checked);
+        const focusTarget = el.id + '|' + h.id;
+        render();
+        const again = document.querySelector('#' + el.id + ' input[data-id="' + h.id + '"]');
+        if (again) again.focus();
+        void focusTarget;
+      });
+      const name = document.createElement('span');
+      name.className = 'cname';
+      name.textContent = h.name;
+      label.append(input, name);
+      const streak = document.createElement('span');
+      streak.className = 'streak';
+      const s = streakForHabit(h.id, TODAY);
+      streak.textContent = s > 0 ? s + 'd streak' : '—';
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'icon-btn';
+      del.title = 'Remove habit';
+      del.setAttribute('aria-label', 'Remove habit ' + h.name);
+      del.textContent = '✕';
+      del.addEventListener('click', () => { removeHabit(h.id); render(); });
+      row.append(label, streak, del);
+      el.appendChild(row);
+    }
+  }
+
+  function renderToday() {
+    $('todayLabel').textContent = fmtDay(TODAY, { weekday: 'short', day: 'numeric', month: 'short' });
+    checklist($('todayList'), TODAY);
+    const total = state.habits.length;
+    const done = countDone(TODAY);
+    $('todayProgress').textContent = total ? done + ' of ' + total + ' done' : '';
+  }
+
+  function renderStats() {
+    const total = state.habits.length;
+    $('statToday').textContent = total ? countDone(TODAY) + '/' + total : '—';
+    $('statStreak').textContent = total ? String(currentStreak()) : '0';
+    $('statBest').textContent = total ? String(bestStreak()) : '0';
+    $('statRate').textContent = total ? rate30() + '%' : '—';
+  }
+
+  function gridStart() {
+    const end = parseKey(TODAY);
+    return addDays(end, -(end.getDay() + 7 * 11));
+  }
+
+  function renderHeat() {
+    const start = gridStart();
+    const heat = $('heat');
+    heat.innerHTML = '';
+    const months = $('heatMonths');
+    months.innerHTML = '';
+    let lastMonth = -1;
+    for (let w = 0; w < 12; w++) {
+      const weekStart = addDays(start, w * 7);
+      const m = weekStart.getMonth();
+      const span = document.createElement('span');
+      if (m !== lastMonth) { span.textContent = weekStart.toLocaleDateString('en-GB', { month: 'short' }); lastMonth = m; }
+      months.appendChild(span);
+    }
+    const total = state.habits.length;
+    for (let w = 0; w < 12; w++) {
+      for (let r = 0; r < 7; r++) {
+        const d = addDays(start, w * 7 + r);
+        const k = dateKey(d);
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        if (k > TODAY) {
+          cell.className = 'cell future';
+          cell.disabled = true;
+          cell.tabIndex = -1;
+          cell.setAttribute('aria-hidden', 'true');
+        } else {
+          const count = countDone(k);
+          const level = total && count ? Math.max(1, Math.ceil(4 * count / total)) : 0;
+          cell.className = 'cell l' + level + (k === selected ? ' sel' : '') + (k === TODAY ? ' today' : '');
+          cell.dataset.date = k;
+          const label = fmtDay(k, { weekday: 'short', day: 'numeric', month: 'short' }) + ': ' +
+            (total ? count + ' of ' + total + ' habits' : 'no habits yet') +
+            (k === TODAY ? ' (today)' : '');
+          cell.setAttribute('aria-label', label + (k === selected ? ' — selected' : ''));
+          cell.title = label;
+          cell.addEventListener('click', () => { selected = k; render(); });
+        }
+        heat.appendChild(cell);
+      }
+    }
+    const startD = parseKey(TODAY);
+    const from = addDays(startD, -startD.getDay() - 7 * 11);
+    const to = parseKey(TODAY);
+    $('rangeLabel').textContent = from.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' – ' +
+      to.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function renderDay() {
+    const panel = $('dayPanel');
+    if (selected === TODAY) { panel.hidden = true; return; }
+    panel.hidden = false;
+    $('selLabel').textContent = fmtDay(selected, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    checklist($('dayList'), selected);
+    const total = state.habits.length;
+    $('dayNote').textContent = total ? countDone(selected) + ' of ' + total + ' habits done on this day.' : '';
+  }
+
+  function render() {
+    renderToday();
+    renderStats();
+    renderHeat();
+    renderDay();
+  }
+
+  function showError(msg) {
+    const el = $('habitError');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function hideError() { $('habitError').hidden = true; }
+
+  $('addForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    try {
+      addHabit($('habitInput').value);
+      $('habitInput').value = '';
+      hideError();
+      render();
+    } catch (err) {
+      showError(err.message);
+    }
+    $('habitInput').focus();
+  });
+
+  $('habitInput').addEventListener('input', hideError);
+
+  $('presets').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-name]');
+    if (!btn) return;
+    try {
+      addHabit(btn.dataset.name);
+      hideError();
+    } catch (err) {
+      showError(err.message);
+    }
+    render();
+  });
+
+  $('backToday').addEventListener('click', () => { selected = TODAY; render(); });
+
+  $('clearAll').addEventListener('click', () => {
+    const btn = $('clearAll');
+    if (!pendingClear) {
+      btn.textContent = 'Tap again to clear';
+      btn.classList.add('danger');
+      pendingClear = setTimeout(() => {
+        pendingClear = null;
+        btn.textContent = 'Clear all data';
+        btn.classList.remove('danger');
+      }, 4000);
+      return;
+    }
+    clearTimeout(pendingClear);
+    pendingClear = null;
+    btn.textContent = 'Clear all data';
+    btn.classList.remove('danger');
+    state = fresh();
+    selected = TODAY;
+    hideError();
+    try { localStorage.removeItem(KEY); } catch {}
+    render();
+  });
+
+  render();
+
+  window.__habitheat = {
+    today: TODAY,
+    getState: () => JSON.parse(JSON.stringify(state)),
+    dateKey, parseKey, addDays,
+    addHabit,
+    removeHabit(id) { removeHabit(id); render(); },
+    toggleOn(date, id) { toggle(date, id); render(); },
+    stats: () => ({ today: TODAY, total: state.habits.length, doneToday: countDone(TODAY), current: currentStreak(), best: bestStreak(), rate30: rate30() }),
+    gridStart
+  };
+})();
+</script>
+</body>
+</html>

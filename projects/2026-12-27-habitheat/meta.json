@@ -1,0 +1,8 @@
+{
+  "title": "habitheat",
+  "description": "Track daily habits on a 12-week heatmap — tick today or any past day, with streaks and a 30-day rate.",
+  "tags": ["data", "utility", "vanilla-js", "localstorage"],
+  "date": "2026-12-27",
+  "slug": "2026-12-27-habitheat",
+  "status": "live"
+}

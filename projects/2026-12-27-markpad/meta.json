@@ -1,0 +1,8 @@
+{
+  "title": "markpad",
+  "description": "Write Markdown and see a safe live preview, with a toolbar, word count, copy HTML and download .md.",
+  "tags": ["content", "devtool", "vanilla-js", "localstorage"],
+  "date": "2026-12-27",
+  "slug": "2026-12-27-markpad",
+  "status": "live"
+}

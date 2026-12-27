@@ -1,0 +1,8 @@
+{
+  "title": "unitcast",
+  "description": "Convert length, mass, temperature, time, area, volume, speed and data units instantly, with a full table.",
+  "tags": ["utility", "vanilla-js", "localstorage"],
+  "date": "2026-12-27",
+  "slug": "2026-12-27-unitcast",
+  "status": "live"
+}

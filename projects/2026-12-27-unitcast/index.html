@@ -1,0 +1,456 @@
+<!doctype html>
+<!-- Daily build: unitcast — Adeyanju Adeola — 2026-12-27 -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unitcast — quick unit converter</title>
+<meta name="description" content="Convert length, mass, temperature, time, area, volume, speed and data units instantly, with a full conversion table. Works offline.">
+<meta name="theme-color" content="#08090b">
+<style>
+  :root { --bg:#08090b; --panel:#101319; --panel2:#151a22; --line:#232936; --txt:#f2f5fa; --mut:#98a2b3; --acc:#ff5c35; --ok:#3ddc97; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif; line-height:1.5; padding:22px 14px 48px; overflow-x:hidden; }
+  .wrap { max-width:820px; margin:0 auto; }
+  header { margin-bottom:18px; }
+  .kicker { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--acc); margin:0 0 8px; }
+  h1 { font-size:clamp(28px,6vw,44px); line-height:1.05; letter-spacing:-.02em; margin:0 0 8px; font-weight:800; }
+  .lede { color:var(--mut); font-size:15px; margin:0; max-width:62ch; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:14px; }
+  h2 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; margin:0 0 10px; font-weight:700; }
+  .hint { color:var(--mut); font-size:12px; margin:0; }
+  .cats { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .cats button { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px; color:var(--mut); background:transparent; border:1px solid var(--line); border-radius:99px; padding:6px 11px; cursor:pointer; }
+  .cats button:hover { border-color:var(--acc); color:var(--txt); }
+  .cats button[aria-pressed="true"] { background:rgba(255,92,53,.12); border-color:var(--acc); color:var(--txt); }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px minmax(0,1fr); gap:10px; align-items:end; }
+  label { display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--mut); min-width:0; }
+  input, select { width:100%; min-width:0; background:var(--panel2); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:9px 10px; font:inherit; font-size:14px; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+  #swap { height:38px; width:40px; padding:0; background:var(--panel2); color:var(--txt); border:1px solid var(--line); border-radius:8px; font-size:18px; cursor:pointer; line-height:1; }
+  #swap:hover { border-color:var(--acc); color:var(--acc); }
+  .error { color:#ff9a9a; background:rgba(255,92,92,.09); border:1px solid rgba(255,92,92,.35); border-radius:8px; padding:8px 10px; font-size:13px; margin:12px 0 0; }
+  .result-box { margin-top:14px; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:14px; min-height:92px; display:flex; flex-direction:column; justify-content:center; gap:4px; }
+  .result-value { font-size:clamp(26px,7vw,40px); font-weight:800; line-height:1.08; letter-spacing:-.02em; overflow-wrap:anywhere; }
+  .result-value #resultUnit { color:var(--acc); font-size:.55em; font-weight:700; margin-left:4px; }
+  .formula { color:var(--mut); font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11.5px; margin:0; overflow-wrap:anywhere; }
+  .result-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .btn { background:var(--acc); color:#0c0705; border:none; border-radius:9px; padding:8px 13px; font:inherit; font-size:13px; font-weight:800; cursor:pointer; white-space:nowrap; }
+  .btn:hover { filter:brightness(1.08); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; filter:none; }
+  .btn.ghost { background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:600; }
+  .btn.ghost:hover { border-color:var(--acc); }
+  #copyNote { color:var(--ok); font-size:12px; }
+  .table-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; min-width:310px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--mut); font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; font-weight:500; }
+  tbody tr:last-child td { border-bottom:none; }
+  tbody tr.cur td { background:rgba(255,92,53,.08); }
+  td.val { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12px; }
+  td.sym { color:var(--mut); }
+  footer { margin-top:18px; color:var(--mut); font-size:11px; }
+  [hidden] { display:none !important; }
+  @media (max-width:560px) {
+    .grid { grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr); }
+    .amount-label { grid-column:1 / -1; }
+    select { font-size:13px; padding:8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">Daily build · 2026-12-27 · utility</p>
+    <h1>unitcast</h1>
+    <p class="lede">Quick unit conversions for length, mass, temperature, time, area, volume, speed and data — with every unit in the category listed at once.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="conv-h">
+    <h2 id="conv-h">Convert</h2>
+    <div class="cats" id="cats" role="group" aria-label="Category"></div>
+    <p id="catNote" class="hint" hidden></p>
+    <div class="grid" style="margin-top:12px">
+      <label class="amount-label" for="amount">Amount
+        <input id="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1" placeholder="e.g. 12.5">
+      </label>
+      <label for="from">From
+        <select id="from"></select>
+      </label>
+      <button id="swap" type="button" aria-label="Swap units" title="Swap units">⇄</button>
+      <label for="to">To
+        <select id="to"></select>
+      </label>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+    <div class="result-box" aria-live="polite">
+      <div class="result-value"><span id="result">1</span><span id="resultUnit">km</span></div>
+      <p id="formula" class="formula"></p>
+    </div>
+    <div class="result-actions">
+      <button id="copyBtn" class="btn" type="button">Copy result</button>
+      <span id="copyNote" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="all-h">
+    <h2 id="all-h">All units</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Unit</th><th scope="col">Symbol</th><th scope="col">Value</th></tr></thead>
+        <tbody id="allRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Exact standard factors · decimal and binary data units are both shown · saved in this browser (localStorage) · works offline.</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const KEY = 'unitcast:v1';
+  const $ = (id) => document.getElementById(id);
+
+  const CATS = {
+    length: {
+      name: 'Length', defaults: ['m', 'km'], units: [
+        { id: 'm', name: 'Metre', sym: 'm', factor: 1 },
+        { id: 'km', name: 'Kilometre', sym: 'km', factor: 1000 },
+        { id: 'cm', name: 'Centimetre', sym: 'cm', factor: 0.01 },
+        { id: 'mm', name: 'Millimetre', sym: 'mm', factor: 0.001 },
+        { id: 'mi', name: 'Mile', sym: 'mi', factor: 1609.344 },
+        { id: 'yd', name: 'Yard', sym: 'yd', factor: 0.9144 },
+        { id: 'ft', name: 'Foot', sym: 'ft', factor: 0.3048 },
+        { id: 'in', name: 'Inch', sym: 'in', factor: 0.0254 },
+        { id: 'nmi', name: 'Nautical mile', sym: 'nmi', factor: 1852 }
+      ]
+    },
+    mass: {
+      name: 'Mass', defaults: ['kg', 'lb'], units: [
+        { id: 'kg', name: 'Kilogram', sym: 'kg', factor: 1 },
+        { id: 'g', name: 'Gram', sym: 'g', factor: 0.001 },
+        { id: 'mg', name: 'Milligram', sym: 'mg', factor: 0.000001 },
+        { id: 't', name: 'Tonne', sym: 't', factor: 1000 },
+        { id: 'lb', name: 'Pound', sym: 'lb', factor: 0.45359237 },
+        { id: 'oz', name: 'Ounce', sym: 'oz', factor: 0.028349523125 },
+        { id: 'st', name: 'Stone', sym: 'st', factor: 6.35029318 }
+      ]
+    },
+    temperature: {
+      name: 'Temperature', defaults: ['c', 'f'],
+      note: 'Negative values are allowed. Absolute zero is −273.15 °C (0 K).',
+      units: [
+        { id: 'c', name: 'Celsius', sym: '°C' },
+        { id: 'f', name: 'Fahrenheit', sym: '°F' },
+        { id: 'k', name: 'Kelvin', sym: 'K' }
+      ]
+    },
+    time: {
+      name: 'Time', defaults: ['h', 'min'], units: [
+        { id: 'ms', name: 'Millisecond', sym: 'ms', factor: 0.001 },
+        { id: 's', name: 'Second', sym: 's', factor: 1 },
+        { id: 'min', name: 'Minute', sym: 'min', factor: 60 },
+        { id: 'h', name: 'Hour', sym: 'h', factor: 3600 },
+        { id: 'day', name: 'Day', sym: 'day', factor: 86400 },
+        { id: 'week', name: 'Week', sym: 'week', factor: 604800 }
+      ]
+    },
+    area: {
+      name: 'Area', defaults: ['m2', 'ft2'], units: [
+        { id: 'm2', name: 'Square metre', sym: 'm²', factor: 1 },
+        { id: 'km2', name: 'Square kilometre', sym: 'km²', factor: 1000000 },
+        { id: 'cm2', name: 'Square centimetre', sym: 'cm²', factor: 0.0001 },
+        { id: 'ha', name: 'Hectare', sym: 'ha', factor: 10000 },
+        { id: 'acre', name: 'Acre', sym: 'acre', factor: 4046.8564224 },
+        { id: 'ft2', name: 'Square foot', sym: 'ft²', factor: 0.09290304 },
+        { id: 'in2', name: 'Square inch', sym: 'in²', factor: 0.00064516 },
+        { id: 'mi2', name: 'Square mile', sym: 'mi²', factor: 2589988.110336 }
+      ]
+    },
+    volume: {
+      name: 'Volume', defaults: ['l', 'gal'], units: [
+        { id: 'l', name: 'Litre', sym: 'L', factor: 1 },
+        { id: 'ml', name: 'Millilitre', sym: 'mL', factor: 0.001 },
+        { id: 'm3', name: 'Cubic metre', sym: 'm³', factor: 1000 },
+        { id: 'cm3', name: 'Cubic centimetre', sym: 'cm³', factor: 0.001 },
+        { id: 'gal', name: 'US gallon', sym: 'US gal', factor: 3.785411784 },
+        { id: 'qt', name: 'US quart', sym: 'US qt', factor: 0.946352946 },
+        { id: 'pt', name: 'US pint', sym: 'US pt', factor: 0.473176473 },
+        { id: 'floz', name: 'US fluid ounce', sym: 'US fl oz', factor: 0.0295735295625 },
+        { id: 'cup', name: 'US cup', sym: 'US cup', factor: 0.2365882365 }
+      ]
+    },
+    speed: {
+      name: 'Speed', defaults: ['kmh', 'mph'], units: [
+        { id: 'ms', name: 'Metre per second', sym: 'm/s', factor: 1 },
+        { id: 'kmh', name: 'Kilometre per hour', sym: 'km/h', factor: 0.2777777777777778 },
+        { id: 'mph', name: 'Mile per hour', sym: 'mph', factor: 0.44704 },
+        { id: 'knot', name: 'Knot', sym: 'kn', factor: 0.5144444444444445 },
+        { id: 'fts', name: 'Foot per second', sym: 'ft/s', factor: 0.3048 }
+      ]
+    },
+    data: {
+      name: 'Data', defaults: ['gb', 'mb'],
+      note: 'Decimal units use 1 KB = 1,000 B; KiB, MiB and GiB are binary (1 KiB = 1,024 B).',
+      units: [
+        { id: 'b', name: 'Byte', sym: 'B', factor: 1 },
+        { id: 'bit', name: 'Bit', sym: 'bit', factor: 0.125 },
+        { id: 'kb', name: 'Kilobyte (decimal)', sym: 'KB', factor: 1000 },
+        { id: 'mb', name: 'Megabyte (decimal)', sym: 'MB', factor: 1000000 },
+        { id: 'gb', name: 'Gigabyte (decimal)', sym: 'GB', factor: 1000000000 },
+        { id: 'tb', name: 'Terabyte (decimal)', sym: 'TB', factor: 1000000000000 },
+        { id: 'kib', name: 'Kibibyte (binary)', sym: 'KiB', factor: 1024 },
+        { id: 'mib', name: 'Mebibyte (binary)', sym: 'MiB', factor: 1048576 },
+        { id: 'gib', name: 'Gibibyte (binary)', sym: 'GiB', factor: 1073741824 }
+      ]
+    }
+  };
+  const CAT_ORDER = ['length', 'mass', 'temperature', 'time', 'area', 'volume', 'speed', 'data'];
+
+  function parseAmount(input) {
+    if (typeof input === 'number') return Number.isFinite(input) ? input : null;
+    const s = String(input == null ? '' : input).trim().replace(/,/g, '');
+    if (!s) return null;
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(s)) return null;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function toC(v, unit) {
+    if (unit === 'c') return v;
+    if (unit === 'f') return (v - 32) * 5 / 9;
+    return v - 273.15;
+  }
+  function fromC(c, unit) {
+    if (unit === 'c') return c;
+    if (unit === 'f') return c * 9 / 5 + 32;
+    return c + 273.15;
+  }
+
+  function unitOf(catId, unitId) {
+    const cat = CATS[catId];
+    if (!cat) return null;
+    return cat.units.find((u) => u.id === unitId) || null;
+  }
+
+  function convert(catId, amount, fromId, toId) {
+    const cat = CATS[catId];
+    if (!cat) throw new Error('Unknown category.');
+    if (!unitOf(catId, fromId) || !unitOf(catId, toId)) throw new Error('Unknown unit.');
+    const v = parseAmount(amount);
+    if (v === null) throw new Error('Enter a number, e.g. 12.5');
+    if (catId === 'temperature') {
+      const kelvin = toC(v, fromId) + 273.15;
+      if (kelvin < -1e-9) throw new Error('Temperature cannot be below absolute zero (−273.15 °C).');
+      return fromC(toC(v, fromId), toId);
+    }
+    if (v < 0) throw new Error('Amount must be zero or greater.');
+    return v * unitOf(catId, fromId).factor / unitOf(catId, toId).factor;
+  }
+
+  function formatNumber(n) {
+    if (!Number.isFinite(n)) return '—';
+    if (n === 0) return '0';
+    const abs = Math.abs(n);
+    if (abs >= 1e12 || abs < 1e-6) {
+      return n.toExponential(6).replace(/(\.\d*?)0+e/, '$1e').replace(/\.e/, 'e');
+    }
+    return String(Number(n.toPrecision(10)));
+  }
+
+  let state = { cat: 'length', from: 'm', to: 'km', amount: '1' };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (!p || !CATS[p.cat]) return;
+      const cat = CATS[p.cat];
+      const has = (id) => cat.units.some((u) => u.id === id);
+      if (!has(p.from) || !has(p.to)) return;
+      state = { cat: p.cat, from: p.from, to: p.to, amount: typeof p.amount === 'string' ? p.amount : String(p.amount == null ? '' : p.amount) };
+      if (state.amount.length > 40) state.amount = state.amount.slice(0, 40);
+    } catch {}
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+
+  function fillSelect(el, catId, selected) {
+    el.innerHTML = '';
+    for (const u of CATS[catId].units) {
+      const o = document.createElement('option');
+      o.value = u.id;
+      o.textContent = u.name + ' (' + u.sym + ')';
+      if (u.id === selected) o.selected = true;
+      el.appendChild(o);
+    }
+  }
+
+  function renderCats() {
+    const wrap = $('cats');
+    wrap.innerHTML = '';
+    for (const id of CAT_ORDER) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.cat = id;
+      b.textContent = CATS[id].name;
+      b.setAttribute('aria-pressed', id === state.cat ? 'true' : 'false');
+      b.addEventListener('click', () => {
+        if (state.cat === id) return;
+        state.cat = id;
+        state.from = CATS[id].defaults[0];
+        state.to = CATS[id].defaults[1];
+        fillSelect($('from'), id, state.from);
+        fillSelect($('to'), id, state.to);
+        save();
+        render();
+      });
+      wrap.appendChild(b);
+    }
+  }
+
+  let resultText = '';
+
+  function render() {
+    const cat = CATS[state.cat];
+    for (const b of $('cats').children) b.setAttribute('aria-pressed', b.dataset.cat === state.cat ? 'true' : 'false');
+    const note = cat.note || '';
+    $('catNote').textContent = note;
+    $('catNote').hidden = !note;
+
+    $('from').value = state.from;
+    $('to').value = state.to;
+
+    let value = null;
+    let error = '';
+    const raw = $('amount').value;
+    const v = parseAmount(raw);
+    if (v === null) {
+      error = raw.trim() === '' ? 'Enter an amount.' : 'Enter a number, e.g. 12.5';
+    } else {
+      try {
+        value = convert(state.cat, v, state.from, state.to);
+      } catch (err) {
+        error = err.message;
+      }
+    }
+
+    const toUnit = unitOf(state.cat, state.to);
+    const fromUnit = unitOf(state.cat, state.from);
+    const errEl = $('error');
+    if (error) {
+      errEl.textContent = error;
+      errEl.hidden = false;
+      $('result').textContent = '—';
+      $('resultUnit').textContent = '';
+      $('formula').textContent = '';
+      $('copyBtn').disabled = true;
+      resultText = '';
+    } else {
+      errEl.hidden = true;
+      const out = formatNumber(value);
+      $('result').textContent = out;
+      $('resultUnit').textContent = toUnit.sym;
+      $('formula').textContent = formatNumber(v) + ' ' + fromUnit.sym + ' = ' + out + ' ' + toUnit.sym;
+      $('copyBtn').disabled = false;
+      resultText = out + ' ' + toUnit.sym;
+    }
+
+    const tbody = $('allRows');
+    tbody.innerHTML = '';
+    for (const u of cat.units) {
+      const tr = document.createElement('tr');
+      tr.dataset.unit = u.id;
+      if (u.id === state.to) tr.className = 'cur';
+      const name = document.createElement('td');
+      name.textContent = u.name;
+      const sym = document.createElement('td');
+      sym.className = 'sym';
+      sym.textContent = u.sym;
+      const val = document.createElement('td');
+      val.className = 'val';
+      if (error) {
+        val.textContent = '—';
+      } else {
+        try { val.textContent = formatNumber(convert(state.cat, v, state.from, u.id)); }
+        catch { val.textContent = '—'; }
+      }
+      tr.append(name, sym, val);
+      tbody.appendChild(tr);
+    }
+  }
+
+  function swap() {
+    const raw = $('amount').value;
+    const v = parseAmount(raw);
+    let nextAmount = raw;
+    if (v !== null) {
+      try { nextAmount = formatNumber(convert(state.cat, v, state.from, state.to)); } catch {}
+    }
+    const oldFrom = state.from;
+    state.from = state.to;
+    state.to = oldFrom;
+    state.amount = nextAmount;
+    $('amount').value = nextAmount;
+    save();
+    render();
+  }
+
+  function say(msg, err) {
+    const el = $('copyNote');
+    el.textContent = msg;
+    el.style.color = err ? '#ff9a9a' : '';
+    clearTimeout(say._t);
+    say._t = setTimeout(() => { el.textContent = ''; }, 2400);
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch { return false; }
+  }
+
+  $('amount').addEventListener('input', () => {
+    state.amount = $('amount').value;
+    save();
+    render();
+  });
+  $('from').addEventListener('change', () => { state.from = $('from').value; save(); render(); });
+  $('to').addEventListener('change', () => { state.to = $('to').value; save(); render(); });
+  $('swap').addEventListener('click', swap);
+  $('copyBtn').addEventListener('click', async () => {
+    if (!resultText) return;
+    const ok = await copyText(resultText);
+    if (ok) say('Copied ✓', false);
+    else say('Copy failed — select the result and copy.', true);
+  });
+
+  loadState();
+  $('amount').value = state.amount;
+  renderCats();
+  fillSelect($('from'), state.cat, state.from);
+  fillSelect($('to'), state.cat, state.to);
+  render();
+
+  window.__unitcast = { convert, formatNumber, parseAmount, CATS, CAT_ORDER };
+})();
+</script>
+</body>
+</html>
