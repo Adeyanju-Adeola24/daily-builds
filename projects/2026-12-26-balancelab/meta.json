@@ -1,0 +1,8 @@
+{
+  "title": "balancelab",
+  "description": "Balance chemical equations offline: smallest whole-number coefficients, atom tally and exact working.",
+  "tags": ["learning", "chemistry", "vanilla-js", "utility"],
+  "date": "2026-12-26",
+  "slug": "2026-12-26-balancelab",
+  "status": "live"
+}

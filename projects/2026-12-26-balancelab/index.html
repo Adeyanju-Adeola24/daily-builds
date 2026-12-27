@@ -1,0 +1,653 @@
+<!doctype html>
+<!-- Daily build: balancelab — Adeyanju Adeola — 2026-12-26 -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>balancelab — balance chemical equations step by step</title>
+<meta name="description" content="Type any chemical equation and get the smallest whole-number coefficients, an element-by-element atom tally and the working. Works offline.">
+<meta name="theme-color" content="#08090b">
+<style>
+  :root {
+    --bg:#08090b; --panel:#101319; --panel2:#151a22; --line:#232936;
+    --txt:#f2f5fa; --mut:#98a2b3; --mut2:#6e7a8c; --acc:#ff5c35; --ok:#3ddc97; --gold:#f5c451; --bad:#ff8a8a;
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    margin:0; background:var(--bg); color:var(--txt);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif; line-height:1.5;
+    padding:22px 14px 48px; overflow-x:hidden;
+  }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none;
+    background:radial-gradient(circle at 15% 0%, rgba(255,92,53,.09), transparent 42%); }
+  .wrap { position:relative; max-width:900px; margin:0 auto; }
+  header { margin-bottom:18px; }
+  .kicker { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--acc); margin:0 0 8px; }
+  h1 { font-size:clamp(28px,6.4vw,44px); line-height:1.06; letter-spacing:-.025em; margin:0 0 8px; font-weight:800; }
+  .lede { color:var(--mut); font-size:15px; margin:0; max-width:62ch; }
+  .panel { background:linear-gradient(180deg,#141821,#101319); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:14px; }
+  .panel-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+  h2 { font-size:15px; letter-spacing:.04em; text-transform:uppercase; margin:0; color:var(--txt); }
+  .hint { color:var(--mut); font-size:12px; }
+  label { display:block; font-size:12px; color:var(--mut); margin-bottom:6px; }
+  .eq-input {
+    width:100%; background:var(--panel2); color:var(--txt); border:1px solid var(--line);
+    border-radius:10px; padding:12px 13px; font:600 16px/1.4 "JetBrains Mono",ui-monospace,monospace;
+    min-width:0; letter-spacing:.01em;
+  }
+  .eq-input:focus-visible, button:focus-visible, input:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+  .row { display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .btn {
+    background:var(--acc); color:#0c0705; border:none; border-radius:9px; padding:10px 16px;
+    font:inherit; font-size:14px; font-weight:800; cursor:pointer; white-space:nowrap;
+    transition:filter .15s, opacity .15s;
+  }
+  .btn:hover { filter:brightness(1.08); }
+  .btn.ghost { background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:600; font-size:13px; padding:8px 12px; }
+  .btn.ghost:hover { border-color:var(--acc); filter:none; }
+  .btn.ghost.on { border-color:var(--acc); background:rgba(255,92,53,.12); color:#ffd0c2; }
+  .chips { display:flex; gap:7px; flex-wrap:wrap; margin-top:12px; }
+  .chip {
+    background:var(--panel2); color:var(--mut); border:1px solid var(--line); border-radius:99px;
+    padding:6px 11px; font:500 11.5px/1.3 "JetBrains Mono",ui-monospace,monospace; cursor:pointer;
+    transition:border-color .15s, color .15s; max-width:100%; text-align:left;
+    white-space:normal; overflow-wrap:anywhere;
+  }
+  .chip:hover { border-color:var(--acc); color:var(--txt); }
+  .error { color:var(--bad); background:rgba(255,92,92,.09); border:1px solid rgba(255,92,92,.35); border-radius:9px; padding:9px 11px; font-size:13px; margin:10px 0 0; overflow-wrap:anywhere; }
+  [hidden] { display:none !important; }
+
+  .status-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; font:600 12px/1 "JetBrains Mono",ui-monospace,monospace; border-radius:99px; padding:6px 11px; border:1px solid rgba(61,220,151,.4); color:var(--ok); background:rgba(61,220,151,.08); }
+  .pill.gold { border-color:rgba(245,196,81,.4); color:var(--gold); background:rgba(245,196,81,.08); }
+  .note { color:var(--mut); font-size:12.5px; margin:8px 0 0; }
+  .equation {
+    font:800 clamp(19px,4.6vw,30px)/1.35 "Inter","Segoe UI",system-ui,sans-serif;
+    letter-spacing:-.01em; overflow-wrap:anywhere; margin:8px 0 4px;
+  }
+  .equation .coef { color:var(--gold); }
+  .equation .arrow { color:var(--acc); padding:0 .18em; }
+  .equation .sub { font-size:.72em; }
+  .sub-wrap { overflow-x:auto; margin-top:6px; }
+  .eq-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .copied { color:var(--ok); font-size:12px; }
+
+  h3 { font:600 11px/1 "JetBrains Mono",ui-monospace,monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--mut2); margin:20px 0 8px; }
+  .table-scroll { border:1px solid var(--line); border-radius:10px; overflow-x:auto; background:var(--panel2); }
+  table { width:100%; min-width:340px; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font:500 10px/1.4 "JetBrains Mono",ui-monospace,monospace; letter-spacing:.09em; text-transform:uppercase; color:var(--mut2); padding:9px 11px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:8px 11px; border-bottom:1px solid rgba(255,255,255,.05); }
+  tbody tr:last-child td { border-bottom:0; }
+  td.num { font-family:"JetBrains Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+  td.el { font-weight:700; }
+  .tick { color:var(--ok); font-family:"JetBrains Mono",ui-monospace,monospace; }
+  .working { margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:7px; }
+  .working li { background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:8px 11px; font:500 13px/1.5 "JetBrains Mono",ui-monospace,monospace; overflow-wrap:anywhere; }
+  .working li b { color:var(--gold); font-weight:700; }
+  .working li .arrow { color:var(--mut2); padding:0 .35em; }
+  .steps { margin:0; padding-left:18px; color:var(--mut); font-size:13px; }
+  .steps li { margin-bottom:5px; }
+  .steps code, .lede code { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12px; color:var(--txt); background:rgba(255,255,255,.06); padding:1px 5px; border-radius:5px; overflow-wrap:anywhere; }
+  footer { margin-top:18px; color:var(--mut2); font-size:12px; text-align:center; }
+  @media (max-width:520px) {
+    body { padding:18px 12px 40px; }
+    .panel { padding:13px; border-radius:12px; }
+    .eq-input { font-size:14px; padding:11px; }
+  }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">Daily build · Chemistry</p>
+    <h1>Balance any equation.</h1>
+    <p class="lede">Type an unbalanced equation and get the smallest whole-number coefficients, an atom tally and the working. Runs entirely in your browser — no network.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="inputHeading">
+    <div class="panel-head">
+      <h2 id="inputHeading">Your equation</h2>
+      <span class="hint">Use -&gt; or → · state symbols like (s), (aq) are ignored</span>
+    </div>
+    <form id="eqForm" novalidate>
+      <label for="eq">Equation</label>
+      <input id="eq" class="eq-input" name="eq" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="Fe + O2 -> Fe2O3" aria-describedby="eqHelp">
+      <div class="row">
+        <button class="btn" type="submit">Balance it</button>
+        <span class="hint" id="eqHelp">Formulas: element symbols, subscripts, brackets, hydrates with ·</span>
+      </div>
+    </form>
+    <p id="error" class="error" role="alert" hidden></p>
+    <div class="chips" id="presets" aria-label="Example equations"></div>
+  </section>
+
+  <section class="panel" id="resultPanel" aria-labelledby="resultHeading" hidden>
+    <div class="panel-head">
+      <h2 id="resultHeading">Result</h2>
+      <span class="hint" id="resultMeta"></span>
+    </div>
+    <div class="status-row">
+      <span class="pill" id="statusPill">Balanced ✓</span>
+    </div>
+    <div class="equation" id="equation" aria-live="polite"></div>
+    <p class="note" id="resultNote" hidden></p>
+    <div class="eq-actions">
+      <button class="btn ghost" type="button" id="copyBtn">Copy balanced equation</button>
+      <span class="copied" id="copyNote" aria-live="polite"></span>
+    </div>
+
+    <h3>Atom tally</h3>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">Element</th><th scope="col">Left</th><th scope="col">Right</th><th scope="col">Match</th></tr>
+        </thead>
+        <tbody id="tally"></tbody>
+      </table>
+    </div>
+
+    <h3>Working</h3>
+    <ul class="working" id="working"></ul>
+  </section>
+
+  <section class="panel" aria-labelledby="howHeading">
+    <div class="panel-head">
+      <h2 id="howHeading">How it works</h2>
+      <span class="hint">Exact whole-number algebra</span>
+    </div>
+    <ol class="steps">
+      <li>Each substance is parsed into its element count — brackets are multiplied out, hydrates like <code>CuSO4·5H2O</code> are expanded.</li>
+      <li>Every element gives one equation: atoms on the left must equal atoms on the right.</li>
+      <li>The system is solved exactly with fractions, then scaled to the smallest positive whole numbers.</li>
+      <li>The tally shows the balanced count for every element on both sides; the working shows each equation and its solved coefficients.</li>
+    </ol>
+  </section>
+
+  <footer>balancelab · a daily build by Adeyanju Adeola · offline, no dependencies</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'balancelab:v1';
+  var ELEMENTS = new Set(('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn ' +
+    'Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er ' +
+    'Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg ' +
+    'Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og').split(' '));
+  var PRESETS = [
+    'Fe + O2 -> Fe2O3',
+    'CH4 + O2 -> CO2 + H2O',
+    'C3H8 + O2 -> CO2 + H2O',
+    'Al + HCl -> AlCl3 + H2',
+    'N2 + H2 -> NH3',
+    'Ca(OH)2 + H3PO4 -> Ca3(PO4)2 + H2O',
+    'KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2',
+    'Cu + AgNO3 -> Cu(NO3)2 + Ag',
+    'CuSO4·5H2O -> CuSO4 + H2O'
+  ];
+  var SUB = { '₀':'0', '₁':'1', '₂':'2', '₃':'3', '₄':'4', '₅':'5', '₆':'6', '₇':'7', '₈':'8', '₉':'9' };
+
+  /* ---------------- exact fraction arithmetic (BigInt) ---------------- */
+  function bgcd(a, b) { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { var t = a % b; a = b; b = t; } return a; }
+  function blcm(a, b) { return a / bgcd(a, b) * b; }
+  function F(n, d) {
+    n = BigInt(n); d = d === undefined ? 1n : BigInt(d);
+    if (d === 0n) throw new Error('division by zero');
+    if (d < 0n) { n = -n; d = -d; }
+    var g = bgcd(n, d) || 1n;
+    this.n = n / g; this.d = d / g;
+  }
+  F.prototype.add = function (o) { return new F(this.n * o.d + o.n * this.d, this.d * o.d); };
+  F.prototype.sub = function (o) { return new F(this.n * o.d - o.n * this.d, this.d * o.d); };
+  F.prototype.mul = function (o) { return new F(this.n * o.n, this.d * o.d); };
+  F.prototype.div = function (o) { return new F(this.n * o.d, this.d * o.n); };
+  F.prototype.neg = function () { return new F(-this.n, this.d); };
+  F.prototype.isZero = function () { return this.n === 0n; };
+  F.prototype.pos = function () { return this.n > 0n; };
+  F.prototype.negv = function () { return this.n < 0n; };
+
+  /* ---------------- formula parsing ---------------- */
+  function parseFormula(raw) {
+    var s = String(raw).trim().replace(/\s+/g, '').replace(/[₀-₉]/g, function (c) { return SUB[c]; });
+    if (!s) throw new Error('A substance is missing its formula.');
+    var m;
+    while ((m = s.match(/\((s|l|g|aq)\)$/i))) s = s.slice(0, -m[0].length);
+    if (!s) throw new Error('A substance is missing its formula.');
+    var display = s;
+    var parts = s.split(/[·•.]/);
+    var total = new Map();
+    for (var pi = 0; pi < parts.length; pi++) {
+      var part = parts[pi];
+      if (!part) throw new Error('There is an empty part around "·" in "' + s + '".');
+      var hm = part.match(/^(\d+)(.*)$/);
+      var mult = 1n;
+      if (hm) {
+        mult = BigInt(hm[1]);
+        if (mult === 0n) throw new Error('A multiplier of 0 is not allowed in "' + s + '".');
+        part = hm[2];
+        if (!part) throw new Error('Missing formula after the multiplier in "' + s + '".');
+      }
+      var counts = parseFormulaPart(part, s);
+      counts.forEach(function (n, el) { total.set(el, (total.get(el) || 0n) + n * mult); });
+    }
+    return { display: display, counts: total };
+  }
+
+  function parseFormulaPart(str, whole) {
+    var i = 0;
+    function readNumber() {
+      var start = i;
+      while (i < str.length && /[0-9]/.test(str[i])) i++;
+      if (i === start) return null;
+      return BigInt(str.slice(start, i));
+    }
+    function group(closing) {
+      var counts = new Map();
+      var any = false;
+      while (i < str.length) {
+        var ch = str[i];
+        if (ch === ')') {
+          if (!closing) throw new Error('Unexpected ")" in "' + whole + '" — there is no matching "(".');
+          i++;
+          return { counts: counts, any: any };
+        }
+        if (ch === '(') {
+          i++;
+          var inner = group(true);
+          if (!inner.any) throw new Error('Empty brackets "()" in "' + whole + '".');
+          var gm = readNumber();
+          var gmult = gm === null ? 1n : gm;
+          if (gmult === 0n) throw new Error('A subscript of 0 is not allowed in "' + whole + '".');
+          inner.counts.forEach(function (n, el) { counts.set(el, (counts.get(el) || 0n) + n * gmult); });
+          any = true;
+          continue;
+        }
+        if (/[A-Z]/.test(ch)) {
+          var sym = ch; i++;
+          if (i < str.length && /[a-z]/.test(str[i])) { sym += str[i]; i++; }
+          if (!ELEMENTS.has(sym)) throw new Error('Unknown element "' + sym + '" in "' + whole + '".');
+          var nb = readNumber();
+          if (nb === 0n) throw new Error('A subscript of 0 is not allowed in "' + whole + '".');
+          var n = nb === null ? 1n : nb;
+          counts.set(sym, (counts.get(sym) || 0n) + n);
+          any = true;
+          continue;
+        }
+        if (/[a-z]/.test(ch)) throw new Error('Unknown symbol "' + ch + '" in "' + whole + '" — element symbols start with a capital letter.');
+        if (/[0-9]/.test(ch)) throw new Error('Unexpected number at "' + str.slice(i) + '" in "' + whole + '".');
+        throw new Error('Unexpected character "' + ch + '" in "' + whole + '".');
+      }
+      if (closing) throw new Error('"(" is never closed in "' + whole + '".');
+      return { counts: counts, any: any };
+    }
+    var res = group(false);
+    if (!res.any) throw new Error('Missing formula in "' + whole + '".');
+    return res.counts;
+  }
+
+  /* ---------------- equation parsing ---------------- */
+  function parseEquation(text) {
+    var t = String(text || '').trim();
+    if (!t) throw new Error('Type an equation to balance, for example Fe + O2 -> Fe2O3.');
+    var arrows = t.match(/->|→|⟶|=>|=/g) || [];
+    if (arrows.length === 0) throw new Error('Add an arrow (-> or →) between the reactants and the products.');
+    if (arrows.length > 1) throw new Error('Use only one arrow between reactants and products.');
+    var bits = t.split(/->|→|⟶|=>|=/);
+    var sides = [
+      { label: 'left', raw: bits[0], name: 'reactant' },
+      { label: 'right', raw: bits[1], name: 'product' }
+    ];
+    var terms = [];
+    sides.forEach(function (side, si) {
+      var raw = side.raw.trim();
+      if (!raw) throw new Error('Nothing on the ' + side.label + ' of the arrow — add at least one ' + side.name + '.');
+      var pieces = raw.split('+');
+      pieces.forEach(function (piece) {
+        var p = piece.trim();
+        if (!p) throw new Error('There is an empty term on the ' + side.label + ' — remove the extra "+".');
+        var cm = p.match(/^(\d+)\s*(.*)$/);
+        var coef = 1n;
+        var formulaText = p;
+        if (cm) {
+          coef = BigInt(cm[1]);
+          if (coef === 0n) throw new Error('A coefficient of 0 is not allowed.');
+          formulaText = cm[2];
+          if (!formulaText) throw new Error('Missing formula after the coefficient ' + cm[1] + ' on the ' + side.label + '.');
+        }
+        var parsed = parseFormula(formulaText);
+        terms.push({ side: si === 0 ? 'L' : 'R', coef: coef, display: parsed.display, counts: parsed.counts });
+      });
+    });
+    if (terms.filter(function (x) { return x.side === 'L'; }).length === 0) throw new Error('Add at least one reactant on the left of the arrow.');
+    if (terms.filter(function (x) { return x.side === 'R'; }).length === 0) throw new Error('Add at least one product on the right of the arrow.');
+    return terms;
+  }
+
+  /* ---------------- solver ---------------- */
+  function solve(terms) {
+    var n = terms.length;
+    var elements = [];
+    var seen = new Set();
+    terms.forEach(function (tm) {
+      tm.counts.forEach(function (_, el) { if (!seen.has(el)) { seen.add(el); elements.push(el); } });
+    });
+
+    // element must appear on both sides
+    elements.forEach(function (el) {
+      var onL = terms.some(function (t) { return t.side === 'L' && (t.counts.get(el) || 0n) > 0n; });
+      var onR = terms.some(function (t) { return t.side === 'R' && (t.counts.get(el) || 0n) > 0n; });
+      if (!onL) throw new Error('Element ' + el + ' appears only on the right side — check the formulas.');
+      if (!onR) throw new Error('Element ' + el + ' appears only on the left side — check the formulas.');
+    });
+
+    // matrix A: rows elements, cols species; reactants negative, products positive
+    var A = elements.map(function (el) {
+      return terms.map(function (t) {
+        var c = (t.counts.get(el) || 0n);
+        return new F(t.side === 'L' ? -c : c, 1n);
+      });
+    });
+    var m = elements.length;
+
+    // RREF
+    var pivotCols = [];
+    var r = 0;
+    for (var c = 0; c < n && r < m; c++) {
+      var piv = -1;
+      for (var i = r; i < m; i++) if (!A[i][c].isZero()) { piv = i; break; }
+      if (piv === -1) continue;
+      var tmp = A[r]; A[r] = A[piv]; A[piv] = tmp;
+      var pv = A[r][c];
+      for (var j = 0; j < n; j++) A[r][j] = A[r][j].div(pv);
+      for (var k = 0; k < m; k++) {
+        if (k === r || A[k][c].isZero()) continue;
+        var f = A[k][c];
+        for (var j2 = 0; j2 < n; j2++) A[k][j2] = A[k][j2].sub(f.mul(A[r][j2]));
+      }
+      pivotCols.push(c);
+      r++;
+    }
+    var freeCols = [];
+    for (var cc = 0; cc < n; cc++) if (pivotCols.indexOf(cc) === -1) freeCols.push(cc);
+    var nullity = freeCols.length;
+    if (nullity === 0) throw new Error('No balance is possible for these substances — the atom counts cannot all match with any coefficients.');
+
+    var basis = freeCols.map(function (fc) {
+      var v = new Array(n);
+      for (var q = 0; q < n; q++) v[q] = new F(0n, 1n);
+      v[fc] = new F(1n, 1n);
+      for (var rr = 0; rr < pivotCols.length; rr++) v[pivotCols[rr]] = A[rr][fc].neg();
+      return v;
+    });
+
+    function toWhole(vec) {
+      var L = 1n;
+      vec.forEach(function (x) { L = blcm(L, x.d); });
+      var nums = vec.map(function (x) { return x.n * (L / x.d); });
+      var allPos = nums.every(function (x) { return x > 0n; });
+      var allNeg = nums.every(function (x) { return x < 0n; });
+      if (allNeg) { nums = nums.map(function (x) { return -x; }); allPos = true; }
+      if (!allPos) return null;
+      var g = 0n;
+      nums.forEach(function (x) { g = bgcd(g, x); });
+      if (g > 1n) nums = nums.map(function (x) { return x / g; });
+      return nums;
+    }
+    function better(a, b) {
+      if (!b) return true;
+      var ma = a.reduce(function (x, y) { return x > y ? x : y; }, 0n);
+      var mb = b.reduce(function (x, y) { return x > y ? x : y; }, 0n);
+      if (ma !== mb) return ma < mb;
+      var sa = a.reduce(function (x, y) { return x + y; }, 0n);
+      var sb = b.reduce(function (x, y) { return x + y; }, 0n);
+      return sa < sb;
+    }
+
+    var best = null;
+    if (nullity === 1) {
+      best = toWhole(basis[0]);
+    } else if (nullity <= 3) {
+      var B = nullity === 2 ? 6 : 3;
+      var cur = new Array(nullity).fill(0);
+      function rec(idx) {
+        if (idx === nullity) {
+          if (cur.every(function (x) { return x === 0; })) return;
+          var vec = [];
+          for (var q2 = 0; q2 < n; q2++) {
+            var acc = new F(0n, 1n);
+            for (var b2 = 0; b2 < nullity; b2++) if (cur[b2]) acc = acc.add(basis[b2][q2].mul(new F(BigInt(cur[b2]), 1n)));
+            vec.push(acc);
+          }
+          var w = toWhole(vec);
+          if (w && better(w, best)) best = w;
+          return;
+        }
+        for (var v = -B; v <= B; v++) { cur[idx] = v; rec(idx + 1); }
+      }
+      rec(0);
+    }
+    if (!best) throw new Error('No positive whole-number coefficients balance this equation — check that every substance is written correctly.');
+
+    // verify
+    var totalsL = new Map(), totalsR = new Map();
+    terms.forEach(function (t, idx) {
+      var target = t.side === 'L' ? totalsL : totalsR;
+      t.counts.forEach(function (cnt, el) { target.set(el, (target.get(el) || 0n) + cnt * best[idx]); });
+    });
+    var ok = elements.every(function (el) { return (totalsL.get(el) || 0n) === (totalsR.get(el) || 0n); });
+    if (!ok) throw new Error('Could not verify a balanced solution — check the equation.');
+
+    return { coeffs: best, elements: elements, terms: terms, left: totalsL, right: totalsR };
+  }
+
+  function enteredBalanced(terms) {
+    var tot = new Map();
+    terms.forEach(function (t) {
+      var sign = t.side === 'L' ? 1n : -1n;
+      t.counts.forEach(function (cnt, el) { tot.set(el, (tot.get(el) || 0n) + sign * cnt * t.coef); });
+    });
+    var ok = true;
+    tot.forEach(function (v) { if (v !== 0n) ok = false; });
+    return ok;
+  }
+  function sameCoeffs(a, b) { return a.length === b.length && a.every(function (x, i) { return x === b[i]; }); }
+
+  /* ---------------- rendering ---------------- */
+  var el = {
+    form: document.getElementById('eqForm'),
+    input: document.getElementById('eq'),
+    error: document.getElementById('error'),
+    presets: document.getElementById('presets'),
+    panel: document.getElementById('resultPanel'),
+    pill: document.getElementById('statusPill'),
+    meta: document.getElementById('resultMeta'),
+    eq: document.getElementById('equation'),
+    note: document.getElementById('resultNote'),
+    copyBtn: document.getElementById('copyBtn'),
+    copyNote: document.getElementById('copyNote'),
+    tally: document.getElementById('tally'),
+    working: document.getElementById('working')
+  };
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  // Render a formula with unicode subscript numbers (for display only)
+  function prettyFormula(f) {
+    return esc(f).replace(/([A-Za-z\)])(\d+)/g, function (_, a, d) {
+      return a + d.split('').map(function (ch) { return '₀₁₂₃₄₅₆₇₈₉'[+ch]; }).join('');
+    });
+  }
+  function equationHTML(terms, coeffs) {
+    var left = [], right = [];
+    terms.forEach(function (t, i) {
+      var c = coeffs[i];
+      var html = (c > 1n ? '<span class="coef">' + c + '</span> ' : '') + prettyFormula(t.display);
+      (t.side === 'L' ? left : right).push(html);
+    });
+    return left.join(' + ') + ' <span class="arrow">→</span> ' + right.join(' + ');
+  }
+  function equationText(terms, coeffs) {
+    var left = [], right = [];
+    terms.forEach(function (t, i) {
+      var c = coeffs[i];
+      (t.side === 'L' ? left : right).push((c > 1n ? c + ' ' : '') + t.display);
+    });
+    return left.join(' + ') + ' → ' + right.join(' + ');
+  }
+  function atomEqHTML(element, terms, coeffs) {
+    var left = [], right = [];
+    var names = 'abcdefghijklmnopqrstuvwxyz';
+    terms.forEach(function (t, i) {
+      var cnt = t.counts.get(element) || 0n;
+      if (cnt === 0n) return;
+      var v = names[i];
+      var piece = cnt === 1n ? v : cnt + v;
+      (t.side === 'L' ? left : right).push(piece);
+    });
+    return '<b>' + esc(element) + '</b> ' + left.join(' + ') + '<span class="arrow">=</span>' + right.join(' + ');
+  }
+  function workingLine(terms, coeffs) {
+    var names = 'abcdefghijklmnopqrstuvwxyz';
+    return terms.map(function (t, i) { return names[i] + ' = ' + coeffs[i]; }).join('  ·  ');
+  }
+
+  function showError(msg) {
+    if (msg) {
+      el.error.textContent = msg;
+      el.error.hidden = false;
+      el.panel.hidden = true;
+    } else {
+      el.error.hidden = true;
+      el.error.textContent = '';
+    }
+  }
+
+  function render(terms, sol, enteredOk) {
+    var coeffs = sol.coeffs;
+    var simplest = sameCoeffs(terms.map(function (t) { return t.coef; }), coeffs);
+    el.panel.hidden = false;
+    el.copyNote.textContent = '';
+
+    if (enteredOk && simplest) {
+      el.pill.textContent = 'Already balanced ✓';
+      el.pill.className = 'pill';
+      el.note.hidden = true;
+    } else if (enteredOk && !simplest) {
+      el.pill.textContent = 'Already balanced — not simplest';
+      el.pill.className = 'pill gold';
+      el.note.textContent = 'Your coefficients balance the atoms but share a common factor. The simplest whole-number form is shown below.';
+      el.note.hidden = false;
+    } else {
+      el.pill.textContent = 'Balanced ✓';
+      el.pill.className = 'pill';
+      el.note.hidden = true;
+    }
+
+    el.eq.innerHTML = equationHTML(terms, coeffs);
+    var nL = terms.filter(function (t) { return t.side === 'L'; }).length;
+    el.meta.textContent = nL + ' reactant' + (nL === 1 ? '' : 's') + ' · ' + (terms.length - nL) + ' product' + (terms.length - nL === 1 ? '' : 's');
+
+    var rows = '';
+    sol.elements.forEach(function (elName) {
+      var l = sol.left.get(elName) || 0n, rgt = sol.right.get(elName) || 0n;
+      rows += '<tr><td class="el">' + esc(elName) + '</td><td class="num">' + l + '</td><td class="num">' + rgt + '</td><td class="tick">' + (l === rgt ? '✓' : '✗') + '</td></tr>';
+    });
+    el.tally.innerHTML = rows;
+
+    var w = '';
+    sol.elements.forEach(function (elName) { w += '<li>' + atomEqHTML(elName, terms, coeffs) + '</li>'; });
+    w += '<li><b>Solution:</b> ' + esc(workingLine(terms, coeffs)) + '</li>';
+    el.working.innerHTML = w;
+
+    el.copyBtn.dataset.text = equationText(terms, coeffs);
+  }
+
+  function run(text, opts) {
+    opts = opts || {};
+    var terms, sol;
+    try {
+      terms = parseEquation(text);
+      sol = solve(terms);
+    } catch (e) {
+      showError(e.message || 'Could not balance this equation.');
+      return false;
+    }
+    var enteredOk = enteredBalanced(terms);
+    showError('');
+    render(terms, sol, enteredOk);
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ eq: text.trim() })); } catch (e) {}
+    return true;
+  }
+
+  /* ---------------- wiring ---------------- */
+  PRESETS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = p;
+    b.addEventListener('click', function () { el.input.value = p; run(p); });
+    el.presets.appendChild(b);
+  });
+
+  el.form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    run(el.input.value);
+  });
+
+  el.copyBtn.addEventListener('click', function () {
+    var text = el.copyBtn.dataset.text || '';
+    if (!text) return;
+    function done() { el.copyNote.textContent = 'Copied ✓'; }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        el.copyNote.textContent = ok ? 'Copied ✓' : 'Copy failed — select the equation text instead.';
+      } catch (e) { el.copyNote.textContent = 'Copy failed — select the equation text instead.'; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  });
+
+  // restore last valid equation
+  try {
+    var saved = localStorage.getItem(STORE_KEY);
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      if (parsed && typeof parsed.eq === 'string' && parsed.eq.trim()) {
+        el.input.value = parsed.eq;
+        run(parsed.eq);
+      }
+    }
+  } catch (e) {}
+
+  // expose pure helpers for tests
+  window.__balancelab = {
+    parseFormula: parseFormula,
+    parseEquation: parseEquation,
+    solve: solve,
+    balance: function (text) {
+      var terms = parseEquation(text);
+      var sol = solve(terms);
+      return {
+        coeffs: sol.coeffs.map(String),
+        elements: sol.elements.slice(),
+        equation: equationText(terms, sol.coeffs),
+        enteredBalanced: enteredBalanced(terms)
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>

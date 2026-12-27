@@ -22,6 +22,8 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-26 | [balancelab](projects/2026-12-26-balancelab/) | Balance chemical equations offline: smallest whole-number coefficients, atom tally and exact working. | `learning` `chemistry` `vanilla-js` `utility` |
+| 2026-12-26 | [linkrot](https://github.com/Adeyanju-Adeola24/linkrot) | Zero-dependency Node.js CLI that checks a static site folder for broken internal links and missing anchors. File:line reports, table or JSON output. 43 tests. | `cli` `devtools` `node` `html` |
 | 2026-12-25 | [timeoverlap](projects/2026-12-25-timeoverlap/) | Plan meetings across time zones: add people, set their working hours and see overlapping windows for the next 48 hours on a visual timeline. | `utility` `vanilla-js` `timezone` `planner` |
 | 2026-12-25 | [churnmap](https://github.com/Adeyanju-Adeola24/churnmap) | Zero-dependency Node.js CLI that summarises a git repository's change hotspots from git log --numstat: per-file commits, added/deleted lines, top hotspots, author share. 65 tests. | `cli` `git` `devtools` `node` |
 | 2026-12-24 | [subnetlab](projects/2026-12-24-subnetlab/) | IPv4 CIDR calculator and subnet splitter: network, broadcast, mask, wildcard, host range, bit-level binary view, live validation and split by count or prefix — offline. | `devtool` `vanilla-js` `networking` `utility` |
