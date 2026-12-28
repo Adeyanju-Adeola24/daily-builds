@@ -298,34 +298,83 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's builds (2026-12-26) — build exactly these
+## 9. Today's builds (2026-12-29) — build exactly these
 
-**Build 1: `balancelab`** — Browser chemistry equation balancer: type an
-unbalanced equation such as `Fe + O2 -> Fe2O3` or `Ca(OH)2 + H3PO4 ->
-Ca3(PO4)2 + H2O` (accepts `->`, `→` or `=`; ignores state symbols like `(s)`
-and `(aq)`), parse element formulas with subscripts, nested parentheses and
-optional input coefficients, then solve the atom-count equations exactly for
-the smallest whole-number coefficients. Shows the balanced equation, an
-element-by-element tally table (left vs right), the per-element linear
-equations, "already balanced" when true, readable errors for bad formulas /
-missing arrow / unknown elements, preset equations, copy balanced equation,
-and keeps the last valid equation in localStorage. Runs from file://, no
-dependencies, no console errors. Lives in
-`projects/2026-12-26-balancelab/` with index.html + meta.json + README.
+**Build 1: `tablesplit`** — Browser bill splitter by item: an editable list of
+people, an editable receipt of items (name, unit price, quantity, and who
+shared each item — one or more people, with a one-click "everyone" option),
+plus service charge % and optional tip in naira. Each person's items subtotal
+is the sum of their equal shares of every item they shared; service charge and
+tip are then apportioned in proportion to each person's subtotal. Shows a
+per-person breakdown (items, service, tip, total rounded to the nearest naira)
+and a minimal "who pays whom" settlement list (largest debtor pays largest
+creditor first) with a zero-transaction state when everyone has paid. Money is
+calculated in integer kobo to avoid float errors; currency shown as ₦ with
+thousands separators. Inputs validate with readable inline errors: empty name,
+non-positive/NaN price or quantity, item shared by nobody, service outside
+0–100%, negative tip, duplicate names auto-suffixed. Add/remove people and
+items, reset, copy summary to clipboard, store the current bill in
+localStorage (last state restored on reload), keyboard accessible, responsive
+to 320px, runs from file://, zero dependencies, no console errors. Lives in
+`projects/2026-12-29-tablesplit/` with index.html + meta.json + README.
 
-**Build 2: `linkrot`** — Own-repo CLI `Adeyanju-Adeola24/linkrot` (source
-`/home/admin/linkrot`): zero-dependency Node.js CLI that checks a static
-website folder for broken internal links and missing anchors — scans HTML
-files, extracts `href`/`src`/`srcset`/`poster`/`data` targets from link, asset
-and media tags, skips external schemes, resolves relative / root-relative /
-percent-encoded paths, checks files, directory `index.html` and `#fragment`
-IDs, reports file:line + reason; `--format table|json`, `--ignore`, `--no-color`,
-exit codes 0 clean / 1 broken / 2 error. Real `node:test` suite over fixture
-sites, README + `docs/index.html`, listed in `external.json`.
+**Build 2: `logdigest`** — Own-repo CLI `Adeyanju-Adeola24/logdigest`
+(source `/home/admin/logdigest`): zero-dependency Node.js CLI that summarises
+web access logs — accepts one or more files or stdin (`-`), auto-detects
+Apache/Nginx combined and common log format and JSON-lines records (common
+keys: ip/remote_addr, method, path/url, status, bytes/size, time/timestamp),
+skips malformed lines with a count. Reports: total requests, parsed/skipped,
+time span, unique IPs, status-class totals (2xx/3xx/4xx/5xx) and error rate,
+top paths, top IPs, top user agents, bytes transferred (missing `-` = 0), and
+the busiest hour (UTC) — each with counts and share. Options: `--format
+table|json` (default table), `--top N` (default 10), `--no-color`, `--help`,
+`--version`; unreadable file or bad option exits 2, empty input exits 0 with a
+clear note. Real `node:test` suite over fixture logs (quoted fields, escaped
+quotes, IPv6, timezone offsets, malformed lines, JSON lines, stdin, all
+options, exit codes), README + `docs/index.html` showing a real run, repo
+Pages from `/docs`, listed in `external.json`.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
+
+### 2026-12-27 — `habitheat` + `markpad` + `unitcast` (extra builds)
+
+**habitheat** — 12-week habit heatmap with streaks, 30-day completion rate and
+editing of selected past days; `localStorage` key `habitheat:v1`; 20px desktop
+cells (13px at ≤600px). Source `projects/2026-12-27-habitheat/`. Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-27-habitheat/index.html
+
+**markpad** — live Markdown preview with toolbar, copy HTML and download `.md`;
+sanitises raw HTML, supports linked/code text via placeholder tokens and only
+`http:`, `https:`, `mailto:`/relative URLs; `localStorage` key `markpad:v1`.
+Source `projects/2026-12-27-markpad/`. Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-27-markpad/index.html
+
+**unitcast** — unit converter with 8 categories, full conversion table, swap
+and copy; mobile selects 13px; `localStorage` key `unitcast:v1`. Source
+`projects/2026-12-27-unitcast/`. Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-27-unitcast/index.html
+
+### 2026-12-26 — `balancelab` + `linkrot` (chemistry balancer + static-site link CLI)
+
+**balancelab** — browser chemistry equation balancer: accepts `->`, `→` or
+`=`, ignores state symbols like `(s)`/`(aq)`, parses subscripts, nested
+parentheses and optional input coefficients, solves atom-count equations for
+smallest whole-number coefficients; shows balanced equation, element tally
+table, per-element equations, "already balanced" state, readable errors,
+presets, copy, `localStorage` last valid equation; runs from file://.
+Source `projects/2026-12-26-balancelab/` (102 Playwright checks). Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-26-balancelab/index.html
+
+**linkrot** — own-repo zero-dependency Node CLI (`Adeyanju-Adeola24/linkrot`,
+source `/home/admin/linkrot`) checking a static site for broken internal links
+and missing anchors — scans HTML `href`/`src`/`srcset`/`poster`/`data`,
+resolves relative/root-relative/percent-encoded paths, checks files,
+directory `index.html` and `#fragment` IDs, reports file:line + reason;
+`--format table|json`, `--ignore`, `--no-color`; exit 0 clean / 1 broken /
+2 error; 43 node:test tests, README + docs, listed in `external.json`. Live:
+https://adeyanju-adeola24.github.io/linkrot/
 
 ### 2026-12-25 — `timeoverlap` + `churnmap` (time-zone planner + git hotspot CLI)
 
