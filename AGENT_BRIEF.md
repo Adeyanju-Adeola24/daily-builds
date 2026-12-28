@@ -300,43 +300,63 @@ Do not ask the user anything. Do not wait for a reply.
 
 ## 9. Today's builds (2026-12-29) — build exactly these
 
-**Build 1: `tablesplit`** — Browser bill splitter by item: an editable list of
-people, an editable receipt of items (name, unit price, quantity, and who
-shared each item — one or more people, with a one-click "everyone" option),
-plus service charge % and optional tip in naira. Each person's items subtotal
-is the sum of their equal shares of every item they shared; service charge and
-tip are then apportioned in proportion to each person's subtotal. Shows a
-per-person breakdown (items, service, tip, total rounded to the nearest naira)
-and a minimal "who pays whom" settlement list (largest debtor pays largest
-creditor first) with a zero-transaction state when everyone has paid. Money is
-calculated in integer kobo to avoid float errors; currency shown as ₦ with
-thousands separators. Inputs validate with readable inline errors: empty name,
-non-positive/NaN price or quantity, item shared by nobody, service outside
-0–100%, negative tip, duplicate names auto-suffixed. Add/remove people and
-items, reset, copy summary to clipboard, store the current bill in
-localStorage (last state restored on reload), keyboard accessible, responsive
-to 320px, runs from file://, zero dependencies, no console errors. Lives in
-`projects/2026-12-29-tablesplit/` with index.html + meta.json + README.
+**Build 1: `plotpad`** — Browser CSV/TSV → chart tool: paste text or choose a
+local `.csv`/`.tsv` file (read in-browser, never uploaded), pick the delimiter
+(auto/CSV/TSV) and first-row-as-header option, parse with quoted fields,
+escaped quotes and newlines inside quotes; skip blank lines and report
+row/column counts. Choose a chart type (line, bar, scatter), an x column
+(numeric or category) and one or more numeric y series; auto-detect numeric
+columns and let the user toggle series with checkboxes. Renders a responsive
+inline SVG chart with title, axis labels, sensible ticks and nice-number
+scaling, legend, gridlines, point/bar tooltips on hover (keyboard-focusable
+points with aria labels or a readout table), and a data preview table.
+Buttons: download SVG, copy chart summary as text, load example dataset,
+clear. Inline readable errors for empty input, no numeric columns, bad column
+choice, non-numeric cells in chosen columns (row-numbered), too many rows
+(cap with clear message). State (pasted text, settings) saved in
+localStorage and restored on reload; corrupt state falls back safely. Works
+from file://, zero dependencies, no network, no console errors, keyboard
+accessible, responsive to 320px (chart scales, table scrolls inside its own
+box, never the page). Lives in `projects/2026-12-29-plotpad/` with index.html
++ meta.json + README.
 
-**Build 2: `logdigest`** — Own-repo CLI `Adeyanju-Adeola24/logdigest`
-(source `/home/admin/logdigest`): zero-dependency Node.js CLI that summarises
-web access logs — accepts one or more files or stdin (`-`), auto-detects
-Apache/Nginx combined and common log format and JSON-lines records (common
-keys: ip/remote_addr, method, path/url, status, bytes/size, time/timestamp),
-skips malformed lines with a count. Reports: total requests, parsed/skipped,
-time span, unique IPs, status-class totals (2xx/3xx/4xx/5xx) and error rate,
-top paths, top IPs, top user agents, bytes transferred (missing `-` = 0), and
-the busiest hour (UTC) — each with counts and share. Options: `--format
-table|json` (default table), `--top N` (default 10), `--no-color`, `--help`,
-`--version`; unreadable file or bad option exits 2, empty input exits 0 with a
-clear note. Real `node:test` suite over fixture logs (quoted fields, escaped
-quotes, IPv6, timezone offsets, malformed lines, JSON lines, stdin, all
-options, exit codes), README + `docs/index.html` showing a real run, repo
-Pages from `/docs`, listed in `external.json`.
+**Build 2: `dirdiff`** — Own-repo CLI `Adeyanju-Adeola24/dirdiff`
+(source `/home/admin/dirdiff`): zero-dependency Node.js CLI that compares two
+directory trees. Recursively walks `a/` and `b/`, reporting files as added
+(only in b), removed (only in a), changed (content differs), type-changed
+(file vs directory vs symlink) and unchanged; compares file content by size
+then SHA-256 hash, never follows symlinks, reports unreadable entries clearly
+instead of crashing. Reports counts per category, total bytes added/removed
+and per-file sizes (human-readable). Options: `--format table|json` (default
+table with a summary line and grouped sections), `--only added,removed,changed`
+filter, `--exclude <pattern>` (repeatable, shell-style glob matched on
+relative path), `--no-color`, `--help`, `--version`. Exit codes: 0 when the
+trees match, 1 when differences are found, 2 on usage/IO errors. Real
+`node:test` suite using temp directories (fixtures: added/removed/changed/
+unchanged, nested dirs, empty dirs, binary files, symlinks, unreadable file,
+excludes, JSON output, all options, exit codes), README + `docs/index.html`
+showing a real run, repo Pages from `/docs`, listed in `external.json`.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
+
+### 2026-12-28 — `tablesplit` + `logdigest` (shipped early from the Dec 29 spec)
+
+**tablesplit** — browser bill splitter by item: editable people and receipt
+items (name, unit price, qty, who shared), service charge %, tip; integer-kobo
+maths, proportional service/tip apportioning, largest-remainder whole-naira
+rounding, minimal debtor→creditor settlement, paid tracking, copy summary,
+localStorage `tablesplit:v1`. 132 Playwright checks. Source
+`projects/2026-12-28-tablesplit/`. Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-28-tablesplit/index.html
+
+**logdigest** — own-repo CLI `Adeyanju-Adeola24/logdigest`: zero-dependency
+Node.js access-log summariser for combined/common CLF and JSON lines; top
+paths/IPs/user agents, status classes, error rate, bytes, busiest UTC hour;
+`--format table|json`, `--top N`, `--no-color`; exit 0/2. 30 node:test tests.
+Repo: https://github.com/Adeyanju-Adeola24/logdigest · Live docs:
+https://adeyanju-adeola24.github.io/logdigest/
 
 ### 2026-12-27 — `habitheat` + `markpad` + `unitcast` (extra builds)
 

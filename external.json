@@ -208,5 +208,20 @@
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/linkrot",
     "liveUrl": "https://adeyanju-adeola24.github.io/linkrot/"
+  },
+  {
+    "slug": "logdigest",
+    "title": "logdigest",
+    "description": "Zero-dependency Node.js CLI that summarises Apache/Nginx and JSON-lines access logs: top paths, IPs, user agents, status classes, error rate, bytes and busiest UTC hour. Table or JSON output, 30 tests.",
+    "tags": [
+      "cli",
+      "devtools",
+      "node",
+      "logs"
+    ],
+    "date": "2026-12-28",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/logdigest",
+    "liveUrl": "https://adeyanju-adeola24.github.io/logdigest/"
   }
 ]

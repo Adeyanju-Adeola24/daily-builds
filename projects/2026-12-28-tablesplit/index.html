@@ -1,0 +1,1007 @@
+<!doctype html>
+<!-- Daily build: tablesplit — Adeyanju Adeola — 2026-12-28 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tablesplit — split the bill by item</title>
+<style>
+  :root {
+    --bg: #08090b;
+    --panel: #101319;
+    --panel-2: #0c1015;
+    --line: #1e242e;
+    --line-2: #2a3340;
+    --acc: #ff5c35;
+    --acc-soft: #ffb59e;
+    --gold: #e6b450;
+    --text: #eef1f5;
+    --muted: #9aa4b1;
+    --dim: #6f7884;
+    --good: #7ee2b8;
+    --bad: #ff7a7a;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 520px at 100% -8%, rgba(255,92,53,.13), transparent 62%),
+      radial-gradient(700px 520px at -10% 108%, rgba(230,180,80,.08), transparent 62%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: 100%; max-width: 1020px; margin: 0 auto; padding: 26px 16px 64px; }
+  header { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid var(--line); position: relative; }
+  header::after { content: ""; position: absolute; left: 0; bottom: -2px; width: 140px; height: 2px; background: var(--acc); }
+  .eyebrow { color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { margin: 0 0 6px; font-size: clamp(30px, 6vw, 46px); line-height: 1.05; letter-spacing: -.02em; font-weight: 800; }
+  h1 span { color: var(--acc); }
+  .sub { color: #b9c1cc; font-size: 15px; max-width: 62ch; margin: 0; }
+  .card {
+    background: linear-gradient(180deg, rgba(16,19,25,.96), rgba(13,16,21,.96));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.22);
+  }
+  .card.acc { border-color: rgba(255,92,53,.35); }
+  .card.gold { border-color: rgba(230,180,80,.32); }
+  h2 { margin: 0 0 12px; font-size: 16px; letter-spacing: .09em; text-transform: uppercase; color: #ff7a59; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  h2.gold { color: var(--gold); }
+  h2 .step { color: var(--dim); font-size: 12px; letter-spacing: .08em; font-weight: 700; }
+  .hint { color: var(--muted); font-size: 13px; margin: -4px 0 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  label { font-size: 13px; color: var(--muted); }
+  input, button { font: inherit; }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    min-width: 0;
+    background: #0b0e13;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 10px 11px;
+    outline: none;
+  }
+  input::placeholder { color: #5c6672; }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  input[aria-invalid="true"] { border-color: var(--bad); }
+  button {
+    background: #171c25;
+    color: var(--text);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    padding: 9px 14px;
+    cursor: pointer;
+    min-height: 40px;
+  }
+  button:hover { border-color: #445063; }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--acc); color: #1b0702; border-color: var(--acc); font-weight: 800; }
+  button.primary:hover { background: #ff7452; }
+  button.ghost { background: transparent; }
+  button.danger { color: #ffb0a0; border-color: rgba(255,92,53,.35); }
+  button.mini { padding: 5px 10px; min-height: 32px; font-size: 12px; border-radius: 999px; }
+  .add-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+  .add-row input { width: 100%; }
+  .err { color: #ff9d8c; font-size: 13px; margin: 8px 0 0; min-height: 0; }
+  .err:empty { display: none; }
+  .person-list { display: flex; flex-direction: column; gap: 8px; }
+  .person-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+  .person-row input { padding: 8px 10px; }
+  .empty { color: var(--dim); font-size: 14px; padding: 8px 0; }
+  .item-card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 13px; padding: 12px; margin-bottom: 10px; }
+  .item-top { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, .7fr) auto; gap: 8px; align-items: end; }
+  .fld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .fld > span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); font-weight: 700; }
+  .fld input { padding: 8px 10px; }
+  .item-shared { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .item-shared .lbl { font-size: 12px; color: var(--muted); margin-right: 2px; }
+  .chip {
+    padding: 5px 10px; min-height: 32px; font-size: 12.5px; border-radius: 999px;
+    background: #11151c; color: #aab3bf; border: 1px solid #232b36;
+  }
+  .chip[aria-pressed="true"] { background: rgba(255,92,53,.16); color: var(--acc-soft); border-color: rgba(255,92,53,.55); }
+  .chip.all { border-style: dashed; }
+  .item-errors { margin-top: 8px; }
+  .charges-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .totals-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tpill { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 11px; font-size: 13px; color: var(--muted); }
+  .tpill b { color: var(--text); font-size: 15px; display: block; }
+  .tpill.hot { border-color: rgba(255,92,53,.4); }
+  .tpill.hot b { color: var(--acc-soft); }
+  .shares { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+  .share-card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px; min-width: 0; }
+  .share-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .pname { font-weight: 800; overflow-wrap: anywhere; }
+  .ptotal { color: var(--acc-soft); font-weight: 800; white-space: nowrap; }
+  .share-sub { color: var(--muted); font-size: 12.5px; margin: 4px 0 8px; overflow-wrap: anywhere; }
+  .share-paid { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .paid-label { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+  .paid-input { width: 88px !important; padding: 5px 7px !important; border-radius: 8px !important; font-size: 13px; text-align: right; }
+  .balance { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .balance.owes { color: #ffb3a3; }
+  .balance.gets { color: var(--good); }
+  .balance.ok { color: var(--muted); }
+  .settle-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .settle-box h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: .05em; text-transform: uppercase; color: var(--gold); }
+  .settle-list { display: flex; flex-direction: column; gap: 6px; }
+  .transfer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+  .transfer b { color: var(--acc-soft); white-space: nowrap; }
+  .settle-note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .settle-note:empty { display: none; }
+  .settle-ok { color: var(--good); font-weight: 700; font-size: 14px; }
+  .summary-error { color: #ff9d8c; background: rgba(255,92,53,.07); border: 1px dashed rgba(255,92,53,.35); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .foot { color: var(--dim); font-size: 12px; text-align: center; margin-top: 24px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    .wrap { padding: 18px 12px 50px; }
+    .card { padding: 14px 12px; border-radius: 14px; }
+    .item-top { grid-template-columns: 1fr 1fr; }
+    .item-top .fld.name { grid-column: 1 / -1; }
+    .item-top .remove-item { grid-column: 1 / -1; justify-self: start; }
+    .charges-grid { grid-template-columns: 1fr; }
+    .add-row { grid-template-columns: 1fr auto; }
+    .person-row { grid-template-columns: 1fr auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Bill splitter · offline · private</div>
+    <h1>table<span>split</span></h1>
+    <p class="sub">Add who is at the table, what each dish cost and who shared it — then see exactly what everyone owes and who pays whom.</p>
+  </header>
+
+  <section class="card" aria-labelledby="peopleHeading">
+    <h2 id="peopleHeading">People <span class="step">1</span></h2>
+    <p class="hint">Add everyone at the table. You can rename anyone later.</p>
+    <div id="peopleList" class="person-list"></div>
+    <p id="peopleError" class="err" role="alert"></p>
+    <div class="add-row">
+      <input id="personName" type="text" placeholder="Name (e.g. Ada)" autocomplete="off" aria-label="New person's name">
+      <button id="addPersonBtn" class="primary" type="button">Add person</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="itemsHeading">
+    <h2 id="itemsHeading">Receipt <span class="step">2</span></h2>
+    <p class="hint">For each item, tap the people who shared it. The cost is split equally between them.</p>
+    <div id="itemsList"></div>
+    <p id="itemsError" class="err" role="alert"></p>
+    <button id="addItemBtn" type="button">+ Add item</button>
+  </section>
+
+  <section class="card gold" aria-labelledby="chargesHeading">
+    <h2 id="chargesHeading" class="gold">Extras <span class="step">3</span></h2>
+    <div class="charges-grid">
+      <label class="fld">
+        <span>Service charge %</span>
+        <input id="serviceInput" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="0" aria-describedby="serviceError">
+      </label>
+      <label class="fld">
+        <span>Tip (₦)</span>
+        <input id="tipInput" type="number" inputmode="decimal" min="0" step="100" placeholder="0" aria-describedby="tipError">
+      </label>
+    </div>
+    <p id="serviceError" class="err" role="alert"></p>
+    <p id="tipError" class="err" role="alert"></p>
+  </section>
+
+  <section class="card acc" aria-labelledby="summaryHeading">
+    <h2 id="summaryHeading">The split <span class="step">4</span></h2>
+    <div id="summaryError" class="summary-error" hidden></div>
+    <div id="summaryBody">
+      <div id="totalsStrip" class="totals-strip"></div>
+      <div id="shares" class="shares"></div>
+      <div class="settle-box">
+        <h3>Settle up</h3>
+        <div id="settleList" class="settle-list"></div>
+        <p id="settleUnaccounted" class="settle-note"></p>
+        <p id="settleNote" class="settle-note"></p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button id="copyBtn" type="button">Copy summary</button>
+      <button id="exampleBtn" type="button" class="ghost">Load example</button>
+      <button id="resetBtn" type="button" class="danger ghost">Reset bill</button>
+    </div>
+    <p id="copyStatus" class="settle-note" role="status" aria-live="polite"></p>
+  </section>
+
+  <p class="foot">Everything stays in this browser — no network, no accounts.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const LS_KEY = 'tablesplit:v1';
+  let seq = 1;
+  let state = null;
+  let summaryDirty = true;
+  const $ = (s, root) => (root || document).querySelector(s);
+  const $$ = (s, root) => Array.from((root || document).querySelectorAll(s));
+
+  function uid(prefix) {
+    return prefix + (seq++).toString(36) + Math.random().toString(36).slice(2, 5);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function parseNumber(str) {
+    if (typeof str !== 'string') return NaN;
+    const s = str.trim().replace(/,/g, '').replace(/\s+/g, '');
+    if (!/^\d*\.?\d+$/.test(s)) return NaN;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function parseMoneyKobo(str, allowBlank) {
+    if (str == null) str = '';
+    str = String(str).trim();
+    if (str === '') return allowBlank ? 0 : NaN;
+    const cleaned = str.replace(/[₦,\s]/g, '');
+    if (!/^\d*\.?\d+$/.test(cleaned)) return NaN;
+    const n = Number(cleaned);
+    if (!Number.isFinite(n) || n < 0) return NaN;
+    return Math.round(n * 100);
+  }
+
+  function parseQty(str) {
+    const n = parseNumber(String(str == null ? '' : str));
+    return n > 0 ? n : NaN;
+  }
+
+  function parsePct(str) {
+    if (str == null || String(str).trim() === '') return 0;
+    const n = parseNumber(String(str));
+    return Number.isFinite(n) && n >= 0 && n <= 100 ? n : NaN;
+  }
+
+  function fmtInt(n) {
+    return Math.round(n).toLocaleString('en-NG');
+  }
+
+  function fmtNaira(kobo) {
+    const whole = kobo % 100 === 0;
+    if (whole) return '₦' + fmtInt(kobo / 100);
+    return '₦' + (kobo / 100).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtNairaWholeFromKobo(kobo) {
+    return '₦' + fmtInt(kobo / 100);
+  }
+
+  function sampleState() {
+    seq = Math.max(seq, 20);
+    const a = 'p_ada', b = 'p_tunde', c = 'p_ngozi';
+    return {
+      people: [
+        { id: a, name: 'Ada', paid: '15080' },
+        { id: b, name: 'Tunde', paid: '' },
+        { id: c, name: 'Ngozi', paid: '' }
+      ],
+      items: [
+        { id: 'i_1', name: 'Jollof rice', price: '3500', qty: '2', shared: [a, b] },
+        { id: 'i_2', name: 'Grilled chicken', price: '2500', qty: '1', shared: [a, c] },
+        { id: 'i_3', name: 'Fried plantain', price: '1200', qty: '1', shared: [a, b, c] },
+        { id: 'i_4', name: 'Malt drink', price: '700', qty: '3', shared: [a, b, c] }
+      ],
+      service: '10',
+      tip: '1000'
+    };
+  }
+
+  function blankState() {
+    return { people: [], items: [], service: '0', tip: '' };
+  }
+
+  function sanitizeState(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    if (!Array.isArray(obj.people) || !Array.isArray(obj.items)) return null;
+    const people = [];
+    const seen = new Set();
+    for (const p of obj.people) {
+      if (!p || typeof p !== 'object') continue;
+      let id = typeof p.id === 'string' && p.id ? p.id : uid('p_');
+      while (seen.has(id)) id = uid('p_');
+      seen.add(id);
+      people.push({
+        id,
+        name: typeof p.name === 'string' ? p.name : '',
+        paid: typeof p.paid === 'string' ? p.paid : (typeof p.paid === 'number' ? String(p.paid) : '')
+      });
+    }
+    const ids = new Set(people.map(p => p.id));
+    const items = [];
+    for (const it of obj.items) {
+      if (!it || typeof it !== 'object') continue;
+      const shared = Array.isArray(it.shared) ? it.shared.filter(x => ids.has(x)) : [];
+      items.push({
+        id: typeof it.id === 'string' && it.id ? it.id : uid('i_'),
+        name: typeof it.name === 'string' ? it.name : '',
+        price: typeof it.price === 'string' ? it.price : (typeof it.price === 'number' ? String(it.price) : ''),
+        qty: typeof it.qty === 'string' ? it.qty : (typeof it.qty === 'number' ? String(it.qty) : '1'),
+        shared
+      });
+    }
+    return {
+      people,
+      items,
+      service: typeof obj.service === 'string' ? obj.service : (typeof obj.service === 'number' ? String(obj.service) : '0'),
+      tip: typeof obj.tip === 'string' ? obj.tip : (typeof obj.tip === 'number' ? String(obj.tip) : '')
+    };
+  }
+
+  function updateSeqFromState() {
+    let max = 0;
+    const scan = (s) => {
+      if (typeof s !== 'string') return;
+      const m = s.match(/([a-z0-9]+)$/);
+      if (m && /^[a-z][a-z0-9]+$/.test(s)) {
+        const n = parseInt(m[1], 36);
+        if (Number.isFinite(n) && n < 1000000) max = Math.max(max, n);
+      }
+    };
+    state.people.forEach(p => scan(p.id));
+    state.items.forEach(i => scan(i.id));
+    seq = Math.max(seq, max + 1);
+  }
+
+  function save() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return sanitizeState(parsed);
+    } catch (_) { return null; }
+  }
+
+  function uniqueName(base, ignoreId) {
+    const clean = String(base || '').trim().replace(/\s+/g, ' ');
+    const root = clean || 'Person';
+    const taken = new Set(state.people.filter(p => p.id !== ignoreId).map(p => p.name.trim().toLowerCase()));
+    if (!taken.has(root.toLowerCase())) return root;
+    let n = 2;
+    while (taken.has((root + ' ' + n).toLowerCase())) n++;
+    return root + ' ' + n;
+  }
+
+  function compute() {
+    const errors = [];
+    const add = (key, msg) => errors.push({ key, msg });
+    const people = state.people;
+    if (!people.length) add('people', 'Add at least one person.');
+    for (const p of people) {
+      if (!p.name.trim()) add('person:' + p.id, 'Every person needs a name.');
+    }
+    if (!state.items.length) add('items', 'Add at least one item.');
+    const itemData = [];
+    for (const it of state.items) {
+      const nameOk = it.name.trim().length > 0;
+      const priceKobo = parseMoneyKobo(it.price, false);
+      const qty = parseQty(it.qty);
+      const sharers = people.filter(p => it.shared.includes(p.id)).map(p => p.id);
+      if (!nameOk) add('item:' + it.id + ':name', 'Give this item a name.');
+      if (!Number.isFinite(priceKobo) || priceKobo <= 0) add('item:' + it.id + ':price', 'Enter a price above ₦0.');
+      if (!Number.isFinite(qty)) add('item:' + it.id + ':qty', 'Quantity must be greater than 0.');
+      if (!sharers.length) add('item:' + it.id + ':shared', 'Choose at least one person to share this item.');
+      itemData.push({ item: it, priceKobo, qty, sharers });
+    }
+    const pct = parsePct(state.service);
+    if (!Number.isFinite(pct)) add('service', 'Service charge must be a number from 0 to 100.');
+    const tipKobo = parseMoneyKobo(state.tip, true);
+    if (!Number.isFinite(tipKobo)) add('tip', 'Tip must be ₦0 or more (leave blank for none).');
+
+    const paid = [];
+    let paidInvalid = false;
+    for (const p of people) {
+      const k = parseMoneyKobo(p.paid, true);
+      if (!Number.isFinite(k)) paidInvalid = true;
+      paid.push(Number.isFinite(k) ? k : 0);
+    }
+
+    if (errors.length) return { errors, valid: false, paidInvalid };
+
+    const subtotalKobo = new Map(people.map(p => [p.id, 0]));
+    let itemsKobo = 0;
+    for (const row of itemData) {
+      const total = Math.round(row.priceKobo * row.qty);
+      itemsKobo += total;
+      const n = row.sharers.length;
+      const base = Math.floor(total / n);
+      let rem = total - base * n;
+      for (const id of row.sharers) {
+        const addK = base + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem--;
+        subtotalKobo.set(id, subtotalKobo.get(id) + addK);
+      }
+    }
+    const serviceKobo = Math.round(itemsKobo * pct / 100);
+
+    function allocate(amountKobo) {
+      const out = new Map(people.map(p => [p.id, 0]));
+      if (amountKobo === 0 || itemsKobo === 0) return out;
+      const parts = [];
+      for (const p of people) {
+        const w = subtotalKobo.get(p.id);
+        const exact = (amountKobo * w) / itemsKobo;
+        const base = Math.floor(exact + 1e-9);
+        out.set(p.id, base);
+        parts.push({ id: p.id, frac: exact - base, idx: parts.length });
+      }
+      let left = amountKobo - Array.from(out.values()).reduce((a, b) => a + b, 0);
+      parts.sort((a, b) => b.frac - a.frac || a.idx - b.idx);
+      let i = 0;
+      while (left > 0 && parts.length) {
+        out.set(parts[i % parts.length].id, out.get(parts[i % parts.length].id) + 1);
+        left--;
+        i++;
+      }
+      return out;
+    }
+
+    const serviceShares = allocate(serviceKobo);
+    const tipShares = allocate(tipKobo);
+
+    const exactTotals = new Map();
+    for (const p of people) {
+      exactTotals.set(p.id, subtotalKobo.get(p.id) + serviceShares.get(p.id) + tipShares.get(p.id));
+    }
+    const grandKobo = itemsKobo + serviceKobo + tipKobo;
+    const targetNaira = Math.round(grandKobo / 100);
+
+    // largest-remainder rounding to whole naira, summing exactly to targetNaira
+    const parts = [];
+    let sumFloor = 0;
+    for (const p of people) {
+      const exactNaira = exactTotals.get(p.id) / 100;
+      const fl = Math.floor(exactNaira + 1e-9);
+      sumFloor += fl;
+      parts.push({ id: p.id, rounded: fl, frac: exactNaira - fl, idx: parts.length });
+    }
+    let leftNaira = targetNaira - sumFloor;
+    const byFrac = parts.slice().sort((a, b) => b.frac - a.frac || a.idx - b.idx);
+    const roundedMap = new Map(parts.map(x => [x.id, x.rounded]));
+    let k = 0;
+    while (leftNaira > 0 && byFrac.length) {
+      const id = byFrac[k % byFrac.length].id;
+      roundedMap.set(id, roundedMap.get(id) + 1);
+      leftNaira--;
+      k++;
+    }
+    while (leftNaira < 0 && byFrac.length) {
+      const id = byFrac[(byFrac.length - 1 - (k % byFrac.length) + byFrac.length) % byFrac.length].id;
+      if (roundedMap.get(id) > 0) { roundedMap.set(id, roundedMap.get(id) - 1); leftNaira++; }
+      k++;
+      if (k > 5000) break;
+    }
+
+    return {
+      errors: [], valid: true, paidInvalid,
+      people, itemRows: itemData, itemsKobo, serviceKobo, tipKobo, pct,
+      subtotalKobo, serviceShares, tipShares,
+      exactTotals, roundedMap, grandKobo, targetNaira, paid
+    };
+  }
+
+  // ---------- rendering ----------
+  function renderPeople() {
+    const box = $('#peopleList');
+    if (!state.people.length) {
+      box.innerHTML = '<div class="empty">No people yet — add the first name below.</div>';
+      return;
+    }
+    box.innerHTML = state.people.map(p => (
+      '<div class="person-row" data-person="' + esc(p.id) + '">' +
+        '<input class="person-name" type="text" value="' + esc(p.name) + '" aria-label="Person name" autocomplete="off">' +
+        '<button class="mini danger remove-person" type="button" aria-label="Remove ' + esc(p.name || 'person') + '">Remove</button>' +
+      '</div>'
+    )).join('');
+  }
+
+  function renderItems() {
+    const box = $('#itemsList');
+    if (!state.items.length) {
+      box.innerHTML = '<div class="empty">No items yet — add the first dish or product.</div>';
+      summaryDirty = true;
+      return;
+    }
+    box.innerHTML = state.items.map(it => {
+      const sharedSet = new Set(it.shared);
+      const chips = state.people.map(p => (
+        '<button class="chip share-chip" type="button" data-share="' + esc(p.id) + '" aria-pressed="' + (sharedSet.has(p.id) ? 'true' : 'false') + '">' + esc(p.name || 'Unnamed') + '</button>'
+      )).join('');
+      const allOn = state.people.length > 0 && state.people.every(p => sharedSet.has(p.id));
+      return (
+        '<div class="item-card" data-item="' + esc(it.id) + '">' +
+          '<div class="item-top">' +
+            '<label class="fld name"><span>Item</span><input class="item-name" type="text" value="' + esc(it.name) + '" placeholder="e.g. Jollof rice" autocomplete="off"></label>' +
+            '<label class="fld"><span>Unit price ₦</span><input class="item-price" type="number" inputmode="decimal" min="0" step="50" value="' + esc(it.price) + '" placeholder="0"></label>' +
+            '<label class="fld"><span>Qty</span><input class="item-qty" type="number" inputmode="decimal" min="0" step="1" value="' + esc(it.qty) + '"></label>' +
+            '<button class="mini danger remove-item" type="button" aria-label="Remove item">Remove</button>' +
+          '</div>' +
+          '<div class="item-shared"><span class="lbl">Shared by</span>' +
+            (state.people.length
+              ? chips + '<button class="chip all share-all" type="button" data-all="1" aria-pressed="' + (allOn ? 'true' : 'false') + '">Everyone</button>'
+              : '<span class="empty">Add people first.</span>') +
+          '</div>' +
+          '<p class="err item-errors" role="alert"></p>' +
+        '</div>'
+      );
+    }).join('');
+    summaryDirty = true;
+  }
+
+  function summaryCardHtml(p) {
+    return (
+      '<article class="share-card" data-share-card="' + esc(p.id) + '">' +
+        '<div class="share-head"><span class="pname"></span><span class="ptotal"></span></div>' +
+        '<div class="share-sub"></div>' +
+        '<div class="share-paid">' +
+          '<label class="paid-label">Paid ₦ <input class="paid-input" type="number" inputmode="decimal" min="0" step="100" placeholder="0" aria-label="Amount paid by ' + esc(p.name || 'person') + '"></label>' +
+          '<button class="mini ghost paid-all" type="button" data-paidall="' + esc(p.id) + '">paid all</button>' +
+          '<span class="balance"></span>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function buildSummaryStructure() {
+    const shares = $('#shares');
+    if (!state.people.length) { shares.innerHTML = ''; summaryDirty = false; return; }
+    shares.innerHTML = state.people.map(summaryCardHtml).join('');
+    for (const p of state.people) {
+      const card = shares.querySelector('[data-share-card="' + CSS.escape(p.id) + '"]');
+      if (!card) continue;
+      const inp = card.querySelector('.paid-input');
+      inp.value = p.paid;
+      inp.dataset.pid = p.id;
+    }
+    summaryDirty = false;
+  }
+
+  function updateErrorDisplay(errors) {
+    const byKey = {};
+    for (const e of errors) {
+      if (!byKey[e.key]) byKey[e.key] = [];
+      byKey[e.key].push(e.msg);
+    }
+    const peopleErr = [];
+    if (byKey['people']) peopleErr.push(byKey['people'][0]);
+    let anyPersonErr = false;
+    for (const p of state.people) {
+      if (byKey['person:' + p.id]) anyPersonErr = true;
+    }
+    if (anyPersonErr) peopleErr.push('Every person needs a name.');
+    $('#peopleError').textContent = peopleErr.join(' ');
+    $$('.person-row').forEach(row => {
+      const id = row.dataset.person;
+      const inp = $('.person-name', row);
+      if (inp) inp.setAttribute('aria-invalid', byKey['person:' + id] ? 'true' : 'false');
+    });
+
+    $('#itemsError').textContent = byKey.items ? byKey.items[0] : '';
+    $$('.item-card').forEach(card => {
+      const id = card.dataset.item;
+      const parts = [];
+      for (const field of ['name', 'price', 'qty', 'shared']) {
+        const arr = byKey['item:' + id + ':' + field];
+        if (arr) parts.push(...arr);
+      }
+      const errEl = $('.item-errors', card);
+      if (errEl) errEl.textContent = parts.join(' ');
+      const setInvalid = (sel, key) => {
+        const el = $(sel, card);
+        if (el) el.setAttribute('aria-invalid', byKey['item:' + id + ':' + key] ? 'true' : 'false');
+      };
+      setInvalid('.item-name', 'name');
+      setInvalid('.item-price', 'price');
+      setInvalid('.item-qty', 'qty');
+    });
+    $('#serviceError').textContent = byKey.service ? byKey.service[0] : '';
+    $('#tipError').textContent = byKey.tip ? byKey.tip[0] : '';
+    const svc = $('#serviceInput'), tip = $('#tipInput');
+    svc.setAttribute('aria-invalid', byKey.service ? 'true' : 'false');
+    tip.setAttribute('aria-invalid', byKey.tip ? 'true' : 'false');
+  }
+
+  function settleTransfers(calc) {
+    if (calc.paidInvalid) {
+      return { transfers: [], note: 'Paid amounts must be numbers ₦0 or more.', ok: false };
+    }
+    const balances = calc.people.map((p, i) => ({
+      id: p.id, name: p.name || 'Unnamed',
+      bal: calc.paid[i] - calc.roundedMap.get(p.id) * 100
+    }));
+    const debtors = balances.filter(b => b.bal < 0).map(b => ({ ...b, amt: -b.bal })).sort((a, b) => b.amt - a.amt);
+    const creditors = balances.filter(b => b.bal > 0).map(b => ({ ...b, amt: b.bal })).sort((a, b) => b.amt - a.amt);
+    const transfers = [];
+    let di = 0, ci = 0;
+    let guard = 0;
+    while (di < debtors.length && ci < creditors.length && guard++ < 1000) {
+      const d = debtors[di], c = creditors[ci];
+      const amt = Math.min(d.amt, c.amt);
+      if (amt > 0) transfers.push({ from: d.name, to: c.name, amount: amt });
+      d.amt -= amt; c.amt -= amt;
+      if (d.amt <= 0) di++;
+      if (c.amt <= 0) ci++;
+    }
+    let note = '';
+    if (!transfers.length) {
+      if (balances.every(b => b.bal === 0)) {
+        return { transfers: [], note: 'All settled — no transfers needed.', ok: true };
+      }
+      if (!creditors.length) {
+        note = 'No payments recorded yet (or payments are below the bill) — enter what each person paid, or tap "paid all" on the person who paid.';
+      } else if (!debtors.length) {
+        note = 'Everyone has covered their share — no one owes anything.';
+      } else {
+        note = 'No transfers needed.';
+      }
+    }
+    return { transfers, note, ok: false };
+  }
+
+  function recalc(opts) {
+    opts = opts || {};
+    const calc = compute();
+    updateErrorDisplay(calc.errors);
+
+    const sumErr = $('#summaryError');
+    const body = $('#summaryBody');
+    if (!calc.valid) {
+      sumErr.hidden = false;
+      sumErr.textContent = 'Fix the highlighted fields above to see the split.' + (calc.errors[0] ? ' (' + calc.errors[0].msg + ')' : '');
+      body.hidden = true;
+      return;
+    }
+    sumErr.hidden = true;
+    body.hidden = false;
+
+    if (summaryDirty || $('#shares').children.length !== calc.people.length) buildSummaryStructure();
+
+    const totals = $('#totalsStrip');
+    totals.innerHTML =
+      '<div class="tpill">Items<b>' + fmtNaira(calc.itemsKobo) + '</b></div>' +
+      '<div class="tpill">Service (' + (calc.pct === 0 ? '0' : String(Math.round(calc.pct * 100) / 100)) + '%)<b>' + fmtNaira(calc.serviceKobo) + '</b></div>' +
+      '<div class="tpill">Tip<b>' + fmtNaira(calc.tipKobo) + '</b></div>' +
+      '<div class="tpill hot">Bill total<b>' + fmtNairaWholeFromKobo(calc.targetNaira * 100) + '</b></div>';
+
+    // update each share card without recreating containers
+    calc.people.forEach((p, i) => {
+      const card = $('#shares').querySelector('[data-share-card="' + CSS.escape(p.id) + '"]');
+      if (!card) return;
+      const roundedKobo = calc.roundedMap.get(p.id) * 100;
+      const paidKobo = calc.paid[i];
+      $('.pname', card).textContent = p.name || 'Unnamed';
+      $('.ptotal', card).textContent = fmtNairaWholeFromKobo(roundedKobo);
+      $('.share-sub', card).textContent =
+        'Items ' + fmtNaira(calc.subtotalKobo.get(p.id)) +
+        ' · Service ' + fmtNaira(calc.serviceShares.get(p.id)) +
+        ' · Tip ' + fmtNaira(calc.tipShares.get(p.id));
+      const bal = paidKobo - roundedKobo;
+      const balEl = $('.balance', card);
+      balEl.classList.remove('owes', 'gets', 'ok');
+      if (calc.paidInvalid) {
+        balEl.textContent = 'check paid amount';
+        balEl.classList.add('owes');
+      } else if (bal < 0) {
+        balEl.textContent = 'owes ' + fmtNaira(-bal);
+        balEl.classList.add('owes');
+      } else if (bal > 0) {
+        balEl.textContent = 'gets back ' + fmtNaira(bal);
+        balEl.classList.add('gets');
+      } else {
+        balEl.textContent = 'settled';
+        balEl.classList.add('ok');
+      }
+    });
+
+    const st = settleTransfers(calc);
+    const list = $('#settleList');
+    if (st.transfers.length) {
+      list.innerHTML = st.transfers.map(t =>
+        '<div class="transfer"><span>' + esc(t.from) + ' pays ' + esc(t.to) + '</span><b>' + fmtNaira(t.amount) + '</b></div>'
+      ).join('');
+    } else if (st.ok) {
+      list.innerHTML = '<div class="settle-ok">' + esc(st.note) + '</div>';
+    } else {
+      list.innerHTML = '';
+    }
+    $('#settleNote').textContent = st.transfers.length ? '' : st.note;
+    const paidSum = calc.paid.reduce((a, b) => a + b, 0);
+    if (!calc.paidInvalid && paidSum !== calc.targetNaira * 100) {
+      const diff = paidSum - calc.targetNaira * 100;
+      $('#settleUnaccounted').textContent =
+        'Paid: ' + fmtNaira(paidSum) + ' · Bill: ' + fmtNairaWholeFromKobo(calc.targetNaira * 100) +
+        ' · ' + (diff < 0 ? 'Shortfall ' : 'Overpaid ') + fmtNaira(Math.abs(diff));
+    } else {
+      $('#settleUnaccounted').textContent = '';
+    }
+  }
+
+  function renderAll() {
+    renderPeople();
+    renderItems();
+    summaryDirty = true;
+    recalc();
+    save();
+  }
+
+  function saveAndRecalc() {
+    save();
+    recalc();
+  }
+
+  // ---------- events ----------
+  $('#addPersonBtn').addEventListener('click', addPerson);
+  $('#personName').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addPerson(); }
+  });
+
+  function addPerson() {
+    const inp = $('#personName');
+    const raw = inp.value.trim();
+    if (!raw) {
+      $('#peopleError').textContent = 'Enter a name first.';
+      inp.setAttribute('aria-invalid', 'true');
+      inp.focus();
+      return;
+    }
+    const name = uniqueName(raw, null);
+    state.people.push({ id: uid('p_'), name, paid: '' });
+    inp.value = '';
+    inp.setAttribute('aria-invalid', 'false');
+    $('#peopleError').textContent = '';
+    renderAll();
+    inp.focus();
+  }
+
+  $('#peopleList').addEventListener('input', (e) => {
+    const row = e.target.closest('[data-person]');
+    if (!row || !e.target.classList.contains('person-name')) return;
+    const p = state.people.find(x => x.id === row.dataset.person);
+    if (!p) return;
+    p.name = e.target.value;
+    saveAndRecalc();
+  });
+
+  $('#peopleList').addEventListener('focusout', (e) => {
+    if (!e.target.classList.contains('person-name')) return;
+    const row = e.target.closest('[data-person]');
+    if (!row) return;
+    const p = state.people.find(x => x.id === row.dataset.person);
+    if (!p) return;
+    if (!p.name.trim()) return; // error shows, leave as typed
+    const fixed = uniqueName(p.name, p.id);
+    if (fixed !== p.name) {
+      p.name = fixed;
+      e.target.value = fixed;
+      saveAndRecalc();
+    }
+  });
+
+  $('#peopleList').addEventListener('click', (e) => {
+    const btn = e.target.closest('.remove-person');
+    if (!btn) return;
+    const row = btn.closest('[data-person]');
+    if (!row) return;
+    const id = row.dataset.person;
+    state.people = state.people.filter(p => p.id !== id);
+    for (const it of state.items) it.shared = it.shared.filter(x => x !== id);
+    renderAll();
+    const nameInp = $('#personName');
+    if (nameInp) nameInp.focus();
+  });
+
+  $('#addItemBtn').addEventListener('click', () => {
+    const id = uid('i_');
+    state.items.push({ id, name: '', price: '', qty: '1', shared: state.people.map(p => p.id) });
+    renderAll();
+    const card = $('#itemsList').querySelector('[data-item="' + CSS.escape(id) + '"]');
+    const inp = card && card.querySelector('.item-name');
+    if (inp) inp.focus();
+  });
+
+  $('#itemsList').addEventListener('input', (e) => {
+    const card = e.target.closest('[data-item]');
+    if (!card) return;
+    const it = state.items.find(x => x.id === card.dataset.item);
+    if (!it) return;
+    if (e.target.classList.contains('item-name')) it.name = e.target.value;
+    else if (e.target.classList.contains('item-price')) it.price = e.target.value;
+    else if (e.target.classList.contains('item-qty')) it.qty = e.target.value;
+    saveAndRecalc();
+  });
+
+  $('#itemsList').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-item]');
+    if (!card) return;
+    const it = state.items.find(x => x.id === card.dataset.item);
+    if (!it) return;
+    if (e.target.closest('.remove-item')) {
+      state.items = state.items.filter(x => x.id !== it.id);
+      renderAll();
+      return;
+    }
+    const chip = e.target.closest('.share-chip');
+    if (chip) {
+      const id = chip.dataset.share;
+      const has = it.shared.includes(id);
+      it.shared = has ? it.shared.filter(x => x !== id) : it.shared.concat([id]);
+      syncItemChips(card, it);
+      saveAndRecalc();
+      return;
+    }
+    const all = e.target.closest('.share-all');
+    if (all) {
+      it.shared = state.people.map(p => p.id);
+      syncItemChips(card, it);
+      saveAndRecalc();
+    }
+  });
+
+  function syncItemChips(card, it) {
+    const set = new Set(it.shared);
+    $$('.share-chip', card).forEach(ch => {
+      ch.setAttribute('aria-pressed', set.has(ch.dataset.share) ? 'true' : 'false');
+    });
+    const all = $('.share-all', card);
+    if (all) {
+      const allOn = state.people.length > 0 && state.people.every(p => set.has(p.id));
+      all.setAttribute('aria-pressed', allOn ? 'true' : 'false');
+    }
+  }
+
+  $('#serviceInput').addEventListener('input', (e) => { state.service = e.target.value; saveAndRecalc(); });
+  $('#tipInput').addEventListener('input', (e) => { state.tip = e.target.value; saveAndRecalc(); });
+
+  $('#shares').addEventListener('input', (e) => {
+    if (!e.target.classList.contains('paid-input')) return;
+    const id = e.target.dataset.pid;
+    const p = state.people.find(x => x.id === id);
+    if (!p) return;
+    p.paid = e.target.value;
+    saveAndRecalc();
+  });
+
+  $('#shares').addEventListener('click', (e) => {
+    const btn = e.target.closest('.paid-all');
+    if (!btn) return;
+    const id = btn.dataset.paidall;
+    const calc = compute();
+    if (!calc.valid) return;
+    const totalStr = String(calc.targetNaira);
+    for (const p of state.people) p.paid = p.id === id ? totalStr : '';
+    $$('.paid-input').forEach(inp => {
+      const p = state.people.find(x => x.id === inp.dataset.pid);
+      if (p) inp.value = p.paid;
+    });
+    saveAndRecalc();
+  });
+
+  function summaryText() {
+    const calc = compute();
+    if (!calc.valid) return null;
+    const lines = [];
+    lines.push('tablesplit — bill summary');
+    lines.push('');
+    lines.push('Items: ' + fmtNaira(calc.itemsKobo));
+    lines.push('Service (' + (calc.pct === 0 ? '0' : String(Math.round(calc.pct * 100) / 100)) + '%): ' + fmtNaira(calc.serviceKobo));
+    lines.push('Tip: ' + fmtNaira(calc.tipKobo));
+    lines.push('Total: ' + fmtNairaWholeFromKobo(calc.targetNaira * 100));
+    lines.push('');
+    lines.push('Shares:');
+    for (const p of calc.people) {
+      const roundedKobo = calc.roundedMap.get(p.id) * 100;
+      lines.push('- ' + (p.name || 'Unnamed') + ': ' + fmtNairaWholeFromKobo(roundedKobo) +
+        ' (items ' + fmtNaira(calc.subtotalKobo.get(p.id)) +
+        ', service ' + fmtNaira(calc.serviceShares.get(p.id)) +
+        ', tip ' + fmtNaira(calc.tipShares.get(p.id)) + ')');
+    }
+    lines.push('');
+    lines.push('Settle up:');
+    const st = settleTransfers(calc);
+    if (calc.paidInvalid) {
+      lines.push('- Fix paid amounts');
+    } else if (st.transfers.length) {
+      for (const t of st.transfers) lines.push('- ' + t.from + ' pays ' + t.to + ': ' + fmtNaira(t.amount));
+    } else if (st.ok) {
+      lines.push('- All settled — no transfers needed.');
+    } else {
+      lines.push('- ' + st.note);
+    }
+    return lines.join('\n');
+  }
+
+  $('#copyBtn').addEventListener('click', async () => {
+    const text = summaryText();
+    const status = $('#copyStatus');
+    if (!text) {
+      status.textContent = 'Fix the highlighted fields first.';
+      return;
+    }
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (_) { ok = false; }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) { ok = false; }
+    }
+    status.textContent = ok ? 'Summary copied.' : 'Could not copy automatically — select the summary and copy.';
+    setTimeout(() => { if (status.textContent === 'Summary copied.') status.textContent = ''; }, 2500);
+  });
+
+  $('#exampleBtn').addEventListener('click', () => {
+    state = sampleState();
+    summaryDirty = true;
+    renderAll();
+    $('#serviceInput').value = state.service;
+    $('#tipInput').value = state.tip;
+    $('#copyStatus').textContent = 'Example bill loaded.';
+  });
+
+  $('#resetBtn').addEventListener('click', () => {
+    state = blankState();
+    summaryDirty = true;
+    renderAll();
+    $('#serviceInput').value = state.service;
+    $('#tipInput').value = state.tip;
+    $('#copyStatus').textContent = 'Bill cleared.';
+  });
+
+  // ---------- boot ----------
+  function boot() {
+    const loaded = load();
+    state = loaded || sampleState();
+    updateSeqFromState();
+    $('#serviceInput').value = state.service;
+    $('#tipInput').value = state.tip;
+    renderAll();
+    save();
+  }
+  boot();
+
+  window.__tablesplit = {
+    getState: () => JSON.parse(JSON.stringify(state)),
+    compute: () => compute(),
+    fmtNaira,
+    summaryText
+  };
+})();
+</script>
+</body>
+</html>

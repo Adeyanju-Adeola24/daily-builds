@@ -22,6 +22,8 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-28 | [tablesplit](projects/2026-12-28-tablesplit/) | Split a bill item by item — who shared each dish, service charge, tip, per-person totals and a minimal who-pays-whom settlement. | `utility` `money` `vanilla-js` `localstorage` |
+| 2026-12-28 | [logdigest](https://github.com/Adeyanju-Adeola24/logdigest) | Zero-dependency Node.js CLI that summarises Apache/Nginx and JSON-lines access logs: top paths, IPs, user agents, status classes, error rate, bytes and busiest UTC hour. Table or JSON output, 30 tests. | `cli` `devtools` `node` `logs` |
 | 2026-12-27 | [habitheat](projects/2026-12-27-habitheat/) | Track daily habits on a 12-week heatmap — tick today or any past day, with streaks and a 30-day rate. | `data` `utility` `vanilla-js` `localstorage` |
 | 2026-12-27 | [markpad](projects/2026-12-27-markpad/) | Write Markdown and see a safe live preview, with a toolbar, word count, copy HTML and download .md. | `content` `devtool` `vanilla-js` `localstorage` |
 | 2026-12-27 | [unitcast](projects/2026-12-27-unitcast/) | Convert length, mass, temperature, time, area, volume, speed and data units instantly, with a full table. | `utility` `vanilla-js` `localstorage` |

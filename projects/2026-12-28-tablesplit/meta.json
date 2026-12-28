@@ -1,0 +1,8 @@
+{
+  "title": "tablesplit",
+  "description": "Split a bill item by item — who shared each dish, service charge, tip, per-person totals and a minimal who-pays-whom settlement.",
+  "tags": ["utility", "money", "vanilla-js", "localstorage"],
+  "date": "2026-12-28",
+  "slug": "2026-12-28-tablesplit",
+  "status": "live"
+}
