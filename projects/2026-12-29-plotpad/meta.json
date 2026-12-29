@@ -1,0 +1,11 @@
+{
+  "name": "plotpad",
+  "date": "2026-12-29",
+  "description": "Browser CSV/TSV to SVG chart tool — paste or load local data, pick columns, render line/bar/scatter charts inline. Zero dependencies, works offline.",
+  "category": "Data",
+  "type": "browser",
+  "files": ["index.html", "meta.json", "README.md"],
+  "entry": "index.html",
+  "checks": 0,
+  "live": ""
+}

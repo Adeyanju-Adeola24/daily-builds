@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plotpad — CSV/TSV to SVG chart</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #f5f7f9; color: #1a1a1a; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; line-height: 1.5; }
+  body { padding: 12px; }
+  header { background: #0f172a; color: #fff; padding: 14px 16px; border-radius: 8px; margin-bottom: 12px; }
+  header h1 { margin: 0 0 4px 0; font-size: 1.1rem; }
+  header p { margin: 0; font-size: 0.85rem; color: #cbd5e1; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 768px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; }
+  .panel h2 { margin: 0 0 10px 0; font-size: 0.95rem; color: #0f172a; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px; }
+  label { font-size: 0.8rem; color: #475569; display: block; margin: 8px 0 3px; }
+  textarea, input[type="text"], input[type="file"], select { width: 100%; padding: 6px 8px; font-size: 0.9rem; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; }
+  textarea { min-height: 150px; font-family: ui-monospace, SFMono-Regular, monospace; resize: vertical; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+  .col { flex: 1; }
+  button { background: #0f172a; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; margin-top: 4px; }
+  button:hover { background: #1e293b; }
+  button.secondary { background: #f1f5f9; color: #334155; }
+  button.secondary:hover { background: #e2e8f0; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .chart-wrap { margin-top: 10px; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; background: #fff; min-height: 260px; }
+  svg { width: 100%; height: 100%; display: block; }
+  .table-wrap { max-height: 200px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 6px; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  th, td { border: 1px solid #e2e8f0; padding: 4px 6px; text-align: left; }
+  th { background: #f8fafc; font-weight: 600; }
+  .msg { margin-top: 8px; padding: 8px 10px; border-radius: 6px; font-size: 0.85rem; display: none; }
+  .msg.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; display: block; }
+  .msg.ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+  .stats { font-size: 0.8rem; color: #64748b; margin-top: 6px; }
+  .series-toggle { margin-top: 8px; flex-wrap: wrap; gap: 6px; }
+  .series-item { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; }
+  .series-item input { width: auto; margin: 0; }
+  .download-wrap { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  footer { margin-top: 16px; font-size: 0.75rem; color: #64748b; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Plotpad</h1>
+  <p>Paste CSV/TSV or load a local file &rarr; pick columns &rarr; render an inline SVG chart. Zero dependencies, works offline.</p>
+</header>
+
+<div class="grid">
+  <div class="panel">
+    <h2>1. Data</h2>
+    <label for="mode">Input mode</label>
+    <select id="mode">
+      <option value="paste">Paste text</option>
+      <option value="file">Local file (.csv / .tsv)</option>
+    </select>
+    <textarea id="input" placeholder="Paste CSV or TSV data here...
+Example:
+year,revenue,users
+2020,12000,450
+2021,18500,620
+2022,24000,890"></textarea>
+    <div class="row">
+      <div class="col">
+        <label for="delim">Delimiter</label>
+        <select id="delim">
+          <option value="auto">Auto-detect</option>
+          <option value=",">Comma (CSV)</option>
+          <option value="tab">Tab (TSV)</option>
+        </select>
+      </div>
+      <div class="col">
+        <label style="margin-bottom:24px">
+          <input type="checkbox" id="header" checked> First row is header
+        </label>
+      </div>
+    </div>
+    <div id="file-picker" class="hidden">
+      <label for="file">Choose local file</label>
+      <input type="file" id="file" accept=".csv,.tsv,.txt">
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="msg error" id="err">Empty input or no parseable rows.</div>
+    <button id="parseBtn">Parse data</button>
+    <button class="secondary" id="exBtn">Load example</button>
+    <button class="secondary" id="clearBtn">Clear</button>
+  </div>
+
+  <div class="panel">
+    <h2>2. Chart</h2>
+    <div class="row">
+      <div class="col">
+        <label for="chartType">Chart type</label>
+        <select id="chartType">
+          <option value="line">Line</option>
+          <option value="bar">Bar</option>
+          <option value="scatter">Scatter</option>
+        </select>
+      </div>
+      <div class="col">
+        <label for="xCol">X column</label>
+        <select id="xCol" disabled><option>—</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <label style="margin-bottom:24px">Y series</label>
+      <div id="ySeries" class="series-toggle"></div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <label for="title">Chart title</label>
+        <input type="text" id="title" value="My chart">
+      </div>
+    </div>
+    <div class="chart-wrap" id="chartWrap">
+      <svg id="svg" viewBox="0 0 700 400" preserveAspectRatio="xMidYMid meet"></svg>
+      <div id="chartEmpty" style="padding:40px;text-align:center;color:#64748b;font-size:0.9rem;">Parse data, pick columns, chart appears here.</div>
+    </div>
+    <div class="table-wrap" id="tableWrap" style="display:none;">
+      <table id="preview"></table>
+    </div>
+    <div class="download-wrap">
+      <button id="dlSvg">Download SVG</button>
+      <button id="copySummary">Copy summary</button>
+    </div>
+    <div class="msg ok" id="ok" style="display:none;">Chart rendered.</div>
+  </div>
+</div>
+
+<footer>
+  Plotpad &middot; Zero dependencies &middot; Works from file:// &middot; State saved in localStorage
+</footer>
+
+<script>
+const input = document.getElementById('input');
+const modeSel = document.getElementById('mode');
+const filePicker = document.getElementById('file-picker');
+const fileInput = document.getElementById('file');
+const delimSel = document.getElementById('delim');
+const headerChk = document.getElementById('header');
+const parseBtn = document.getElementById('parseBtn');
+const exBtn = document.getElementById('exBtn');
+const clearBtn = document.getElementById('clearBtn');
+const stats = document.getElementById('stats');
+const err = document.getElementById('err');
+const ok = document.getElementById('ok');
+const chartWrap = document.getElementById('chartWrap');
+const chartEmpty = document.getElementById('chartEmpty');
+const svg = document.getElementById('svg');
+const chartType = document.getElementById('chartType');
+const xColSel = document.getElementById('xCol');
+const ySeries = document.getElementById('ySeries');
+const titleInput = document.getElementById('title');
+const dlSvg = document.getElementById('dlSvg');
+const copySummary = document.getElementById('copySummary');
+const tableWrap = document.getElementById('tableWrap');
+const preview = document.getElementById('preview');
+
+let parsed = null; // {headers:[], rows:[[]], numericCols:Set}
+let seriesState = {}; // colName -> visible
+
+modeSel.addEventListener('change', () => {
+  filePicker.classList.toggle('hidden', modeSel.value !== 'file');
+});
+fileInput.addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const text = await f.text();
+  input.value = text;
+});
+
+exBtn.addEventListener('click', () => {
+  input.value = `year,revenue,users,orders
+2020,12000,450,230
+2021,18500,620,310
+2022,24000,890,420
+2023,31000,1150,540
+2024,40000,1500,700`;
+  err.style.display = 'none';
+  ok.style.display = 'none';
+  chartEmpty.style.display = '';
+  chartWrap.style.display = 'none';
+  tableWrap.style.display = 'none';
+});
+clearBtn.addEventListener('click', () => {
+  input.value = '';
+  parsed = null;
+  stats.textContent = '';
+  err.style.display = 'none';
+  ok.style.display = 'none';
+  chartEmpty.style.display = '';
+  chartWrap.style.display = 'none';
+  tableWrap.style.display = 'none';
+  xColSel.innerHTML = '<option>—</option>';
+  xColSel.disabled = true;
+  ySeries.innerHTML = '';
+  svg.innerHTML = '';
+  dlSvg.disabled = true;
+  copySummary.disabled = true;
+  loadState();
+});
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('plotpad:v1');
+    if (raw) {
+      const st = JSON.parse(raw);
+      if (st.text) input.value = st.text;
+      if (st.title) titleInput.value = st.title;
+      if (st.chartType) chartType.value = st.chartType;
+      if (st.delim) delimSel.value = st.delim;
+      headerChk.checked = st.header !== false;
+      seriesState = st.series || {};
+    }
+  } catch (e) { /* ignore */ }
+}
+function saveState() {
+  try {
+    localStorage.setItem('plotpad:v1', JSON.stringify({
+      text: input.value,
+      title: titleInput.value,
+      chartType: chartType.value,
+      delim: delimSel.value,
+      header: headerChk.checked,
+      series: seriesState
+    }));
+  } catch (e) { /* ignore */ }
+}
+loadState();
+
+function escapeXml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function parseCsv(text, delim, hasHeader) {
+  // Simple RFC-ish parser handling quotes, escaped quotes, newlines in quotes
+  const rows = [];
+  let i = 0, n = text.length;
+  while (i < n) {
+    const row = [];
+    while (true) {
+      let field = '';
+      if (i < n && text[i] === '"') {
+        i++; // skip opening quote
+        while (i < n) {
+          if (text[i] === '"') {
+            if (i + 1 < n && text[i + 1] === '"') { field += '"'; i += 2; }
+            else { i++; break; }
+          } else if (text[i] === '\n' || text[i] === '\r') {
+            field += text[i]; i++;
+          } else {
+            field += text[i]; i++;
+          }
+        }
+      } else {
+        while (i < n && text[i] !== delim && text[i] !== '\n' && text[i] !== '\r') {
+          field += text[i]; i++;
+        }
+      }
+      row.push(field);
+      if (i < n && text[i] === delim) { i++; continue; }
+      break;
+    }
+    // consume line ending
+    if (i < n && text[i] === '\r') { i++; if (i < n && text[i] === '\n') i++; }
+    else if (i < n && text[i] === '\n') { i++; }
+    rows.push(row);
+    if (i >= n) break;
+  }
+  // filter blank lines
+  const dataRows = rows.filter(r => r.some(c => c.trim() !== ''));
+  if (dataRows.length === 0) return null;
+  const headers = hasHeader ? dataRows[0] : dataRows[0].map((_, idx) => `Col${idx + 1}`);
+  const bodyStart = hasHeader ? 1 : 0;
+  const data = dataRows.slice(bodyStart).map(r => {
+    // pad or trim to header length
+    const padded = [];
+    for (let j = 0; j < headers.length; j++) padded.push(j < r.length ? r[j] : '');
+    return padded;
+  }).filter(r => r.some(c => c.trim() !== ''));
+  if (data.length === 0) return null;
+  // detect numeric columns
+  const numeric = new Set();
+  for (let j = 0; j < headers.length; j++) {
+    let numCount = 0, nonEmpty = 0;
+    for (const row of data) {
+      const v = row[j].trim();
+      if (v === '') continue;
+      nonEmpty++;
+      if (!isNaN(Number(v)) && v !== '') numCount++;
+    }
+    if (nonEmpty > 0 && numCount === nonEmpty) numeric.add(j);
+  }
+  return { headers, rows: data, numeric };
+}
+
+function niceMinMax(vals) {
+  if (vals.length === 0) return { min: 0, max: 1, step: 1 };
+  let min = Infinity, max = -Infinity;
+  for (const v of vals) { const n = Number(v); if (n < min) min = n; if (n > max) max = n; }
+  if (min === max) { min -= 1; max += 1; }
+  const range = max - min;
+  const step = Math.pow(10, Math.floor(Math.log10(range / 5)));
+  const niceMin = Math.floor(min / step) * step;
+  const niceMax = Math.ceil(max / step) * step;
+  return { min: niceMin, max: niceMax, step };
+}
+
+function renderChart() {
+  if (!parsed) return;
+  const { headers, rows, numeric } = parsed;
+  const xIdx = Number(xColSel.value);
+  const yCols = Object.keys(seriesState).filter(c => seriesState[c] && numeric.has(headers.indexOf(c)));
+  if (yCols.length === 0) {
+    chartEmpty.style.display = '';
+    chartWrap.style.display = 'none';
+    tableWrap.style.display = 'none';
+    dlSvg.disabled = true;
+    copySummary.disabled = true;
+    return;
+  }
+  chartEmpty.style.display = 'none';
+  chartWrap.style.display = 'block';
+  tableWrap.style.display = 'block';
+  dlSvg.disabled = false;
+  copySummary.disabled = false;
+
+  // Build preview table
+  let thead = '<tr>';
+  for (const h of headers) thead += `<th>${escapeXml(h)}</th>`;
+  thead += '</tr>';
+  let tbody = '';
+  for (const row of rows) {
+    tbody += '<tr>';
+    for (const c of row) tbody += `<td>${escapeXml(c)}</td>`;
+    tbody += '</tr>';
+  }
+  preview.innerHTML = thead + tbody;
+  stats.textContent = `${rows.length} rows × ${headers.length} columns`;
+
+  // x values
+  const xVals = rows.map(r => r[xIdx]);
+  const xIsNum = numeric.has(xIdx);
+  const xCat = xIsNum ? null : [...new Set(xVals)];
+  const xPos = xCat ? xCat.map((_, i) => i) : xVals.map(Number);
+
+  // y values per series
+  const seriesData = {};
+  for (const col of yCols) {
+    const j = headers.indexOf(col);
+    seriesData[col] = rows.map(r => Number(r[j]));
+  }
+
+  const allY = yCols.flatMap(c => seriesData[c]);
+  const { min: yMin, max: yMax, step: yStep } = niceMinMax(allY);
+
+  const width = 700, height = 400;
+  const pad = { l: 60, r: 40, t: 40, b: 60 };
+  const cx = width - pad.l - pad.r;
+  const cy = height - pad.t - pad.b;
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+  // background
+  const bg = document.createElementNS(svgNS, 'rect');
+  bg.setAttribute('x', pad.l); bg.setAttribute('y', pad.t); bg.setAttribute('width', cx); bg.setAttribute('height', cy);
+  bg.setAttribute('fill', '#ffffff'); bg.setAttribute('stroke', '#e2e8f0');
+  svg.appendChild(bg);
+
+  // gridlines + y axis
+  const yTicks = [];
+  for (let v = yMin; v <= yMax + 0.0001; v += yStep) yTicks.push(v);
+  for (const yv of yTicks) {
+    const py = pad.t + cy - ((yv - yMin) / (yMax - yMin)) * cy;
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', pad.l); line.setAttribute('x2', pad.l + cx); line.setAttribute('y1', py); line.setAttribute('y2', py);
+    line.setAttribute('stroke', '#f1f5f9'); line.setAttribute('stroke-width', '1');
+    svg.appendChild(line);
+    const lab = document.createElementNS(svgNS, 'text');
+    lab.setAttribute('x', pad.l - 8); lab.setAttribute('y', py + 4); lab.setAttribute('text-anchor', 'end');
+    lab.setAttribute('font-size', '10'); lab.setAttribute('fill', '#64748b');
+    lab.textContent = yv.toString();
+    svg.appendChild(lab);
+  }
+
+  // x axis labels / ticks
+  const nx = xPos.length;
+  const xLabels = xIsNum ? xVals.map(String) : xCat;
+  for (let i = 0; i < nx; i++) {
+    const px = pad.l + (i / Math.max(1, nx - 1)) * cx;
+    if (i % Math.max(1, Math.floor(nx / 6)) === 0 || i === nx - 1) {
+      const line = document.createElementNS(svgNS, 'line');
+      line.setAttribute('x1', px); line.setAttribute('x2', px); line.setAttribute('y1', pad.t + cy); line.setAttribute('y2', pad.t + cy + 6);
+      line.setAttribute('stroke', '#cbd5e1'); line.setAttribute('stroke-width', '1');
+      svg.appendChild(line);
+      const lab = document.createElementNS(svgNS, 'text');
+      lab.setAttribute('x', px); lab.setAttribute('y', pad.t + cy + 20); lab.setAttribute('text-anchor', 'middle');
+      lab.setAttribute('font-size', '10'); lab.setAttribute('fill', '#64748b');
+      lab.textContent = xLabels[i].length > 10 ? xLabels[i].slice(0, 9) + '…' : xLabels[i];
+      svg.appendChild(lab);
+    }
+  }
+
+  // axes labels
+  const yLabel = document.createElementNS(svgNS, 'text');
+  yLabel.setAttribute('x', 18); yLabel.setAttribute('y', pad.t + cy / 2); yLabel.setAttribute('text-anchor', 'middle');
+  yLabel.setAttribute('font-size', '11'); yLabel.setAttribute('fill', '#475569'); yLabel.setAttribute('transform', `rotate(-90 18,${pad.t + cy / 2})`);
+  yLabel.textContent = yCols.join(', ');
+  svg.appendChild(yLabel);
+  const xLabel = document.createElementNS(svgNS, 'text');
+  xLabel.setAttribute('x', pad.l + cx / 2); xLabel.setAttribute('y', height - 10); xLabel.setAttribute('text-anchor', 'middle');
+  xLabel.setAttribute('font-size', '11'); xLabel.setAttribute('fill', '#475569');
+  xLabel.textContent = headers[xIdx];
+  svg.appendChild(xLabel);
+
+  const titleEl = document.createElementNS(svgNS, 'text');
+  titleEl.setAttribute('x', width / 2); titleEl.setAttribute('y', 22); titleEl.setAttribute('text-anchor', 'middle');
+  titleEl.setAttribute('font-size', '14'); titleEl.setAttribute('font-weight', '700'); titleEl.setAttribute('fill', '#0f172a');
+  titleEl.textContent = titleInput.value || 'Chart';
+  svg.appendChild(titleEl);
+
+  // draw series
+  const palette = ['#0f172a', '#2563eb', '#059669', '#d97706', '#db2777', '#0891b2', '#64748b'];
+  let si = 0;
+  for (const col of yCols) {
+    const vals = seriesData[col];
+    const points = [];
+    for (let i = 0; i < nx; i++) {
+      const yv = Number(vals[i]);
+      if (!isNaN(yv)) {
+        const px = pad.l + (i / Math.max(1, nx - 1)) * cx;
+        const py = pad.t + cy - ((yv - yMin) / (yMax - yMin)) * cy;
+        points.push({ x: px, y: py });
+      }
+    }
+    const color = palette[si % palette.length];
+    si++;
+
+    if (chartType.value === 'line' || chartType.value === 'scatter') {
+      if (points.length >= 2) {
+        const path = document.createElementNS(svgNS, 'path');
+        let d = `M ${points[0].x} ${points[0].y}`;
+        for (let i = 1; i < points.length; i++) d += ` L ${points[i].x} ${points[i].y}`;
+        path.setAttribute('d', d); path.setAttribute('fill', 'none'); path.setAttribute('stroke', color);
+        path.setAttribute('stroke-width', '2'); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+        svg.appendChild(path);
+      }
+      for (const p of points) {
+        const circ = document.createElementNS(svgNS, 'circle');
+        circ.setAttribute('cx', p.x); circ.setAttribute('cy', p.y); circ.setAttribute('r', '4');
+        circ.setAttribute('fill', color); circ.setAttribute('stroke', '#fff'); circ.setAttribute('stroke-width', '1.5');
+        circ.setAttribute('tabindex', '0'); circ.setAttribute('role', 'button');
+        circ.setAttribute('aria-label', `${col}: ${escapeXml(points.map((_, i) => i).indexOf(points.indexOf(p)) >= 0 ? xLabels[points.indexOf(p)] : '')} ${escapeXml(vals[points.indexOf(p)])}`);
+        circ.addEventListener('mouseenter', () => { circ.setAttribute('r', '6'); });
+        circ.addEventListener('mouseleave', () => { circ.setAttribute('r', '4'); });
+        svg.appendChild(circ);
+      }
+    } else if (chartType.value === 'bar') {
+      const bw = cx / (nx * (yCols.length + 1));
+      const boff = yCols.indexOf(col) * bw;
+      for (let i = 0; i < nx; i++) {
+        const yv = Number(vals[i]);
+        if (!isNaN(yv)) {
+          const px = pad.l + (i / Math.max(1, nx - 1)) * cx - cx / 2 + boff + bw / 2;
+          const py0 = pad.t + cy - ((yMin >= 0 ? 0 : yMin) / (yMax - yMin)) * cy;
+          const py1 = pad.t + cy - ((yv - yMin) / (yMax - yMin)) * cy;
+          const rect = document.createElementNS(svgNS, 'rect');
+          rect.setAttribute('x', px - bw / 2 + 2); rect.setAttribute('y', Math.min(py0, py1));
+          rect.setAttribute('width', bw - 4); rect.setAttribute('height', Math.abs(py1 - py0));
+          rect.setAttribute('fill', color); rect.setAttribute('opacity', '0.85');
+          rect.setAttribute('tabindex', '0'); rect.setAttribute('role', 'button');
+          rect.setAttribute('aria-label', `${col}: ${escapeXml(xLabels[i])} = ${escapeXml(yv.toString())}`);
+          rect.addEventListener('mouseenter', () => { rect.setAttribute('opacity', '1'); });
+          rect.addEventListener('mouseleave', () => { rect.setAttribute('opacity', '0.85'); });
+          svg.appendChild(rect);
+        }
+      }
+    }
+  }
+
+  // legend
+  const legend = document.createElementNS(svgNS, 'g');
+  legend.setAttribute('transform', `translate(${pad.l}, ${pad.t + cy + 8})`);
+  yCols.forEach((col, idx) => {
+    const g = document.createElementNS(svgNS, 'g');
+    g.setAttribute('transform', `translate(${idx * 120}, 0)`);
+    const c = document.createElementNS(svgNS, 'rect');
+    c.setAttribute('width', '12'); c.setAttribute('height', '12'); c.setAttribute('fill', palette[idx % palette.length]);
+    g.appendChild(c);
+    const t = document.createElementNS(svgNS, 'text');
+    t.setAttribute('x', '16'); t.setAttribute('y', '10'); t.setAttribute('font-size', '10'); t.setAttribute('fill', '#334155');
+    t.textContent = escapeXml(col);
+    g.appendChild(t);
+    legend.appendChild(g);
+  });
+  svg.appendChild(legend);
+
+  // save summary text for copy
+  svg.dataset.summary = `Chart: ${titleInput.value}\nX: ${headers[xIdx]}\nY: ${yCols.join(', ')}\nRows: ${rows.length}\nData: ${rows.map(r => r.join(',')).join(' | ')}`;
+}
+
+function buildSeriesControls() {
+  if (!parsed) return;
+  const { headers, numeric } = parsed;
+  ySeries.innerHTML = '';
+  const numericHeaders = headers.filter((_, i) => numeric.has(i));
+  for (const col of numericHeaders) {
+    const div = document.createElement('div');
+    div.className = 'series-item';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = seriesState[col] !== false;
+    cb.addEventListener('change', () => { seriesState[col] = cb.checked; saveState(); renderChart(); });
+    const lab = document.createElement('label');
+    lab.textContent = escapeXml(col);
+    lab.style.cursor = 'pointer';
+    div.appendChild(cb); div.appendChild(lab);
+    ySeries.appendChild(div);
+  }
+  if (numericHeaders.length === 0) {
+    ySeries.textContent = 'No numeric columns detected.';
+  }
+}
+
+parseBtn.addEventListener('click', () => {
+  const text = input.value.trim();
+  if (!text) { err.style.display = 'block'; ok.style.display = 'none'; chartEmpty.style.display = ''; chartWrap.style.display = 'none'; tableWrap.style.display = 'none'; return; }
+  const delim = delimSel.value === 'tab' ? '\t' : (delimSel.value === ',' ? ',' : null);
+  const auto = delimSel.value === 'auto';
+  // detect delimiter if auto
+  let d = delim;
+  if (auto) {
+    const first = text.split('\n')[0];
+    const cma = (first.match(/,/g) || []).length;
+    const tab = (first.match(/\t/g) || []).length;
+    d = tab > cma ? '\t' : ',';
+  }
+  const result = parseCsv(text, d, headerChk.checked);
+  err.style.display = 'none';
+  ok.style.display = 'none';
+  if (!result) { err.style.display = 'block'; chartEmpty.style.display = ''; chartWrap.style.display = 'none'; tableWrap.style.display = 'none'; return; }
+  parsed = result;
+  // populate x column
+  xColSel.innerHTML = '';
+  for (let j = 0; j < result.headers.length; j++) {
+    const opt = document.createElement('option');
+    opt.value = j; opt.textContent = result.headers[j] + (result.numeric.has(j) ? ' (numeric)' : '');
+    xColSel.appendChild(opt);
+  }
+  xColSel.disabled = false;
+  // default x = first column, y = all numeric
+  xColSel.selectedIndex = 0;
+  seriesState = {};
+  for (const h of result.headers) {
+    if (result.numeric.has(headers.indexOf(h))) seriesState[h] = true;
+  }
+  buildSeriesControls();
+  xColSel.addEventListener('change', renderChart);
+  chartType.addEventListener('change', renderChart);
+  titleInput.addEventListener('input', () => { saveState(); renderChart(); });
+  renderChart();
+  ok.style.display = 'block';
+});
+
+dlSvg.addEventListener('click', () => {
+  const data = svg.outerHTML;
+  const blob = new Blob([data], { type: 'image/svg+xml' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'chart.svg'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+copySummary.addEventListener('click', () => {
+  const summary = svg.dataset.summary || '';
+  navigator.clipboard.writeText(summary).then(() => {
+    const old = copySummary.textContent;
+    copySummary.textContent = 'Copied!';
+    setTimeout(() => { copySummary.textContent = old; }, 1200);
+  });
+});
+
+// re-render on settings changes
+delimSel.addEventListener('change', () => { if (parsed) { const ev = new Event('click'); parseBtn.dispatchEvent(ev); } });
+headerChk.addEventListener('change', () => { if (parsed) { const ev = new Event('click'); parseBtn.dispatchEvent(ev); } });
+</script>
+</body>
+</html>

@@ -22,6 +22,9 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-29 | [2026-12-29-plotpad](projects/2026-12-29-plotpad/) | Browser CSV/TSV to SVG chart tool — paste or load local data, pick columns, render line/bar/scatter charts inline. Zero dependencies, works offline. |  |
+| 2026-12-29 | [plotpad](https://github.com/Adeyanju-Adeola24/daily-builds) | Browser CSV/TSV to SVG chart tool — paste or load local data, pick columns, render line/bar/scatter charts inline. Zero dependencies, works offline. | `data` `visualization` `browser` `csv` `chart` `svg` |
+| 2026-12-29 | [dirdiff](https://github.com/Adeyanju-Adeola24/dirdiff) | Zero-dependency Node.js CLI that compares two directory trees — added, removed, changed, type-changed and unchanged, table or JSON output, 18 tests. | `cli` `devtools` `node` |
 | 2026-12-28 | [tablesplit](projects/2026-12-28-tablesplit/) | Split a bill item by item — who shared each dish, service charge, tip, per-person totals and a minimal who-pays-whom settlement. | `utility` `money` `vanilla-js` `localstorage` |
 | 2026-12-28 | [logdigest](https://github.com/Adeyanju-Adeola24/logdigest) | Zero-dependency Node.js CLI that summarises Apache/Nginx and JSON-lines access logs: top paths, IPs, user agents, status classes, error rate, bytes and busiest UTC hour. Table or JSON output, 30 tests. | `cli` `devtools` `node` `logs` |
 | 2026-12-27 | [habitheat](projects/2026-12-27-habitheat/) | Track daily habits on a 12-week heatmap — tick today or any past day, with streaks and a 30-day rate. | `data` `utility` `vanilla-js` `localstorage` |

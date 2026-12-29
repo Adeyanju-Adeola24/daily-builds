@@ -223,5 +223,36 @@
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/logdigest",
     "liveUrl": "https://adeyanju-adeola24.github.io/logdigest/"
+  },
+  {
+    "slug": "plotpad",
+    "title": "plotpad",
+    "description": "Browser CSV/TSV to SVG chart tool — paste or load local data, pick columns, render line/bar/scatter charts inline. Zero dependencies, works offline.",
+    "tags": [
+      "data",
+      "visualization",
+      "browser",
+      "csv",
+      "chart",
+      "svg"
+    ],
+    "date": "2026-12-29",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/daily-builds",
+    "liveUrl": "https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-29-plotpad/index.html"
+  },
+  {
+    "slug": "dirdiff",
+    "title": "dirdiff",
+    "description": "Zero-dependency Node.js CLI that compares two directory trees — added, removed, changed, type-changed and unchanged, table or JSON output, 18 tests.",
+    "tags": [
+      "cli",
+      "devtools",
+      "node"
+    ],
+    "date": "2026-12-29",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/dirdiff",
+    "liveUrl": "https://adeyanju-adeola24.github.io/dirdiff/"
   }
 ]
