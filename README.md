@@ -22,6 +22,8 @@ node build-gallery.mjs      # regenerate index.html + the table below
 <!-- BUILD-LOG:START -->
 | Date | Build | What it does | Stack |
 |---|---|---|---|
+| 2026-12-31 | [reviseplan](projects/2026-12-31-reviseplan/) | Turn exam date, topics and confidence ratings into a day-by-day revision timetable with spaced repeats — CSV and .ics export. | `learning` `vanilla-js` `localstorage` `utility` |
+| 2026-12-31 | [snapkeep](https://github.com/Adeyanju-Adeola24/snapkeep) | Zero-dependency Node.js CLI for local snapshot backups with a content-addressed store — snap, diff, restore, verify and prune, with 196 test assertions. | `cli` `devtools` `node` `backup` |
 | 2026-12-29 | [2026-12-29-plotpad](projects/2026-12-29-plotpad/) | Browser CSV/TSV to SVG chart tool — paste or load local data, pick columns, render line/bar/scatter charts inline. Zero dependencies, works offline. |  |
 | 2026-12-29 | [plotpad](https://github.com/Adeyanju-Adeola24/daily-builds) | Browser CSV/TSV to SVG chart tool — paste or load local data, pick columns, render line/bar/scatter charts inline. Zero dependencies, works offline. | `data` `visualization` `browser` `csv` `chart` `svg` |
 | 2026-12-29 | [dirdiff](https://github.com/Adeyanju-Adeola24/dirdiff) | Zero-dependency Node.js CLI that compares two directory trees — added, removed, changed, type-changed and unchanged, table or JSON output, 18 tests. | `cli` `devtools` `node` |

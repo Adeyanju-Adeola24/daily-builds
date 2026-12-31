@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reviseplan — revision timetable generator</title>
+<meta name="description" content="Turn your exam date, topics and confidence ratings into a day-by-day revision schedule with spaced repeats.">
+<meta name="theme-color" content="#08090b">
+<!-- Daily build: reviseplan — Adeyanju Adeola — 2026-12-31 -->
+<style>
+:root{
+  --bg:#08090b; --panel:#101319; --panel2:#141821; --line:rgba(255,255,255,.09);
+  --txt:#f2f5fa; --mut:#98a2b3; --mut2:#6b7482; --acc:#ff5c35; --acc2:#ff8a5c;
+  --ok:#3ddc97; --warn:#ffc857; --bad:#ff6b6b; --radius:14px;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 4%,rgba(255,92,53,.10),transparent 45%)}
+.wrap{position:relative;max-width:980px;margin:0 auto;padding:0 18px}
+.hero{padding:42px 0 18px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--acc);text-transform:uppercase;margin-bottom:10px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.02;letter-spacing:-.03em;margin:0 0 10px;font-weight:800}
+.lede{color:var(--mut);font-size:15.5px;max-width:60ch;margin:0}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0}
+.panel h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-family:var(--mono);margin:0;font-weight:500}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:5px;flex:1 1 180px;min-width:0}
+.field label,.conf-label{font-size:12px;color:var(--mut);font-family:var(--mono);letter-spacing:.04em}
+input[type=date],input[type=number],input[type=text],select{
+  background:#0b0e14;border:1px solid var(--line);border-radius:9px;color:var(--txt);
+  padding:9px 10px;font:inherit;font-size:14px;min-width:0;width:100%;color-scheme:dark}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--acc);color:#120803;border:0;border-radius:9px;padding:9px 13px;font:600 13.5px var(--sans);cursor:pointer;transition:transform .12s,background .15s}
+.btn:hover{background:var(--acc2)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.btn.ghost:hover{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.04)}
+.btn.small{padding:6px 10px;font-size:12.5px}
+.btn.danger{color:var(--bad)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.hint{font-size:12.5px;color:var(--mut);margin:0 0 10px}
+.subjects{display:flex;flex-direction:column;gap:10px}
+.subject{border:1px solid var(--line);border-radius:11px;padding:10px;background:rgba(255,255,255,.02)}
+.subject-head{display:flex;gap:8px;align-items:center}
+.subject-name{font-weight:700;font-size:15px;flex:1}
+.topic-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.topic-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.topic-name{flex:1 1 140px}
+.topic-row label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mut);font-family:var(--mono);white-space:nowrap}
+.topic-row select{width:auto;padding:6px 8px;font-size:13px}
+.icon-btn{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:8px;width:30px;height:30px;flex:0 0 30px;cursor:pointer;font-size:13px;line-height:1}
+.icon-btn:hover{color:var(--bad);border-color:rgba(255,107,107,.5)}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:14px;color:var(--mut);font-size:13.5px;text-align:center}
+.message{font-size:13.5px;border-radius:9px;padding:10px 12px;margin:0 0 12px;display:none}
+.message.show{display:block}
+.message.error{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.4);color:#ffb3b3}
+.message.info{background:rgba(255,200,87,.08);border:1px solid rgba(255,200,87,.35);color:#ffe2a1}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:10px 11px}
+.stat .k{font-size:10.5px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.stat .v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.plan{display:flex;flex-direction:column;gap:8px}
+.day-card{border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025);padding:10px 11px}
+.day-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.day-head h3{font-size:14px;margin:0;font-weight:700}
+.day-head .tot{font-family:var(--mono);font-size:11.5px;color:var(--mut)}
+.sess{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13.5px}
+.sess:first-of-type{border-top:0;padding-top:0}
+.sess .subj{font-family:var(--mono);font-size:11px;color:var(--acc2);letter-spacing:.02em;flex:0 0 auto;padding-top:1px}
+.sess .tp{flex:1 1 150px;min-width:0}
+.sess .meta{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+.badge{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.badge.new{color:#9fd7ff;border-color:rgba(159,215,255,.35)}
+.badge.repeat{color:var(--ok);border-color:rgba(61,220,151,.35)}
+.mins{font-family:var(--mono);font-size:11.5px;color:var(--mut);min-width:44px;text-align:right}
+.rest{font-size:12.5px;color:var(--mut2);padding:7px 11px;border:1px dashed var(--line);border-radius:9px;font-family:var(--mono)}
+.foot{color:var(--mut2);font-size:12px;padding:4px 18px 34px;font-family:var(--mono)}
+.export-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+@media (max-width:520px){
+  .hero{padding:28px 0 10px}
+  .panel{padding:13px}
+  .btn{padding:9px 11px}
+  .topic-row label{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero wrap">
+  <div class="kicker">daily build · learning</div>
+  <h1>reviseplan</h1>
+  <p class="lede">Put in your exam date, your topics and how confident you feel — get a day-by-day revision timetable that starts with your weakest topics and brings them back at spaced intervals.</p>
+</header>
+
+<main class="wrap">
+  <section class="panel" aria-labelledby="setup-h">
+    <div class="panel-head"><h2 id="setup-h">1 · Exam &amp; study time</h2></div>
+    <div class="row">
+      <div class="field">
+        <label for="exam-date">Exam date</label>
+        <input type="date" id="exam-date">
+      </div>
+      <div class="field">
+        <label for="minutes">Minutes per study day</label>
+        <input type="number" id="minutes" min="10" max="600" step="5" value="60" inputmode="numeric">
+      </div>
+    </div>
+    <div class="actions" style="margin-top:12px">
+      <button type="button" id="load-example" class="btn ghost">Load example</button>
+      <button type="button" id="clear-all" class="btn ghost danger">Clear everything</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="subjects-h">
+    <div class="panel-head">
+      <h2 id="subjects-h">2 · Subjects &amp; topics</h2>
+      <button type="button" id="add-subject" class="btn small">+ Add subject</button>
+    </div>
+    <p class="hint">Rate each topic from 1 (shaky) to 5 (confident). Weaker topics get more sessions and come up sooner.</p>
+    <div id="subjects" class="subjects"></div>
+    <div id="topics-empty" class="empty" hidden>No subjects yet — add one, or hit “Load example”.</div>
+  </section>
+
+  <section class="panel" aria-labelledby="plan-h">
+    <div class="panel-head">
+      <h2 id="plan-h">3 · Your plan</h2>
+      <div class="actions">
+        <button type="button" id="copy-plan" class="btn ghost small" disabled>Copy text</button>
+        <button type="button" id="download-csv" class="btn ghost small" disabled>Download CSV</button>
+        <button type="button" id="download-ics" class="btn ghost small" disabled>Calendar .ics</button>
+      </div>
+    </div>
+    <div id="plan-message" class="message" role="status" aria-live="polite"></div>
+    <div id="summary" class="summary" hidden></div>
+    <div id="plan" class="plan"></div>
+  </section>
+</main>
+<footer class="wrap foot">Everything stays in your browser — no network calls, works offline from file://.</footer>
+
+<script>
+(function(){
+  'use strict';
+  var STORAGE_KEY = 'reviseplan:v1';
+  var MAX_DAYS = 60;
+  var DAY_MS = 86400000;
+
+  /* ---------- helpers ---------- */
+  var uidCounter = 0;
+  function uid(){ uidCounter += 1; return 'id' + Date.now().toString(36) + uidCounter.toString(36) + Math.random().toString(36).slice(2,6); }
+  function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function addDays(d, n){ var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function diffDays(a, b){ return Math.round((startOfDay(b) - startOfDay(a)) / DAY_MS); }
+  function iso(d){
+    var y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+    return y + '-' + m + '-' + day;
+  }
+  function parseISO(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2]-1, +m[3]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function fmtDate(d){ return DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); }
+  function icsDate(d, hour, minute){
+    return d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + 'T' +
+      String(hour).padStart(2,'0') + String(minute).padStart(2,'0') + '00';
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function clampConf(v){ v = parseInt(v, 10); if (!isFinite(v)) return 3; return Math.max(1, Math.min(5, v)); }
+
+  /* ---------- state ---------- */
+  var state = { examDate: '', minutes: 60, subjects: [] };
+  var lastPlan = null;
+  var saveTimer = null;
+
+  function defaultState(){ return { examDate: '', minutes: 60, subjects: [] }; }
+  function newSubject(name){ return { id: uid(), name: name || '', topics: [] }; }
+  function newTopic(name, conf){ return { id: uid(), name: name || '', confidence: clampConf(conf == null ? 3 : conf) }; }
+
+  function loadState(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return defaultState();
+      var st = defaultState();
+      st.examDate = typeof d.examDate === 'string' && parseISO(d.examDate) ? d.examDate : '';
+      st.minutes = (typeof d.minutes === 'number' && isFinite(d.minutes)) ? d.minutes : 60;
+      if (Array.isArray(d.subjects)) {
+        st.subjects = d.subjects.slice(0, 30).map(function(s){
+          var subj = newSubject(typeof s.name === 'string' ? s.name.slice(0, 80) : '');
+          if (s && typeof s === 'object' && Array.isArray(s.topics)) {
+            subj.topics = s.topics.slice(0, 80).map(function(t){
+              return newTopic(t && typeof t.name === 'string' ? t.name.slice(0, 120) : '', t ? t.confidence : 3);
+            });
+          }
+          return subj;
+        });
+      }
+      return st;
+    } catch (e) { return defaultState(); }
+  }
+  function saveState(){
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage full/unavailable */ }
+    }, 150);
+  }
+
+  /* ---------- scheduling ---------- */
+  function repeatOffsets(conf){
+    if (conf <= 2) return [1, 3, 7];
+    if (conf === 3) return [1, 3];
+    if (conf === 4) return [3];
+    return [];
+  }
+
+  function generatePlan(st, today){
+    today = startOfDay(today || new Date());
+    if (!st.examDate) return { ok: false, error: 'Choose an exam date to build your plan.' };
+    var exam = parseISO(st.examDate);
+    if (!exam) return { ok: false, error: 'That exam date does not look right — use the date picker.' };
+    if (exam < today) return { ok: false, error: 'Your exam date is in the past — pick a future date.' };
+    if (diffDays(today, exam) === 0) return { ok: false, error: 'Your exam is today — good luck! Pick a later date to plan revision.' };
+    var minutes = Number(st.minutes);
+    if (!isFinite(minutes) || Math.floor(minutes) !== minutes || minutes < 10 || minutes > 600) {
+      return { ok: false, error: 'Minutes per day must be a whole number between 10 and 600.' };
+    }
+    var topics = [];
+    var subjectNames = {};
+    (st.subjects || []).forEach(function(s){
+      var sname = String(s.name || '').trim();
+      if (!sname) { topics.push({ badSubject: true }); return; }
+      subjectNames[s.id] = sname;
+      (s.topics || []).forEach(function(t){
+        var tname = String(t.name || '').trim();
+        if (!tname) { topics.push({ badTopic: true }); return; }
+        topics.push({ id: t.id, subject: sname, name: tname, conf: clampConf(t.confidence), subjectId: s.id });
+      });
+    });
+    if (topics.some(function(t){ return t.badSubject; })) return { ok: false, error: 'Every subject needs a name.' };
+    if (topics.some(function(t){ return t.badTopic; })) return { ok: false, error: 'Topic names can’t be empty — fill them in or remove the blank row.' };
+    if (!topics.length) return { ok: false, error: 'Add at least one topic to plan your revision.' };
+
+    var rawDays = diffDays(today, exam);           // study days: today .. day before exam
+    var capped = rawDays > MAX_DAYS;
+    var daysToPlan = Math.min(rawDays, MAX_DAYS);
+    var lastDay = addDays(today, daysToPlan - 1);
+
+    topics.sort(function(a, b){ return a.conf - b.conf || a.subject.localeCompare(b.subject) || a.name.localeCompare(b.name); });
+    var orderIndex = {};
+    topics.forEach(function(t, i){ orderIndex[t.id] = i; });
+
+    var slots = Math.max(1, Math.min(4, Math.floor(minutes / 20), topics.length));
+    var exposed = {};
+    var due = {};   // dateKey -> [topicId]
+    var days = [];
+    var totalMinutes = 0, sessions = 0;
+
+    for (var i = 0; i < daysToPlan; i++) {
+      var date = addDays(today, i);
+      var key = iso(date);
+      var picks = [];
+      var seenToday = {};
+      var dueList = (due[key] || []).slice().sort(function(a, b){ return orderIndex[a] - orderIndex[b]; });
+      for (var j = 0; j < dueList.length && picks.length < slots; j++) {
+        var tid = dueList[j];
+        if (seenToday[tid]) continue;
+        seenToday[tid] = true;
+        picks.push({ id: tid, kind: 'repeat' });
+      }
+      for (var k = 0; k < topics.length && picks.length < slots; k++) {
+        var t = topics[k];
+        if (exposed[t.id]) continue;
+        exposed[t.id] = true;
+        if (seenToday[t.id]) continue;
+        seenToday[t.id] = true;
+        picks.push({ id: t.id, kind: 'new' });
+        repeatOffsets(t.conf).forEach(function(off){
+          var rd = addDays(date, off);
+          if (rd <= lastDay) {
+            var rk = iso(rd);
+            if (!due[rk]) due[rk] = [];
+            due[rk].push(t.id);
+          }
+        });
+      }
+
+      if (!picks.length) {
+        days.push({ date: date, iso: iso(date), items: [], rest: true });
+        continue;
+      }
+      var base = Math.floor(minutes / picks.length);
+      var rem = minutes - base * picks.length;
+      var items = picks.map(function(p, idx){
+        var t = null;
+        for (var k = 0; k < topics.length; k++) if (topics[k].id === p.id) { t = topics[k]; break; }
+        return {
+          subject: t.subject, topic: t.name, confidence: t.conf,
+          kind: p.kind, minutes: base + (idx < rem ? 1 : 0)
+        };
+      });
+      var dayTotal = items.reduce(function(a, b){ return a + b.minutes; }, 0);
+      totalMinutes += dayTotal;
+      sessions += items.length;
+      days.push({ date: date, iso: iso(date), items: items, rest: false, total: dayTotal });
+    }
+
+    var weakest = [];
+    var minConf = Math.min.apply(null, topics.map(function(t){ return t.conf; }));
+    topics.forEach(function(t){ if (t.conf === minConf) weakest.push(t.subject + ' · ' + t.name); });
+
+    return {
+      ok: true,
+      capped: capped,
+      rawDays: rawDays,
+      note: capped ? 'Your exam is ' + rawDays + ' days away — the planner only shows the next ' + MAX_DAYS + ' days so the plan stays manageable. Rebuild later to extend it.' : '',
+      days: days,
+      summary: {
+        daysToExam: rawDays,
+        daysPlanned: days.filter(function(d){ return !d.rest; }).length,
+        topics: topics.length,
+        sessions: sessions,
+        totalMinutes: totalMinutes,
+        hours: Math.round(totalMinutes / 60 * 10) / 10,
+        weakest: weakest,
+        weakestConf: minConf
+      }
+    };
+  }
+
+  /* ---------- rendering ---------- */
+  var $ = function(sel, root){ return (root || document).querySelector(sel); };
+  var subjectsEl = $('#subjects');
+  var emptyEl = $('#topics-empty');
+  var msgEl = $('#plan-message');
+  var summaryEl = $('#summary');
+  var planEl = $('#plan');
+  var copyBtn = $('#copy-plan');
+  var csvBtn = $('#download-csv');
+  var icsBtn = $('#download-ics');
+
+  function renderSubjects(){
+    subjectsEl.innerHTML = '';
+    emptyEl.hidden = state.subjects.length > 0;
+    state.subjects.forEach(function(s){
+      var card = document.createElement('div');
+      card.className = 'subject';
+      card.dataset.id = s.id;
+
+      var head = document.createElement('div');
+      head.className = 'subject-head';
+      var nameInput = document.createElement('input');
+      nameInput.type = 'text'; nameInput.className = 'subject-name'; nameInput.value = s.name;
+      nameInput.placeholder = 'Subject name (e.g. Chemistry)';
+      nameInput.setAttribute('aria-label', 'Subject name');
+      nameInput.maxLength = 80;
+      nameInput.addEventListener('input', function(){ s.name = nameInput.value; saveState(); renderPlan(); });
+      var delSubj = document.createElement('button');
+      delSubj.type = 'button'; delSubj.className = 'icon-btn'; delSubj.textContent = '✕';
+      delSubj.setAttribute('aria-label', 'Remove subject' + (s.name ? ' ' + s.name : ''));
+      delSubj.title = 'Remove subject';
+      delSubj.addEventListener('click', function(){ state.subjects = state.subjects.filter(function(x){ return x.id !== s.id; }); saveState(); renderSubjects(); renderPlan(); });
+      head.appendChild(nameInput); head.appendChild(delSubj);
+      card.appendChild(head);
+
+      var list = document.createElement('div');
+      list.className = 'topic-list';
+      s.topics.forEach(function(t){
+        var row = document.createElement('div');
+        row.className = 'topic-row';
+        var tName = document.createElement('input');
+        tName.type = 'text'; tName.className = 'topic-name'; tName.value = t.name;
+        tName.placeholder = 'Topic (e.g. Moles)';
+        tName.setAttribute('aria-label', 'Topic name');
+        tName.maxLength = 120;
+        tName.addEventListener('input', function(){ t.name = tName.value; saveState(); renderPlan(); });
+
+        var lab = document.createElement('label');
+        lab.className = 'conf-label';
+        lab.appendChild(document.createTextNode('Confidence'));
+        var sel = document.createElement('select');
+        sel.className = 'topic-conf';
+        sel.setAttribute('aria-label', 'Confidence for ' + (t.name || 'topic') + ' (1 shaky to 5 confident)');
+        for (var v = 1; v <= 5; v++) {
+          var o = document.createElement('option');
+          o.value = String(v);
+          o.textContent = v + (v === 1 ? ' shaky' : v === 5 ? ' sure' : '');
+          if (v === t.confidence) o.selected = true;
+          sel.appendChild(o);
+        }
+        sel.addEventListener('change', function(){ t.confidence = clampConf(sel.value); saveState(); renderPlan(); });
+        lab.appendChild(sel);
+
+        var del = document.createElement('button');
+        del.type = 'button'; del.className = 'icon-btn'; del.textContent = '✕';
+        del.setAttribute('aria-label', 'Remove topic ' + (t.name || ''));
+        del.title = 'Remove topic';
+        del.addEventListener('click', function(){ s.topics = s.topics.filter(function(x){ return x.id !== t.id; }); saveState(); renderSubjects(); renderPlan(); });
+
+        row.appendChild(tName); row.appendChild(lab); row.appendChild(del);
+        list.appendChild(row);
+      });
+      card.appendChild(list);
+
+      var addBtn = document.createElement('button');
+      addBtn.type = 'button'; addBtn.className = 'btn ghost small add-topic'; addBtn.textContent = '+ Add topic';
+      addBtn.style.marginTop = '8px';
+      addBtn.addEventListener('click', function(){
+        var t = newTopic('', 3);
+        s.topics.push(t);
+        saveState(); renderSubjects(); renderPlan();
+        var inputs = subjectsEl.querySelectorAll('.subject[data-id="' + s.id + '"] .topic-name');
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      });
+      card.appendChild(addBtn);
+
+      subjectsEl.appendChild(card);
+    });
+  }
+
+  function setControls(enabled){
+    copyBtn.disabled = !enabled;
+    csvBtn.disabled = !enabled;
+    icsBtn.disabled = !enabled;
+  }
+
+  function renderPlan(){
+    var today = new Date();
+    var res = generatePlan(state, today);
+    lastPlan = res;
+    planEl.innerHTML = '';
+    summaryEl.innerHTML = '';
+    summaryEl.hidden = true;
+
+    if (!res.ok) {
+      msgEl.className = 'message error show';
+      msgEl.textContent = res.error;
+      setControls(false);
+      return;
+    }
+    msgEl.className = res.note ? 'message info show' : 'message';
+    msgEl.textContent = res.note || '';
+
+    var s = res.summary;
+    var stats = [
+      ['Days to exam', s.daysToExam],
+      ['Planned days', s.daysPlanned],
+      ['Topics', s.topics],
+      ['Sessions', s.sessions],
+      ['Total hours', s.hours]
+    ];
+    stats.forEach(function(pair){
+      var d = document.createElement('div');
+      d.className = 'stat';
+      var k = document.createElement('div'); k.className = 'k'; k.textContent = pair[0];
+      var v = document.createElement('div'); v.className = 'v'; v.textContent = pair[1];
+      d.appendChild(k); d.appendChild(v);
+      summaryEl.appendChild(d);
+    });
+    summaryEl.hidden = false;
+
+    var weakestLine = document.createElement('div');
+    weakestLine.className = 'hint';
+    weakestLine.style.gridColumn = '1 / -1';
+    weakestLine.style.margin = '2px 0 0';
+    weakestLine.textContent = 'Weakest (' + s.weakestConf + '/5): ' + (s.weakest.length ? s.weakest.join(' · ') : '—');
+    summaryEl.appendChild(weakestLine);
+
+    res.days.forEach(function(day){
+      if (day.rest) {
+        var r = document.createElement('div');
+        r.className = 'rest';
+        r.textContent = fmtDate(day.date) + ' — rest day (nothing scheduled)';
+        planEl.appendChild(r);
+        return;
+      }
+      var card = document.createElement('article');
+      card.className = 'day-card';
+      var head = document.createElement('div');
+      head.className = 'day-head';
+      var h3 = document.createElement('h3'); h3.textContent = fmtDate(day.date);
+      var tot = document.createElement('span'); tot.className = 'tot'; tot.textContent = day.total + ' min';
+      head.appendChild(h3); head.appendChild(tot);
+      card.appendChild(head);
+      day.items.forEach(function(it){
+        var row = document.createElement('div');
+        row.className = 'sess';
+        var subj = document.createElement('span'); subj.className = 'subj'; subj.textContent = it.subject;
+        var tp = document.createElement('span'); tp.className = 'tp'; tp.textContent = it.topic;
+        var meta = document.createElement('span'); meta.className = 'meta';
+        var b = document.createElement('span'); b.className = 'badge ' + it.kind; b.textContent = it.kind === 'new' ? 'new' : 'repeat';
+        var m = document.createElement('span'); m.className = 'mins'; m.textContent = it.minutes + ' min';
+        meta.appendChild(b); meta.appendChild(m);
+        row.appendChild(subj); row.appendChild(tp); row.appendChild(meta);
+        card.appendChild(row);
+      });
+      planEl.appendChild(card);
+    });
+    setControls(true);
+  }
+
+  /* ---------- exports ---------- */
+  function csvCell(v){
+    v = String(v == null ? '' : v);
+    return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function download(filename, text, mime){
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+  }
+  function buildCSV(plan){
+    var lines = ['date,day,subject,topic,confidence,type,minutes'];
+    plan.days.forEach(function(day){
+      day.items.forEach(function(it){
+        lines.push([day.iso, DOW[day.date.getDay()], it.subject, it.topic, it.confidence, it.kind, it.minutes].map(csvCell).join(','));
+      });
+    });
+    return lines.join('\r\n') + '\r\n';
+  }
+  function icsEsc(s){ return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function buildICS(plan){
+    var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//reviseplan//daily build//EN', 'CALSCALE:GREGORIAN'];
+    var stamp = new Date();
+    var stampText = icsDate(stamp, stamp.getUTCHours(), stamp.getUTCMinutes()) + 'Z';
+    plan.days.forEach(function(day, idx){
+      if (day.rest) return;
+      var startHour = 9;
+      var end = new Date(day.date.getTime() + day.total * 60000);
+      var endH = end.getHours(), endM = end.getMinutes(), endDate = end;
+      var summary = 'Revision: ' + day.items.map(function(it){ return it.topic; }).slice(0, 2).join(', ') + (day.items.length > 2 ? ' +' + (day.items.length - 2) + ' more' : '');
+      var desc = day.items.map(function(it){ return '• ' + it.subject + ' — ' + it.topic + ' (' + it.minutes + ' min, ' + (it.kind === 'new' ? 'new' : 'repeat') + ')'; }).join('\n');
+      out.push('BEGIN:VEVENT');
+      out.push('UID:reviseplan-' + day.iso + '-' + idx + '@daily-build');
+      out.push('DTSTAMP:' + stampText);
+      out.push('DTSTART:' + icsDate(day.date, startHour, 0));
+      out.push('DTEND:' + icsDate(endDate, endH, endM));
+      out.push('SUMMARY:' + icsEsc(summary));
+      out.push('DESCRIPTION:' + icsEsc(desc));
+      out.push('END:VEVENT');
+    });
+    out.push('END:VCALENDAR');
+    return out.join('\r\n') + '\r\n';
+  }
+  function buildText(plan){
+    var s = plan.summary;
+    var lines = ['Revision plan — ' + s.daysToExam + ' days to exam, ' + s.hours + ' h planned, ' + s.topics + ' topics.'];
+    if (plan.note) lines.push(plan.note);
+    plan.days.forEach(function(day){
+      if (day.rest) { lines.push(fmtDate(day.date) + ' — rest day'); return; }
+      lines.push(fmtDate(day.date) + ' (' + day.total + ' min):');
+      day.items.forEach(function(it){ lines.push('  · ' + it.subject + ' — ' + it.topic + ' [' + it.kind + ', ' + it.minutes + ' min]'); });
+    });
+    return lines.join('\n');
+  }
+
+  /* ---------- events ---------- */
+  var examInput = $('#exam-date');
+  var minutesInput = $('#minutes');
+
+  examInput.addEventListener('input', function(){ state.examDate = examInput.value; saveState(); renderPlan(); });
+  minutesInput.addEventListener('input', function(){ state.minutes = minutesInput.value === '' ? NaN : Number(minutesInput.value); saveState(); renderPlan(); });
+
+  $('#add-subject').addEventListener('click', function(){
+    var s = newSubject('');
+    state.subjects.push(s);
+    saveState(); renderSubjects(); renderPlan();
+    var inputs = subjectsEl.querySelectorAll('.subject:last-child .subject-name');
+    if (inputs.length) inputs[0].focus();
+  });
+
+  $('#load-example').addEventListener('click', function(){
+    var today = startOfDay(new Date());
+    state.examDate = iso(addDays(today, 14));
+    state.minutes = 60;
+    state.subjects = [
+      { id: uid(), name: 'Mathematics', topics: [ newTopic('Differentiation', 2), newTopic('Quadratics', 4), newTopic('Vectors', 3) ] },
+      { id: uid(), name: 'Chemistry', topics: [ newTopic('Moles', 2), newTopic('Bonding', 3), newTopic('Organic mechanisms', 1) ] },
+      { id: uid(), name: 'Physics', topics: [ newTopic('SUVAT', 2), newTopic('Momentum', 3), newTopic('Circuits', 4) ] }
+    ];
+    syncInputs(); saveState(); renderSubjects(); renderPlan();
+  });
+
+  $('#clear-all').addEventListener('click', function(){
+    state = defaultState();
+    syncInputs(); syncStorageClear(); renderSubjects(); renderPlan();
+  });
+
+  copyBtn.addEventListener('click', function(){
+    if (!lastPlan || !lastPlan.ok) return;
+    var text = buildText(lastPlan);
+    var done = function(){ var old = copyBtn.textContent; copyBtn.textContent = 'Copied ✓'; setTimeout(function(){ copyBtn.textContent = old; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+    } else { fallbackCopy(text, done); }
+  });
+  function fallbackCopy(text, cb){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); cb(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  csvBtn.addEventListener('click', function(){ if (lastPlan && lastPlan.ok) download('reviseplan.csv', buildCSV(lastPlan), 'text/csv;charset=utf-8'); });
+  icsBtn.addEventListener('click', function(){ if (lastPlan && lastPlan.ok) download('reviseplan.ics', buildICS(lastPlan), 'text/calendar;charset=utf-8'); });
+
+  function syncInputs(){
+    examInput.value = state.examDate || '';
+    minutesInput.value = isFinite(state.minutes) ? state.minutes : '';
+  }
+  function syncStorageClear(){ try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} }
+
+  /* ---------- init ---------- */
+  state = loadState();
+  syncInputs();
+  renderSubjects();
+  renderPlan();
+
+  window.__reviseplan = {
+    getState: function(){ return state; },
+    setState: function(st){ state = Object.assign(defaultState(), st); syncInputs(); saveState(); renderSubjects(); renderPlan(); },
+    generatePlan: generatePlan,
+    getPlan: function(){ return lastPlan; },
+    buildCSV: buildCSV,
+    buildICS: buildICS,
+    buildText: buildText,
+    resetStorage: syncStorageClear
+  };
+})();
+</script>
+</body>
+</html>

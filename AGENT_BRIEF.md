@@ -298,48 +298,62 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's builds (2026-12-29) — build exactly these
+## 9. Today's builds (2026-12-31) — build exactly these
 
-**Build 1: `plotpad`** — Browser CSV/TSV → chart tool: paste text or choose a
-local `.csv`/`.tsv` file (read in-browser, never uploaded), pick the delimiter
-(auto/CSV/TSV) and first-row-as-header option, parse with quoted fields,
-escaped quotes and newlines inside quotes; skip blank lines and report
-row/column counts. Choose a chart type (line, bar, scatter), an x column
-(numeric or category) and one or more numeric y series; auto-detect numeric
-columns and let the user toggle series with checkboxes. Renders a responsive
-inline SVG chart with title, axis labels, sensible ticks and nice-number
-scaling, legend, gridlines, point/bar tooltips on hover (keyboard-focusable
-points with aria labels or a readout table), and a data preview table.
-Buttons: download SVG, copy chart summary as text, load example dataset,
-clear. Inline readable errors for empty input, no numeric columns, bad column
-choice, non-numeric cells in chosen columns (row-numbered), too many rows
-(cap with clear message). State (pasted text, settings) saved in
-localStorage and restored on reload; corrupt state falls back safely. Works
-from file://, zero dependencies, no network, no console errors, keyboard
-accessible, responsive to 320px (chart scales, table scrolls inside its own
-box, never the page). Lives in `projects/2026-12-29-plotpad/` with index.html
-+ meta.json + README.
+**Build 1: `reviseplan`** — Browser exam revision planner (learning category):
+add subjects and topics each with a confidence rating 1–5 (1 = shaky,
+5 = confident); set the exam date and minutes available per study day; the
+planner generates a day-by-day schedule from today to the exam that puts weaker
+topics first, gives low-confidence topics more slots, and schedules spaced
+repeats (1, 3, 7 days later) inside the remaining days; topics are never
+repeated within the same day, and every study day has a total that respects the
+minutes/day setting. Editable inputs (add/remove subject, add/remove topic,
+change confidence), plan validation with inline readable errors (no exam date,
+exam date in the past, no topics, zero minutes, too many days capped with a
+message), load example data, clear plan, copy plan as text, download CSV and
+download `.ics` calendar file (valid VEVENTs with the day's topics/times).
+Plan view shows each day's card with subjects, topics and minutes, a summary
+(outstanding topics, total hours, days to exam, weakest topics), and persists
+state in localStorage (`reviseplan:v1`) restoring on reload with safe fallback
+on corrupt data. Works from file://, zero dependencies, no network, no console
+errors, keyboard accessible, responsive down to 320px. Lives in
+`projects/2026-12-31-reviseplan/` with index.html + meta.json + README.
 
-**Build 2: `dirdiff`** — Own-repo CLI `Adeyanju-Adeola24/dirdiff`
-(source `/home/admin/dirdiff`): zero-dependency Node.js CLI that compares two
-directory trees. Recursively walks `a/` and `b/`, reporting files as added
-(only in b), removed (only in a), changed (content differs), type-changed
-(file vs directory vs symlink) and unchanged; compares file content by size
-then SHA-256 hash, never follows symlinks, reports unreadable entries clearly
-instead of crashing. Reports counts per category, total bytes added/removed
-and per-file sizes (human-readable). Options: `--format table|json` (default
-table with a summary line and grouped sections), `--only added,removed,changed`
-filter, `--exclude <pattern>` (repeatable, shell-style glob matched on
-relative path), `--no-color`, `--help`, `--version`. Exit codes: 0 when the
-trees match, 1 when differences are found, 2 on usage/IO errors. Real
-`node:test` suite using temp directories (fixtures: added/removed/changed/
-unchanged, nested dirs, empty dirs, binary files, symlinks, unreadable file,
-excludes, JSON output, all options, exit codes), README + `docs/index.html`
-showing a real run, repo Pages from `/docs`, listed in `external.json`.
+**Build 2: `snapkeep`** — Own-repo CLI `Adeyanju-Adeola24/snapkeep`
+(source `/home/admin/snapkeep`): zero-dependency Node.js local snapshot backup
+CLI with a content-addressed store. `snapkeep init` creates a `.snapkeep/`
+store (objects/sha256-xx/<sha256>, snapshots/<id>.json manifest with
+path/size/mode/sha256 for every file); `snap <dir> [-m note]` skips `.snapkeep`
+and symlinks, deduplicates unchanged blobs, prints files stored/added/changed/
+removed vs previous; `list` (id, time, note, file count, bytes) and
+`diff <a> <b>` (added/removed/changed/modified) with `--json`/table; `restore
+<id> <dir>` writes files back (refuses a non-empty target unless `--force`);
+`verify` checks every manifest blob exists and re-hashes correctly (exit 1 on a
+missing/corrupt object); `prune --keep N` removes old snapshots then garbage-
+collects unreferenced blobs. `--help`/`--version`; exit codes 0 ok, 1 differences/
+integrity failure, 2 usage/IO error. Real `node:test` suite using temp
+directories (init, snapshots incrementally, dedupe, diff, restore, corrupt
+store detection, prune, full restore of a nested tree, symlink skip, exit
+codes, JSON output), README + docs/index.html with a real recorded run, repo
+Pages from `/docs`, listed in `external.json`.
 
 ---
 
 ## 10. Earlier build notes (history — do not rebuild these)
+
+### 2026-12-29 — `plotpad` + `dirdiff` (CSV chart tool + directory diff CLI)
+
+**plotpad** — browser CSV/TSV to SVG chart tool: paste or load a local file,
+delimiter auto/CSV/TSV, quoted fields, line/bar/scatter charts with axes,
+legend and tooltips, SVG download, preview table, localStorage state. Source
+`projects/2026-12-29-plotpad/`. Live:
+https://adeyanju-adeola24.github.io/daily-builds/projects/2026-12-29-plotpad/index.html
+
+**dirdiff** — own-repo CLI `Adeyanju-Adeola24/dirdiff`: zero-dependency Node.js
+directory tree comparison (added/removed/changed/type-changed/unchanged),
+SHA-256 content compare, `--format table|json`, `--only`, `--exclude`,
+`--no-color`, exit 0/1/2. Source `/home/admin/dirdiff`, docs
+https://adeyanju-adeola24.github.io/dirdiff/
 
 ### 2026-12-28 — `tablesplit` + `logdigest` (shipped early from the Dec 29 spec)
 

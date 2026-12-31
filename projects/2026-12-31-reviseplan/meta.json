@@ -1,0 +1,8 @@
+{
+  "title": "reviseplan",
+  "description": "Turn exam date, topics and confidence ratings into a day-by-day revision timetable with spaced repeats — CSV and .ics export.",
+  "tags": ["learning", "vanilla-js", "localstorage", "utility"],
+  "date": "2026-12-31",
+  "slug": "2026-12-31-reviseplan",
+  "status": "live"
+}
