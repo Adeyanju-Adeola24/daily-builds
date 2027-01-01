@@ -298,7 +298,53 @@ Do not ask the user anything. Do not wait for a reply.
 
 ---
 
-## 9. Today's builds (2026-12-31) — build exactly these
+## 9. Today's builds (2027-01-01) — build exactly these
+
+**Build 1: `typerace`** — Browser typing-speed test (game category, browser
+build at `projects/2027-01-01-typerace/`): type a passage against the clock and
+watch real numbers. Modes: 15 s, 30 s, 60 s and full-passage; 4 built-in
+passages (everyday English, exam-style paragraph, code-like text with symbols,
+numbers/punctuation) chosen at random per run with a "next text" button after
+finishing. Character-by-character rendering: typed-correct green, typed-wrong
+red with the wrong character shown, current caret, untyped dim; a wrong
+character must be corrected (backspace) before advancing so tests measure real
+accuracy. Live stats while typing: words per minute (net = correct chars / 5 /
+minutes), raw WPM, accuracy %, errors, time left. On finish: results card with
+net WPM, raw WPM, accuracy, characters correct/incorrect, consistency %
+(1 - CV of per-second WPM) and a 10-point WPM sparkline drawn on canvas;
+personal best per mode stored in localStorage `typerace:v1` with a "new best"
+badge; best-score table. Keyboard-first (Tab, typing, Backspace, Esc restart),
+click/tap on the passage focuses it, works on phone keyboards, dark theme,
+`prefers-reduced-motion` respected, no network, works from `file://`, no
+console errors, responsive down to 320px. index.html + meta.json + README.md.
+
+**Build 2: `secretscan`** — Own-repo CLI `Adeyanju-Adeola24/secretscan`
+(source `/home/admin/secretscan`): zero-dependency Node.js scanner that finds
+hard-coded secrets before they get pushed. Rules: AWS access key IDs, RSA/EC/
+OpenSSH/PGP private-key blocks, GitHub tokens (`ghp_`, `gho_`, `ghs_`,
+`ghu_`, `github_pat_`), Slack tokens (`xox*`), Google API keys (`AIza...`),
+Stripe live keys, JWTs, generic assignments (`password =`, `api_key:`,
+`secret_token =`, `Authorization: Bearer`) plus high-entropy strings (Shannon
+entropy ≥ 3.5 bits/char, length ≥ 20, base64/hex runs) that the named rules
+missed. Respects `.gitignore`-style skips for `.git`, `node_modules`, binary
+files, `.env` files are scanned but values are never printed in full — every
+finding is masked (first 4 + last 2 characters). `scan [path]` (default `.`),
+`--json`, `--no-entropy`, `--min-entropy <n>`, `--exclude <glob>...`,
+`--max-size <kb>`, `--no-mask` (explicit opt-in for local debugging; prints a
+warning to stderr), `--git-history` (scans added lines in `git log -p --all`
+for leaked history), `--help`/`--version`; table output with file:line, rule
+name, masked match and severity-ish class. Exit codes 0 clean, 1 findings, 2
+usage/IO error. `node:test` suite using temp directories and clearly fake
+synthetic tokens (init, each rule class, entropy detection, masking, exclusions,
+max-size, JSON shape, exit codes, git-history mode on a temp repo). README +
+docs/index.html with a real recorded scan, repo Pages from `/docs`, listed in
+`external.json`.
+
+---
+
+## 10. Earlier build notes (history — do not rebuild these)
+
+### 2026-12-31 — `reviseplan` + `snapkeep` (revision planner + snapshot backup CLI)
 
 **Build 1: `reviseplan`** — Browser exam revision planner (learning category):
 add subjects and topics each with a confidence rating 1–5 (1 = shaky,
@@ -336,10 +382,6 @@ directories (init, snapshots incrementally, dedupe, diff, restore, corrupt
 store detection, prune, full restore of a nested tree, symlink skip, exit
 codes, JSON output), README + docs/index.html with a real recorded run, repo
 Pages from `/docs`, listed in `external.json`.
-
----
-
-## 10. Earlier build notes (history — do not rebuild these)
 
 ### 2026-12-29 — `plotpad` + `dirdiff` (CSV chart tool + directory diff CLI)
 
