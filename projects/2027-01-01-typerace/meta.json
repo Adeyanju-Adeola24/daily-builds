@@ -1,0 +1,8 @@
+{
+  "title": "typerace",
+  "description": "Typing speed test with 15/30/60s and full-passage modes — live WPM, accuracy, consistency and personal bests.",
+  "tags": ["game", "vanilla-js", "localstorage", "utility"],
+  "date": "2027-01-01",
+  "slug": "2027-01-01-typerace",
+  "status": "live"
+}

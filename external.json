@@ -269,5 +269,20 @@
     "status": "live",
     "repoUrl": "https://github.com/Adeyanju-Adeola24/snapkeep",
     "liveUrl": "https://adeyanju-adeola24.github.io/snapkeep/"
+  },
+  {
+    "slug": "secretscan",
+    "title": "secretscan",
+    "description": "Zero-dependency Node.js CLI that finds hard-coded keys, tokens and passwords before they get pushed \u2014 9 rule families, entropy scan, masking, git-history mode and 27 tests.",
+    "tags": [
+      "cli",
+      "security",
+      "node",
+      "devtools"
+    ],
+    "date": "2027-01-01",
+    "status": "live",
+    "repoUrl": "https://github.com/Adeyanju-Adeola24/secretscan",
+    "liveUrl": "https://adeyanju-adeola24.github.io/secretscan/"
   }
 ]

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>typerace — typing speed test</title>
+<meta name="description" content="Type a passage against the clock: real WPM, accuracy and consistency, with mistakes you must fix before moving on.">
+<meta name="theme-color" content="#08090b">
+<link rel="icon" href="data:,">
+<!-- Daily build: typerace — Adeyanju Adeola — 2027-01-01 -->
+<style>
+:root{
+  --bg:#08090b; --panel:#101319; --panel2:#141821; --line:rgba(255,255,255,.09);
+  --txt:#f2f5fa; --mut:#98a2b3; --mut2:#66707f; --acc:#ff5c35; --acc2:#ff8a5c;
+  --ok:#3ddc97; --warn:#ffc857; --bad:#ff6b6b; --radius:14px;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 4%,rgba(255,92,53,.10),transparent 45%)}
+.wrap{position:relative;max-width:920px;margin:0 auto;padding:0 16px 34px}
+.hero{padding:34px 0 8px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--acc);text-transform:uppercase;margin-bottom:10px}
+h1{font-family:var(--mono);font-size:clamp(36px,9vw,58px);line-height:1;letter-spacing:-.04em;margin:0 0 12px;font-weight:800}
+h1 span{color:var(--acc)}
+.lede{color:var(--mut);font-size:15.5px;max-width:62ch;margin:0}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:14px 0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:#0b0e14;border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:8px 12px;font:600 13px var(--sans);cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.chip:hover{color:var(--txt);border-color:rgba(255,255,255,.2)}
+.chip[aria-pressed="true"]{background:rgba(255,92,53,.14);border-color:rgba(255,92,53,.6);color:var(--txt)}
+.bar-actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--acc);color:#120803;border:0;border-radius:9px;padding:9px 13px;font:600 13.5px var(--sans);cursor:pointer;transition:transform .12s,background .15s}
+.btn:hover{background:var(--acc2)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.btn.ghost:hover{border-color:rgba(255,255,255,.25)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin-top:12px}
+.stat{background:#0b0e14;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.stat .k{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat strong{display:block;font-family:var(--mono);font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.35;color:var(--txt);font-variant-numeric:tabular-nums}
+.passage{position:relative;height:clamp(178px,30vh,236px);overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#0b0e14;padding:14px 16px;cursor:text;transition:border-color .15s}
+.passage:focus-within{border-color:rgba(255,92,53,.55)}
+.passage.running{border-color:rgba(255,92,53,.28)}
+.text{margin:0;font-family:var(--mono);font-size:clamp(17px,4.5vw,20px);line-height:1.85;white-space:pre-wrap;word-break:break-word;user-select:none;-webkit-user-select:none;color:var(--mut2)}
+.text span{color:var(--mut2);border-radius:3px}
+.text span.ok{color:#e9eef8}
+.text span.bad{color:#ff9a9a;background:rgba(255,107,107,.18)}
+.text span.cur{box-shadow:-2px 0 0 var(--acc);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{box-shadow:-2px 0 0 transparent}}
+#capture{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;padding:0;background:transparent;color:transparent;caret-color:transparent;opacity:0;font-size:16px;cursor:text;outline:none}
+.status{margin:10px 2px 0;color:var(--mut2);font-size:13px;min-height:1.5em}
+.results{display:block}
+.results[hidden]{display:none !important}
+.res-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.big{display:flex;align-items:baseline;gap:7px}
+.big strong{font-family:var(--mono);font-size:clamp(40px,10vw,58px);line-height:1;letter-spacing:-.04em;color:var(--acc)}
+.big span{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.badge{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#120803;background:var(--ok);border-radius:99px;padding:4px 10px;font-weight:700}
+.badge[hidden]{display:none !important}
+#spark{display:block;width:100%;height:64px;margin:12px 0 4px;background:#0b0e14;border:1px solid var(--line);border-radius:10px}
+.res-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+footer{color:var(--mut2);font-size:12px;margin-top:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+footer a{color:var(--mut)}
+@media (max-width:520px){
+  .wrap{padding:0 12px 26px}
+  .panel{padding:12px}
+  .stat strong{font-size:19px}
+  .passage{padding:12px 13px}
+}
+@media (prefers-reduced-motion: reduce){
+  .text span.cur{animation:none}
+  .btn,.chip,.passage{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">Daily build · 2027-01-01 · Game</div>
+    <h1>type<span>race</span></h1>
+    <p class="lede">Type the passage against the clock. Real words per minute, real accuracy, and a wrong key has to be fixed before the text moves on.</p>
+  </header>
+
+  <section class="panel" aria-label="Test controls">
+    <div class="bar">
+      <div class="modes" role="group" aria-label="Test mode">
+        <button class="chip mode" type="button" data-mode="15" aria-pressed="true">15s</button>
+        <button class="chip mode" type="button" data-mode="30" aria-pressed="false">30s</button>
+        <button class="chip mode" type="button" data-mode="60" aria-pressed="false">60s</button>
+        <button class="chip mode" type="button" data-mode="passage" aria-pressed="false">Passage</button>
+      </div>
+      <div class="bar-actions">
+        <button class="btn ghost" id="restart" type="button">Restart</button>
+        <button class="btn" id="newText" type="button">New text</button>
+      </div>
+    </div>
+    <div class="stats" aria-label="Live statistics">
+      <div class="stat"><span class="k">wpm</span><strong id="wpm">0</strong></div>
+      <div class="stat"><span class="k">accuracy</span><strong id="acc">100%</strong></div>
+      <div class="stat"><span class="k" id="timeLabel">time left</span><strong id="timer">15s</strong></div>
+      <div class="stat"><span class="k">errors</span><strong id="errors">0</strong></div>
+      <div class="stat"><span class="k" id="bestLabel">best</span><strong id="best">—</strong></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Typing passage">
+    <div id="passage" class="passage">
+      <div id="text" class="text"></div>
+      <input id="capture" type="text" aria-label="Typing input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="">
+    </div>
+    <p class="status" id="statusLine">Tap the passage or start typing. The timer starts on your first keystroke.</p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+  </section>
+
+  <section class="panel results" id="results" hidden aria-label="Results">
+    <div class="res-top">
+      <div class="big"><strong id="rWpm">0</strong><span>wpm</span></div>
+      <div class="badge" id="badge" hidden>New personal best</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="k">raw wpm</span><strong id="rRaw">0</strong></div>
+      <div class="stat"><span class="k">accuracy</span><strong id="rAcc">0%</strong></div>
+      <div class="stat"><span class="k">consistency</span><strong id="rCons">0%</strong></div>
+      <div class="stat"><span class="k">chars</span><strong id="rChars">0 / 0</strong></div>
+      <div class="stat"><span class="k">errors</span><strong id="rErr">0</strong></div>
+    </div>
+    <canvas id="spark" role="img" aria-label="Words per minute across the round"></canvas>
+    <div class="res-actions">
+      <button class="btn ghost" id="again" type="button">Try again</button>
+      <button class="btn" id="rNew" type="button">Next text</button>
+    </div>
+  </section>
+
+  <footer>
+    <span>WPM = correct characters ÷ 5 per minute. Accuracy counts every key, including the ones you backspace.</span>
+    <span>Runs offline · best scores stay on this device</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  const MODES = {
+    '15': {kind:'time', seconds:15, label:'15 seconds'},
+    '30': {kind:'time', seconds:30, label:'30 seconds'},
+    '60': {kind:'time', seconds:60, label:'60 seconds'},
+    'passage': {kind:'passage', label:'full passage'}
+  };
+  const TEXTS = [
+    `The morning market opens before the sun climbs over the roofs, and the first traders arrange their baskets along the narrow street. A woman counts change into a small tin box while her neighbour stacks tomatoes into neat pyramids. Somewhere a radio plays an old song, and the smell of fresh bread drifts past the queue at the corner. Nobody is in a hurry yet; the day is still cool, and there is time to greet a friend, share news, and begin again.`,
+    `When you prepare for an examination, the quality of your practice matters more than the number of hours you sit at a desk. A good revision session begins with a clear question: what exactly can I not yet do? Work through a few past questions without notes, mark them honestly, then study only the parts that caused difficulty. Return to those ideas after a day, and again after a week. This pattern of testing and spacing builds memory that survives pressure far better than rereading notes.`,
+    `const total = items.reduce((sum, item) => sum + item.price * item.qty, 0); function formatNaira(amount) { return 'NGN ' + (amount / 100).toFixed(2); } if (total > 5000000 && !coupon.applied) { throw new Error('Discount code required for orders above the limit'); } const label = items.length === 1 ? 'item' : 'items'; console.log(label, formatNaira(total));`,
+    `Order 4821 shipped on 14 March 2026 at 09:45, weight 12.75 kg, total 148,500.00 naira. Invoice IN-2026-0093 lists 3 crates, 27 units at 5,500 each, plus a 7.5 percent service fee of 11,137.50. Reference 8842-109-006 was confirmed at 16:08 by the desk at 12 Adeola Street, Suite 4B. Call 0803 555 0142 before 17:30 if any figure does not match the delivery note.`
+  ];
+  const LS_KEY = 'typerace:v1';
+
+  const $ = function(id){ return document.getElementById(id); };
+  const passageEl = $('passage');
+  const textEl = $('text');
+  const capture = $('capture');
+
+  const state = {
+    modeKey: '15',
+    text: '', spans: [],
+    lastTextIdx: -1,
+    correctLen: 0, wrongIndex: -1, typedLen: 0,
+    running: false, finished: false,
+    startAt: 0, elapsed: 0,
+    totalKeystrokes: 0, errorKeystrokes: 0, correctChars: 0,
+    samples: [], secChars: 0, lastSec: 0,
+    timerId: null
+  };
+  let store = loadStore();
+
+  /* ---------- localStorage ---------- */
+  function loadStore(){
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return {best:{}};
+      const d = JSON.parse(raw);
+      const best = {};
+      if (d && typeof d === 'object' && d.best && typeof d.best === 'object'){
+        Object.keys(MODES).forEach(function(k){
+          const v = Number(d.best[k]);
+          if (Number.isFinite(v) && v > 0 && v < 1000) best[k] = v;
+        });
+      }
+      return {best: best};
+    } catch (e){ return {best:{}}; }
+  }
+  function saveStore(){
+    try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e){ /* storage unavailable */ }
+  }
+
+  /* ---------- text rendering ---------- */
+  function pickText(){
+    let idx = lastIndex();
+    if (TEXTS.length > 1){
+      let tries = 0;
+      while (idx === state.lastTextIdx && tries < 20){ idx = Math.floor(Math.random() * TEXTS.length); tries++; }
+      if (idx === state.lastTextIdx) idx = (idx + 1) % TEXTS.length;
+    }
+    state.lastTextIdx = idx;
+    state.text = TEXTS[idx];
+  }
+  function lastIndex(){ return state.lastTextIdx < 0 ? 0 : state.lastTextIdx; }
+
+  function renderText(){
+    const frag = document.createDocumentFragment();
+    state.spans = [];
+    const t = state.text;
+    for (let i = 0; i < t.length; i++){
+      const s = document.createElement('span');
+      s.textContent = t[i];
+      frag.appendChild(s);
+      state.spans.push(s);
+    }
+    textEl.textContent = '';
+    textEl.appendChild(frag);
+    textEl.setAttribute('aria-label', 'Typing passage: ' + t.slice(0, 80));
+  }
+
+  function refreshHighlights(){
+    const caretIdx = state.wrongIndex >= 0 ? state.wrongIndex : state.correctLen;
+    for (let i = 0; i < state.spans.length; i++){
+      let cls = i < state.correctLen ? 'ok' : (i === state.wrongIndex ? 'bad' : '');
+      if (i === caretIdx) cls = cls ? cls + ' cur' : 'cur';
+      if (state.spans[i].className !== cls) state.spans[i].className = cls;
+    }
+    if (caretIdx < state.spans.length && state.running){
+      const el = state.spans[caretIdx];
+      const top = el.offsetTop;
+      const view = passageEl.clientHeight;
+      if (top > passageEl.scrollTop + view * 0.58){
+        passageEl.scrollTop = Math.max(0, top - view * 0.28);
+      }
+    }
+  }
+
+  /* ---------- stats ---------- */
+  function fmtClock(totalSeconds){
+    const s = Math.max(0, Math.ceil(totalSeconds - 1e-9));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    if (m > 0) return m + ':' + (r < 10 ? '0' : '') + r;
+    return r + 's';
+  }
+  function elapsedNow(){
+    if (state.running) return (performance.now() - state.startAt) / 1000;
+    return state.elapsed;
+  }
+  function computeStats(){
+    const mode = MODES[state.modeKey];
+    let el = elapsedNow();
+    if (mode.kind === 'time' && el > mode.seconds) el = mode.seconds;
+    const mins = el / 60;
+    const wpm = mins > 0 ? (state.correctChars / 5) / mins : 0;
+    const raw = mins > 0 ? (state.totalKeystrokes / 5) / mins : 0;
+    const acc = state.totalKeystrokes > 0
+      ? Math.max(0, (state.totalKeystrokes - state.errorKeystrokes) / state.totalKeystrokes * 100)
+      : 100;
+    return {elapsed: el, wpm: wpm, raw: raw, acc: acc};
+  }
+  function updateStats(){
+    const mode = MODES[state.modeKey];
+    const s = computeStats();
+    $('wpm').textContent = String(Math.round(s.wpm));
+    $('acc').textContent = Math.round(s.acc) + '%';
+    $('errors').textContent = String(state.errorKeystrokes);
+    const best = store.best[state.modeKey];
+    $('best').textContent = best ? String(Math.round(best)) : '—';
+    $('bestLabel').textContent = 'best · ' + (state.modeKey === 'passage' ? 'passage' : state.modeKey + 's');
+    if (mode.kind === 'time'){
+      $('timeLabel').textContent = 'time left';
+      const left = Math.max(0, mode.seconds - s.elapsed);
+      $('timer').textContent = left <= 0 ? '0s' : (left < 10 ? left.toFixed(1) : fmtClock(left));
+    } else {
+      $('timeLabel').textContent = 'elapsed';
+      $('timer').textContent = (s.elapsed > 0 ? fmtClock(s.elapsed) : '0s');
+    }
+  }
+
+  /* ---------- session control ---------- */
+  function stopTimer(){
+    if (state.timerId){ clearInterval(state.timerId); state.timerId = null; }
+  }
+  function resetSession(keepText){
+    stopTimer();
+    state.running = false; state.finished = false;
+    state.correctLen = 0; state.wrongIndex = -1; state.typedLen = 0;
+    state.elapsed = 0; state.startAt = 0;
+    state.totalKeystrokes = 0; state.errorKeystrokes = 0; state.correctChars = 0;
+    state.samples = []; state.secChars = 0; state.lastSec = 0;
+    capture.value = '';
+    capture.disabled = false;
+    if (!keepText || !state.text){ pickText(); }
+    renderText();
+    passageEl.classList.remove('running');
+    passageEl.scrollTop = 0;
+    $('results').hidden = true;
+    $('badge').hidden = true;
+    $('live').textContent = '';
+    $('statusLine').textContent = 'Tap the passage or start typing. The timer starts on your first keystroke.';
+    refreshHighlights();
+    updateStats();
+  }
+  function startSession(){
+    state.running = true;
+    state.finished = false;
+    state.startAt = performance.now();
+    state.lastSec = 0; state.secChars = 0;
+    state.samples = [];
+    passageEl.classList.add('running');
+    $('statusLine').textContent = 'Timer running · Esc restarts, Tab leaves the passage.';
+    stopTimer();
+    state.timerId = setInterval(tick, 100);
+  }
+  function tick(){
+    if (!state.running) return;
+    const mode = MODES[state.modeKey];
+    const el = (performance.now() - state.startAt) / 1000;
+    state.elapsed = el;
+    const secIdx = Math.floor(el);
+    while (state.lastSec < secIdx){
+      state.samples.push(state.secChars);
+      state.secChars = 0;
+      state.lastSec++;
+    }
+    updateStats();
+    if (mode.kind === 'time' && el >= mode.seconds) finish('time');
+  }
+
+  /* ---------- input ---------- */
+  function onInput(){
+    if (state.finished){
+      // nothing to do; keep the field clean until the next round
+      return;
+    }
+    if (!state.running) startSession();
+
+    let v = capture.value;
+    const maxLen = state.correctLen + 1;
+    if (v.length > maxLen) v = v.slice(0, maxLen);
+
+    if (v.length > state.typedLen){
+      const added = v.slice(state.typedLen);
+      for (let i = 0; i < added.length; i++){
+        if (state.correctLen >= state.text.length) break;
+        const ch = added[i];
+        state.totalKeystrokes++;
+        if (ch === state.text[state.correctLen]){
+          state.correctLen++;
+          state.correctChars++;
+          state.secChars++;
+          state.wrongIndex = -1;
+        } else {
+          state.errorKeystrokes++;
+          state.wrongIndex = state.correctLen;
+          break;
+        }
+      }
+    } else if (v.length < state.typedLen){
+      if (state.wrongIndex >= 0 && v.length <= state.correctLen) state.wrongIndex = -1;
+    }
+    capture.value = v;
+    state.typedLen = v.length;
+    refreshHighlights();
+    updateStats();
+
+    if (state.correctLen >= state.text.length && state.running && !state.finished){
+      const mode = MODES[state.modeKey];
+      if (mode.kind === 'passage'){
+        finish('complete');
+      } else {
+        // timed mode: keep the clock going and bring in a fresh passage
+        state.correctLen = 0; state.wrongIndex = -1; state.typedLen = 0;
+        capture.value = '';
+        pickText();
+        renderText();
+        passageEl.scrollTop = 0;
+        refreshHighlights();
+      }
+    }
+  }
+
+  /* ---------- finish ---------- */
+  function consistency(samples){
+    const pts = samples.filter(function(n){ return Number.isFinite(n); });
+    if (pts.length < 2) return 100;
+    const mean = pts.reduce(function(a, b){ return a + b; }, 0) / pts.length;
+    if (mean <= 0) return 0;
+    const variance = pts.reduce(function(a, b){ return a + (b - mean) * (b - mean); }, 0) / pts.length;
+    const cv = Math.sqrt(variance) / mean;
+    return Math.max(0, Math.min(100, 100 * (1 - cv)));
+  }
+
+  function finish(){
+    if (!state.running) return;
+    state.running = false;
+    stopTimer();
+    const mode = MODES[state.modeKey];
+    let el = (performance.now() - state.startAt) / 1000;
+    if (mode.kind === 'time') el = Math.min(el, mode.seconds);
+    if (el <= 0) el = 0.01;
+    state.elapsed = el;
+    const frac = el - Math.floor(el);
+    if (frac > 0.2) state.samples.push(state.secChars / frac);
+    else if (state.samples.length === 0) state.samples.push(state.secChars);
+
+    const wpm = (state.correctChars / 5) / (el / 60);
+    const raw = (state.totalKeystrokes / 5) / (el / 60);
+    const acc = state.totalKeystrokes > 0
+      ? Math.max(0, (state.totalKeystrokes - state.errorKeystrokes) / state.totalKeystrokes * 100)
+      : 100;
+    const cons = consistency(state.samples);
+
+    state.finished = true;
+
+    const prevBest = store.best[state.modeKey] || 0;
+    const isBest = state.correctChars > 0 && wpm > prevBest + 0.005;
+    if (isBest){
+      store.best[state.modeKey] = Math.round(wpm * 100) / 100;
+      saveStore();
+    }
+
+    $('rWpm').textContent = String(Math.round(wpm));
+    $('rRaw').textContent = String(Math.round(raw));
+    $('rAcc').textContent = Math.round(acc) + '%';
+    $('rCons').textContent = Math.round(cons) + '%';
+    $('rChars').textContent = state.correctChars + ' / ' + state.errorKeystrokes;
+    $('rErr').textContent = String(state.errorKeystrokes);
+    $('badge').hidden = !isBest;
+    $('results').hidden = false;
+    $('live').textContent = 'Result: ' + Math.round(wpm) + ' words per minute at ' + Math.round(acc) + ' percent accuracy.' + (isBest ? ' New personal best.' : '');
+    $('statusLine').textContent = isBest
+      ? 'New personal best for ' + mode.label + '.'
+      : 'Round complete · ' + mode.label + '.';
+
+    dragSpark(state.samples);
+    refreshHighlights();
+    updateStats();
+  }
+
+  /* ---------- sparkline ---------- */
+  function dragSpark(samples){
+    const c = $('spark');
+    const w = Math.max(200, c.clientWidth || 300);
+    const h = 64;
+    const dpr = window.devicePixelRatio || 1;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    let pts = samples.filter(function(n){ return Number.isFinite(n); });
+    if (pts.length > 10){
+      const b = [];
+      for (let i = 0; i < 10; i++){
+        const a = Math.floor(i * pts.length / 10);
+        const z = Math.floor((i + 1) * pts.length / 10);
+        let s = 0, cnt = 0;
+        for (let j = a; j < z; j++){ s += pts[j]; cnt++; }
+        b.push(cnt ? s / cnt : 0);
+      }
+      pts = b;
+    }
+    if (pts.length === 0) pts = [0, 0];
+    if (pts.length === 1) pts = [pts[0], pts[0]];
+
+    const max = Math.max(1, Math.max.apply(null, pts));
+    const pad = 7;
+    const x = function(i){ return pad + (w - pad * 2) * (i / (pts.length - 1)); };
+    const y = function(v){ return h - pad - (h - pad * 2) * (v / max); };
+
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, 'rgba(255,92,53,.34)');
+    grad.addColorStop(1, 'rgba(255,92,53,0)');
+    ctx.beginPath();
+    ctx.moveTo(x(0), h - pad);
+    for (let i = 0; i < pts.length; i++) ctx.lineTo(x(i), y(pts[i]));
+    ctx.lineTo(x(pts.length - 1), h - pad);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++){
+      if (i === 0) ctx.moveTo(x(i), y(pts[i])); else ctx.lineTo(x(i), y(pts[i]));
+    }
+    ctx.strokeStyle = '#ff5c35';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    for (let i = 0; i < pts.length; i++){
+      ctx.beginPath();
+      ctx.arc(x(i), y(pts[i]), 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffb199';
+      ctx.fill();
+    }
+  }
+
+  /* ---------- controls ---------- */
+  const modeButtons = Array.prototype.slice.call(document.querySelectorAll('.mode'));
+  function setMode(key){
+    if (!MODES[key]) return;
+    state.modeKey = key;
+    modeButtons.forEach(function(b){
+      b.setAttribute('aria-pressed', b.dataset.mode === key ? 'true' : 'false');
+    });
+    resetSession(true);
+    updateStats();
+    capture.focus({preventScroll:true});
+  }
+  modeButtons.forEach(function(b){
+    b.addEventListener('click', function(){ setMode(b.dataset.mode); });
+  });
+  $('newText').addEventListener('click', function(){
+    resetSession(false);
+    capture.focus({preventScroll:true});
+  });
+  $('restart').addEventListener('click', function(){
+    resetSession(true);
+    capture.focus({preventScroll:true});
+  });
+  $('again').addEventListener('click', function(){
+    resetSession(true);
+    capture.focus({preventScroll:true});
+  });
+  $('rNew').addEventListener('click', function(){
+    resetSession(false);
+    capture.focus({preventScroll:true});
+  });
+
+  capture.addEventListener('input', onInput);
+  capture.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){
+      e.preventDefault();
+      resetSession(true);
+      capture.focus({preventScroll:true});
+    }
+  });
+  passageEl.addEventListener('click', function(){
+    capture.focus({preventScroll:true});
+  });
+  window.addEventListener('resize', function(){
+    if (state.finished) dragSpark(state.samples);
+  });
+
+  /* ---------- boot ---------- */
+  resetSession(false);
+  updateStats();
+
+  /* tiny hook for automated checks */
+  window.__typerace = {
+    state: state,
+    modes: MODES,
+    getState: function(){
+      const s = computeStats();
+      return {
+        mode: state.modeKey, running: state.running, finished: state.finished,
+        correctLen: state.correctLen, wrongIndex: state.wrongIndex,
+        textLength: state.text.length, typedLen: state.typedLen,
+        totalKeystrokes: state.totalKeystrokes, errorKeystrokes: state.errorKeystrokes,
+        correctChars: state.correctChars, elapsed: s.elapsed,
+        wpm: s.wpm, raw: s.raw, acc: s.acc,
+        best: store.best[state.modeKey] || 0
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>
